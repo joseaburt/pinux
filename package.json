@@ -9,8 +9,14 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "arch:check": "depcruise --config .dependency-cruiser.cjs packages/*/src",
     "test": "pnpm -r --if-present test",
-    "build": "pnpm -r --if-present build",
     "lint:commits": "commitlint --from origin/main --to HEAD",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -21,6 +27,17 @@
     "@changesets/cli": "^3.0.3",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "husky": "^9.1.7"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.1",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
