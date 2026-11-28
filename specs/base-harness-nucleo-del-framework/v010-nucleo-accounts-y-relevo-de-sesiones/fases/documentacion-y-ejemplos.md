@@ -62,4 +62,4 @@ En GitHub, un README que en un minuto explica qué es `base-harness`, y un *quic
 - [x] Regla de lint para TSDoc en la API pública, y completar los comentarios que falten
 - [x] Prueba del *quickstart* desde los `.tgz` de `pnpm pack`, cronometrada, y corrección de lo que falle
 - [x] Revisión de que no hay datos personales en ningún documento o ejemplo
-- [ ] PR e integración
+- [x] PR e integración
