@@ -22,6 +22,8 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [code
   read-only). A "model not supported for a ChatGPT account" message is a configuration error, not a signed-out
   account. Set `PINUX_CODEX_BIN` or pass `codex({ bin })` to choose the program.
 
+- **Relay:** moves `sessions/YYYY/MM/DD/rollout-…-<id>.jsonl` between account folders, keeping name and date folder. A fork rewrites only the `id` fields of the first line. `auth.json` is never touched.
+
 Requires the `codex` CLI.
 
 ## License

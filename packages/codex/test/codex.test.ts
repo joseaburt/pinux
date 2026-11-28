@@ -85,6 +85,6 @@ describe("codex plug", () => {
 
   it("is a Plug named codex", () => {
     expect(codex({ home: "/h" }).name).toBe("codex");
-    expect(codex().provides).toHaveLength(3);
+    expect(codex().provides).toHaveLength(4);
   });
 });
