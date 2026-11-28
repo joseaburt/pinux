@@ -48,3 +48,6 @@ packages/e2e-screens/screenshots/
 
 # Screenshots that show real account names and local paths: never publish them
 base-harness/accounts-agent-kanban-*.png
+
+# Copied into each package by `prepack`
+packages/*/LICENSE
