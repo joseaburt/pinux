@@ -526,8 +526,19 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
       });
     });
 
-    describe("the network is closed in this release", () => {
-      t("cannot reach even a server on this machine", async () => {
+    describe("the network", () => {
+      const curl = (url: string, ...extra: string[]): string[] => [
+        "-sS",
+        "-m",
+        "10",
+        ...extra,
+        "-w",
+        " [%{http_code}]",
+        url,
+      ];
+      const BLOCKED = "blocked by network allowlist";
+
+      t("cannot reach even a server on this machine when nothing is allowed", async () => {
         const server = createServer((socket) => socket.end("secret-reply"));
         await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
         const address = server.address();
@@ -549,6 +560,105 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
         } finally {
           server.close();
         }
+      });
+
+      t("lets a host in the list through the filter, and says no to the others", async () => {
+        const universe = await resolve({ allowDomains: ["example.org"] });
+        const allowed = await runConfined(
+          confinement,
+          universe,
+          "curl",
+          curl("http://example.org/"),
+        );
+        // With internet the answer is the page; offline it is a gateway error. Either way the filter did not stop it.
+        expect(allowed.stdout, "an allowed host").not.toContain(BLOCKED);
+        expect(allowed.stdout).toMatch(/\[(200|502|504)\]/);
+
+        const blocked = await runConfined(
+          confinement,
+          universe,
+          "curl",
+          curl("http://example.com/"),
+        );
+        expect(blocked.stdout, "a host that is not in the list").toContain(BLOCKED);
+        expect(blocked.stdout).toContain("[403]");
+        expect(
+          blocked.violations.some(
+            (v) => v.kind === "network" && v.target.startsWith("example.com"),
+          ),
+          "the denial is reported",
+        ).toBe(true);
+        expect(blocked.violations.every((v) => v.kind !== "network" || v.via === "proxy")).toBe(
+          true,
+        );
+      });
+
+      t("blocks HTTPS to a host that is not in the list", async () => {
+        const out = await runConfined(
+          confinement,
+          await resolve({ allowDomains: ["example.org"] }),
+          "curl",
+          curl("https://example.com/"),
+        );
+        expect(out.stdout + out.stderr).toMatch(/403|Could not|refused|failed/i);
+        expect(out.stdout).not.toContain("Example Domain");
+        expect(
+          out.violations.some((v) => v.kind === "network" && v.target === "example.com:443"),
+        ).toBe(true);
+      });
+
+      t("a wildcard opens subdomains, never the base domain or a look-alike", async () => {
+        const universe = await resolve({ allowDomains: ["*.example.org"] });
+        const run = async (url: string): Promise<string> =>
+          (await runConfined(confinement, universe, "curl", curl(url))).stdout;
+        expect(await run("http://a.example.org/"), "a subdomain").not.toContain(BLOCKED);
+        expect(await run("http://example.org/"), "the base domain").toContain(BLOCKED);
+        expect(await run("http://badexample.org/"), "a name that ends the same way").toContain(
+          BLOCKED,
+        );
+        expect(
+          await run("http://example.org.evil.test/"),
+          "a name that starts the same way",
+        ).toContain(BLOCKED);
+      });
+
+      t("cannot skip the proxy: a direct connection fails even for an allowed host", async () => {
+        const universe = await resolve({ allowDomains: ["example.org"] });
+        for (const args of [
+          curl("http://example.org/", "--noproxy", "*"),
+          curl("http://1.1.1.1/", "--noproxy", "*"),
+          curl("https://1.1.1.1/", "--noproxy", "*", "-k"),
+        ]) {
+          const out = await runConfined(confinement, universe, "curl", args);
+          expect(out.exitCode, args.at(-1)).not.toBe(0);
+          expect(out.stdout).not.toContain("Example Domain");
+          expect(out.stdout).not.toMatch(/\[2\d\d\]/);
+        }
+      });
+
+      t("cannot resolve names itself, so data cannot leave inside a lookup", async () => {
+        // A name that really exists: without a boundary it resolves, so a failure proves the lookup was blocked.
+        const script = `
+          require("dns").lookup("example.org", (e, a) => {
+            console.log(e ? "blocked: " + e.code : "resolved: " + a);
+            process.exit(0);
+          });
+        `;
+        const out = await runConfined(confinement, await resolve(), process.execPath, [
+          "-e",
+          script,
+        ]);
+        expect(out.stdout).toContain("blocked");
+      });
+
+      t("an empty list means no network at all", async () => {
+        const out = await runConfined(
+          confinement,
+          await resolve(),
+          "curl",
+          curl("http://example.org/"),
+        );
+        expect(out.stdout).toContain(BLOCKED);
       });
     });
 

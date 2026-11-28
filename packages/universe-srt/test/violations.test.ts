@@ -57,6 +57,19 @@ describe("violationsOf", () => {
     ]);
   });
 
+  it("reports a target once and leaves out what macOS reads for every process", () => {
+    expect(
+      violationsOf(
+        storeWith(
+          "deny network-outbound a.test:80",
+          "deny network-outbound a.test:80",
+          "x(1) deny(1) file-read-data /Users/ana/.CFUserTextEncoding",
+        ),
+        "id",
+      ),
+    ).toHaveLength(1);
+  });
+
   it("leaves out the noise of the log", () => {
     expect(
       violationsOf(
