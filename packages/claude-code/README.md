@@ -17,7 +17,12 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [clau
 - **Activity:** sessions are the `projects/*/*.jsonl` files.
 - **Discovery:** `~/.claude*` folders that have a `projects/` directory (backups are skipped).
 
-Requires the `claude` CLI. The agent runtime (sessions) arrives in a later phase of v0.1.0.
+- **Agent runtime:** `claude -p --output-format stream-json --verbose --include-partial-messages`, with `--session-id`
+  on the first turn and `--resume` after, and `--permission-prompts none` (nobody can answer a prompt in a headless
+  turn). The prompt goes through stdin. `modelUsage` is the running total of the session, so the turn is the difference.
+  Set `PINUX_CLAUDE_BIN` or pass `claudeCode({ bin })` to choose the program.
+
+Requires the `claude` CLI.
 
 ## License
 
