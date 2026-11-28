@@ -13,3 +13,4 @@ export {
   type FakeStep,
   type FakeTurn,
 } from "./fake-cli.js";
+export { confinementContract, type ConfinementFixture } from "./confinement-contract.js";

@@ -11,6 +11,9 @@
       "path": "packages/universe/tsconfig.build.json"
     },
     {
+      "path": "packages/universe-srt/tsconfig.build.json"
+    },
+    {
       "path": "packages/agents/tsconfig.build.json"
     },
     {
