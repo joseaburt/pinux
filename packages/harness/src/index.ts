@@ -9,3 +9,6 @@ export {
   type HarnessEvent,
   type Unsubscribe,
 } from "./events.js";
+export { defineState, parseStateKey, StateStorePort, type StateDefinition, type StateStore } from "./state.js";
+export { createFileStateStore, type FileStateStoreOptions } from "./node/file-state-store.js";
+export { resolveHome, type HomeOptions } from "./node/home.js";
