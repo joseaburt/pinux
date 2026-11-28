@@ -18,6 +18,9 @@
     },
     {
       "path": "packages/testkit/tsconfig.build.json"
+    },
+    {
+      "path": "packages/cli/tsconfig.build.json"
     }
   ]
 }

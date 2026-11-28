@@ -264,6 +264,31 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/cli:
+    dependencies:
+      '@pinux/accounts':
+        specifier: workspace:*
+        version: link:../accounts
+      '@pinux/agents':
+        specifier: workspace:*
+        version: link:../agents
+      '@pinux/claude-code':
+        specifier: workspace:*
+        version: link:../claude-code
+      '@pinux/codex':
+        specifier: workspace:*
+        version: link:../codex
+      '@pinux/harness':
+        specifier: workspace:*
+        version: link:../harness
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
+    devDependencies:
+      '@pinux/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/codex:
     dependencies:
       '@pinux/accounts':
