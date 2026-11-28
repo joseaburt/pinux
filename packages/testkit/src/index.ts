@@ -3,3 +3,12 @@ export {
   type AccountProviderFixture,
 } from "./account-provider-contract.js";
 export { usageReaderContract, type UsageReaderFixture } from "./usage-reader-contract.js";
+export { agentRuntimeContract, type AgentRuntimeFixture } from "./agent-runtime-contract.js";
+export {
+  FAKE_CLAUDE_BIN,
+  FAKE_CODEX_BIN,
+  FakeCli,
+  type FakeInvocation,
+  type FakeStep,
+  type FakeTurn,
+} from "./fake-cli.js";
