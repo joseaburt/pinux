@@ -69,6 +69,10 @@ Global: `--home <dir>` (default `$PINUX_HOME` or `~/.pinux`), `--json` (read com
 
 No token is read, stored or printed. Emails are masked by default. The sign-in is the CLI's own, run with your terminal.
 
+## Responsible use
+
+Subscriptions are for your own accounts, on your own machine. A product that serves other people uses API keys. See [Responsible use](../../docs/responsible-use.md) for what the providers' terms say.
+
 ## License
 
 MIT

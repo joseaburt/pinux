@@ -26,6 +26,10 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [code
 
 Requires the `codex` CLI.
 
+## Responsible use
+
+Subscriptions are for your own accounts, on your own machine. A product that serves other people uses API keys. See [Responsible use](../../docs/responsible-use.md) for what the providers' terms say.
+
 ## License
 
 MIT

@@ -89,6 +89,10 @@ Events: `accounts.added`, `accounts.removed`, `accounts.enabled`, `accounts.disa
 Errors: `AccountsError` with `ACCOUNT_NOT_FOUND`, `ACCOUNT_DUPLICATE`, `ACCOUNT_DIR_DUPLICATE`, `INVALID_LABEL`,
 `INVALID_CONFIG_DIR`, `INVALID_POSITION`, `UNKNOWN_PROVIDER`, `DUPLICATE_PROVIDER`, `INVALID_TOKEN_USAGE`.
 
+## More
+
+[Concepts](../../docs/concepts.md) · [Architecture](../../docs/architecture.md) · [Writing a Plug](../../docs/writing-a-plug.md)
+
 ## License
 
 MIT
