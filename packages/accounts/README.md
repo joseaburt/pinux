@@ -40,6 +40,9 @@ await accounts.health("claude-code-work"); // { loggedIn: true, identity: { emai
 | `loginCommand(id)` | Program, arguments and environment to sign in. Run it without a shell |
 | `processEnv(id, base?)` | Clean environment for a child process of that account |
 | `discover()` | Folders that look like accounts and are not registered |
+| `usage(id)` | The 5-hour and 7-day windows as the CLI recorded them (`percent`, `resetsAt`, `expired`) and when (`fetchedAt`). If there is no reading: `{ status: "unavailable", reason }`. **Never estimated** |
+| `activity(id)` | `{ sessions, lastActivityAt }` of the account's folder |
+| `tokenUsage(id)` / `setTokenUsage(id, dict)` / `recordTokenUsage(id, model, delta)` | Tokens per model (`input`, `output`, `cacheRead`, `cacheWrite`). `set` overwrites (reset or import); `record` adds, safely across processes |
 
 The default folders (`~/.claude`, `~/.codex`) are used only if you register them, and their environment never
 carries `CLAUDE_CONFIG_DIR` / `CODEX_HOME` (setting it would move `.claude.json` and look signed out).
@@ -54,12 +57,14 @@ carries `CLAUDE_CONFIG_DIR` / `CODEX_HOME` (setting it would move `.claude.json`
 
 ## Writing a provider Plug
 
-Implement `AccountProvider` and pass the contract suite from `@pinux/testkit` (`accountProviderContract`).
+Implement `AccountProvider` and `UsageReader` and pass the contract suites from `@pinux/testkit` (`accountProviderContract`, `usageReaderContract`).
 `isDirectory`, `pathExists`, `stripBillingEnv`, `normalizePath` and `slugify` are exported to help.
 
-Events: `accounts.added`, `accounts.removed`, `accounts.enabled`, `accounts.disabled`, `accounts.reordered`.
+A window with `expired: true` has already reset: its `percent` is old and the real one is unknown.
+
+Events: `accounts.added`, `accounts.removed`, `accounts.enabled`, `accounts.disabled`, `accounts.reordered`, `accounts.tokens.recorded`.
 Errors: `AccountsError` with `ACCOUNT_NOT_FOUND`, `ACCOUNT_DUPLICATE`, `ACCOUNT_DIR_DUPLICATE`, `INVALID_LABEL`,
-`INVALID_CONFIG_DIR`, `INVALID_POSITION`, `UNKNOWN_PROVIDER`, `DUPLICATE_PROVIDER`.
+`INVALID_CONFIG_DIR`, `INVALID_POSITION`, `UNKNOWN_PROVIDER`, `DUPLICATE_PROVIDER`, `INVALID_TOKEN_USAGE`.
 
 ## License
 

@@ -5,11 +5,17 @@ import { defineState, type EventBus, type StateStore } from "@pinux/harness";
 import { z } from "zod";
 import { AccountsError } from "./errors.js";
 import { canonicalPath, isDirectory, normalizePath, slugify } from "./kit.js";
-import type { AccountProvider, Accounts } from "./ports.js";
+import type { AccountProvider, Accounts, UsageReader } from "./ports.js";
+import { TokenLedger } from "./token-ledger.js";
 import {
   AccountSchema,
   type Account,
+  type AccountActivity,
   type AccountHealth,
+  type AccountUsage,
+  type TokenCounts,
+  type TokenUsage,
+  type UsageWindow,
   type AccountProblem,
   type DiscoveredAccount,
   type LoginCommand,
@@ -23,6 +29,8 @@ export interface AccountRegistryOptions {
   state: StateStore;
   events: EventBus;
   providers: readonly AccountProvider[];
+  /** One usage reader per provider. A provider without one reports its usage as unavailable. */
+  readers?: readonly UsageReader[];
   /** The harness home: new account folders are created under `<home>/accounts/<id>`. */
   home: string;
   env?: Record<string, string | undefined>;
@@ -33,6 +41,8 @@ export interface AccountRegistryOptions {
 export class AccountRegistry implements Accounts {
   readonly #options: AccountRegistryOptions;
   readonly #providers: ReadonlyMap<string, AccountProvider>;
+  readonly #readers: ReadonlyMap<string, UsageReader>;
+  readonly #tokens: TokenLedger;
 
   constructor(options: AccountRegistryOptions) {
     this.#options = options;
@@ -47,6 +57,8 @@ export class AccountRegistry implements Accounts {
       providers.set(provider.id, provider);
     }
     this.#providers = providers;
+    this.#readers = new Map((options.readers ?? []).map((r) => [r.id, r]));
+    this.#tokens = new TokenLedger(options.state, options.events);
   }
 
   async add(input: {
@@ -178,6 +190,66 @@ export class AccountRegistry implements Accounts {
       }
     }
     return found;
+  }
+
+  async usage(id: string): Promise<AccountUsage> {
+    const account = await this.get(id);
+    const reader = this.#readers.get(account.provider);
+    if (!reader) {
+      return {
+        status: "unavailable",
+        reason: `No usage reader for provider "${account.provider}".`,
+        source: account.provider,
+      };
+    }
+    const reading = await reader.read(account.configDir);
+    if (reading.status === "unavailable") {
+      return { status: "unavailable", reason: reading.reason, source: account.provider };
+    }
+    const now = (this.#options.now?.() ?? new Date()).getTime();
+    const mark = (
+      window: { percent: number; resetsAt: string | null } | null,
+    ): UsageWindow | null =>
+      window && {
+        ...window,
+        expired: window.resetsAt !== null && Date.parse(window.resetsAt) <= now,
+      };
+    return {
+      status: "ok",
+      fetchedAt: reading.fetchedAt,
+      fiveHour: mark(reading.fiveHour),
+      sevenDay: mark(reading.sevenDay),
+      source: account.provider,
+    };
+  }
+
+  async activity(id: string): Promise<AccountActivity> {
+    const account = await this.get(id);
+    return (
+      (await this.#readers.get(account.provider)?.activity(account.configDir)) ?? {
+        sessions: 0,
+        lastActivityAt: null,
+      }
+    );
+  }
+
+  async tokenUsage(id: string): Promise<TokenUsage> {
+    await this.get(id);
+    return this.#tokens.read(id);
+  }
+
+  async setTokenUsage(id: string, usage: TokenUsage): Promise<TokenUsage> {
+    await this.get(id);
+    return this.#tokens.set(id, usage);
+  }
+
+  async recordTokenUsage(
+    id: string,
+    model: string,
+    delta: Partial<TokenCounts>,
+  ): Promise<TokenCounts> {
+    await this.get(id);
+    return this.#tokens.record(id, model, delta);
   }
 
   #env(): Record<string, string | undefined> {

@@ -2,8 +2,13 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bind, definePlug, Harness } from "@pinux/harness";
-import { accountsModule, AccountProviderPort, AccountsPort } from "../../src/index.js";
-import type { AccountIdentity, AccountProvider } from "../../src/index.js";
+import {
+  accountsModule,
+  AccountProviderPort,
+  AccountsPort,
+  UsageReaderPort,
+} from "../../src/index.js";
+import type { AccountIdentity, AccountProvider, UsageReader } from "../../src/index.js";
 
 /** A provider whose "signed in" state is a file called `session` in the folder. Real files, no mocks of the registry. */
 export function fakeProvider(id = "fake", userHome = "/nonexistent-home"): AccountProvider {
@@ -31,6 +36,37 @@ export function fakeProvider(id = "fake", userHome = "/nonexistent-home"): Accou
   };
 }
 
+/**
+ * A reader whose reading is the JSON in `usage.json` inside the folder (`{ fetchedAt, fiveHour, sevenDay }`), and whose
+ * sessions are the `*.session` files.
+ */
+export function fakeReader(id = "fake"): UsageReader {
+  return {
+    id,
+    async read(dir) {
+      try {
+        const { readFile } = await import("node:fs/promises");
+        return {
+          status: "ok",
+          ...(JSON.parse(await readFile(join(dir, "usage.json"), "utf8")) as object),
+        } as never;
+      } catch {
+        return { status: "unavailable", reason: "No usage.json in this folder." };
+      }
+    },
+    async activity(dir) {
+      const { readdir } = await import("node:fs/promises");
+      const sessions = (await readdir(dir).catch(() => [] as string[])).filter((n) =>
+        n.endsWith(".session"),
+      );
+      return {
+        sessions: sessions.length,
+        lastActivityAt: sessions.length ? "2026-01-01T00:00:00.000Z" : null,
+      };
+    },
+  };
+}
+
 export async function tempDir(prefix = "pinux-accounts-"): Promise<string> {
   return mkdtemp(join(tmpdir(), prefix));
 }
@@ -44,10 +80,17 @@ export async function makeAccountDir(root: string, name: string, email?: string)
   return dir;
 }
 
-export async function startHarness(home: string, providers: AccountProvider[] = [fakeProvider()]) {
+export async function startHarness(
+  home: string,
+  providers: AccountProvider[] = [fakeProvider()],
+  options: { now?: () => Date } = {},
+) {
   const plugs = providers.map((p) =>
-    definePlug({ name: p.id, provides: [bind(AccountProviderPort, p)] }),
+    definePlug({
+      name: p.id,
+      provides: [bind(AccountProviderPort, p), bind(UsageReaderPort, fakeReader(p.id))],
+    }),
   );
-  const harness = await Harness.create({ home, modules: [accountsModule()], plugs });
+  const harness = await Harness.create({ home, modules: [accountsModule(options)], plugs });
   return { harness, accounts: harness.get(AccountsPort) };
 }

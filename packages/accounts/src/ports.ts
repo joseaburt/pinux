@@ -1,6 +1,11 @@
 import { inPort, outPort } from "@pinux/harness";
 import type {
   Account,
+  AccountActivity,
+  AccountUsage,
+  TokenCounts,
+  TokenUsage,
+  UsageReading,
   AccountHealth,
   AccountIdentity,
   DiscoveredAccount,
@@ -36,6 +41,16 @@ export interface Accounts {
   processEnv(id: string, baseEnv?: Record<string, string | undefined>): Promise<ProcessEnv>;
   /** Folders of every provider that look like an account and are not registered yet. */
   discover(): Promise<DiscoveredAccount[]>;
+  /** Quota windows (5 h and 7 days) as the CLI recorded them, or why there is no reading. Never estimated. */
+  usage(id: string): Promise<AccountUsage>;
+  /** Number of sessions in the account's folder and the last time one was touched. */
+  activity(id: string): Promise<AccountActivity>;
+  /** Tokens spent per model with this account, as the harness recorded them. */
+  tokenUsage(id: string): Promise<TokenUsage>;
+  /** Replaces the whole token dictionary (to reset it or import one). */
+  setTokenUsage(id: string, usage: TokenUsage): Promise<TokenUsage>;
+  /** Adds tokens to one model. Safe to call from several processes at once. */
+  recordTokenUsage(id: string, model: string, delta: Partial<TokenCounts>): Promise<TokenCounts>;
 }
 
 /** What a provider Plug implements (out Port). One Plug per provider. */
@@ -56,5 +71,13 @@ export interface AccountProvider {
   discover(): Promise<{ configDir: string; loggedIn: boolean; identity?: AccountIdentity }[]>;
 }
 
+/** What a provider Plug implements to read usage from what its CLI already stores (out Port). One per provider. */
+export interface UsageReader {
+  readonly id: ProviderId;
+  read(configDir: string): Promise<UsageReading>;
+  activity(configDir: string): Promise<AccountActivity>;
+}
+
 export const AccountsPort = inPort<Accounts>("accounts.Accounts");
 export const AccountProviderPort = outPort<AccountProvider>("accounts.AccountProvider");
+export const UsageReaderPort = outPort<UsageReader>("accounts.UsageReader");
