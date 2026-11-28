@@ -22,7 +22,9 @@
     "version-packages": "changeset version",
     "release": "changeset publish",
     "prepare": "husky",
-    "smoke:real": "pnpm --filter @pinux/integration-tests smoke:real"
+    "smoke:real": "pnpm --filter @pinux/integration-tests smoke:real",
+    "eval:relay": "node packages/agents/evals/relay-continuation/run.mjs",
+    "smoke:relay": "pnpm --filter @pinux/integration-tests smoke:relay"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
