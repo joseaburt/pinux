@@ -5,13 +5,6 @@
   "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
   "fases": [
     {
-      "id": "aislamiento-de-red-dominios-permitidos",
-      "title": "Aislamiento de red: dominios permitidos",
-      "status": "pending",
-      "createdAt": "2026-11-28T20:39:58.029Z",
-      "movedAt": "2026-11-28T20:39:58.029Z"
-    },
-    {
       "id": "agents-y-plugs-de-claude-code-y-codex-dentro-del",
       "title": "Agents y Plugs de Claude Code y Codex dentro del universo",
       "status": "pending",
@@ -59,8 +52,15 @@
       "status": "revision",
       "createdAt": "2026-11-28T20:39:57.111Z",
       "movedAt": "2026-11-28T22:06:25.806Z"
+    },
+    {
+      "id": "aislamiento-de-red-dominios-permitidos",
+      "title": "Aislamiento de red: dominios permitidos",
+      "status": "revision",
+      "createdAt": "2026-11-28T20:39:58.029Z",
+      "movedAt": "2026-11-28T22:19:10.340Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-28T22:06:25.806Z"
+  "updatedAt": "2026-11-28T22:19:10.340Z"
 }

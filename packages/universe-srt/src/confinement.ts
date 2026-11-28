@@ -206,9 +206,14 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
       const id = randomBytes(16).toString("base64url");
       const missing = await snapshotMissing(universe);
       const needs = wrapOptions.needs ?? NO_NEEDS;
+      // On Linux the proxy is reached through sockets that live in the temporary folder, which the boundary hides.
+      const sockets = [
+        SandboxManager.getLinuxHttpSocketPath(),
+        SandboxManager.getLinuxSocksSocketPath(),
+      ].filter((path): path is string => path !== undefined);
       const policy = filesystemPolicy(
         universe,
-        { ...needs, read: [...needs.read, runtimeFolder()] },
+        { ...needs, read: [...needs.read, runtimeFolder(), ...sockets] },
         {
           home,
           platform: process.platform,

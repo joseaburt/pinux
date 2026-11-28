@@ -44,9 +44,9 @@ Desde TypeScript: un universo con `allowedDomains: ["registry.npmjs.org"]` deja 
 
 ## Tareas
 
-- [ ] `allowedDomains` en el modelo y en el esquema del archivo, con comodín de subdominio y su origen
-- [ ] Traducción a la red de Sandbox Runtime en `universe-srt`
-- [ ] Violaciones de red como `universe.violation` con el dominio
-- [ ] Casos de red de la batería (siete) en la suite de contrato
-- [ ] Ampliar el README del paquete con lo que cubre y no cubre la red
-- [ ] *Changeset* y commit, PR e integración; mover la fase a `revision`
+- [x] `allowedDomains` en el modelo y en el esquema del archivo, con comodín de subdominio y su origen
+- [x] Traducción a la red de Sandbox Runtime en `universe-srt`
+- [x] Violaciones de red como `universe.violation` con el dominio
+- [x] Casos de red de la batería (siete) en la suite de contrato
+- [x] Ampliar el README del paquete con lo que cubre y no cubre la red
+- [x] *Changeset* y commit, PR e integración; mover la fase a `revision`
