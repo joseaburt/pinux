@@ -27,7 +27,16 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
-  { files: ["**/*.js", "**/*.cjs"], ...tseslint.configs.disableTypeChecked },
+  { files: ["**/*.js", "**/*.cjs", "**/*.mjs"], ...tseslint.configs.disableTypeChecked },
+  { files: ["**/*.mjs"], languageOptions: { globals: { process: "readonly" } } },
+  {
+    files: ["**/test/**/*.ts"],
+    rules: {
+      // Tests pass async callbacks and short arrows on purpose.
+      "@typescript-eslint/no-misused-promises": "off",
+      "@typescript-eslint/no-confusing-void-expression": "off",
+    },
+  },
   { files: ["**/*.cjs"], languageOptions: { globals: { module: "writable" } } },
   prettier,
 );
