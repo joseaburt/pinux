@@ -75,13 +75,13 @@ $ pinux accounts
 
 ## Tareas
 
-- [ ] Paquete `@pinux/cli` con el bin `pinux`, `--help`, `--version`, `--home` y `--json`
-- [ ] `accounts` (list, add con y sin `--dir`, remove, enable, disable, order, pause, resume y discover)
-- [ ] `usage`, con `--tokens`
-- [ ] `chat`: streaming, herramientas, aviso de relevo, `/exit`, Ctrl+C, `--resume` y el id de la sesión al salir
-- [ ] `sessions`
-- [ ] Códigos de salida (0, 1, 2 y 75) y mensajes de error que dicen qué hacer
-- [ ] Salida legible a 80 columnas, respeto de `NO_COLOR` y de la ausencia de TTY, `--json` estable
-- [ ] e2e con `PINUX_HOME` temporal y los CLI falsos en el `PATH`
-- [ ] Prueba real en esta máquina (dos cuentas, pausa con relevo y `--resume`) y cierre de los procesos abiertos
+- [x] Paquete `@pinux/cli` con el bin `pinux`, `--help`, `--version`, `--home` y `--json`
+- [x] `accounts` (list, add con y sin `--dir`, remove, enable, disable, order, pause, resume y discover)
+- [x] `usage`, con `--tokens`
+- [x] `chat`: streaming, herramientas, aviso de relevo, `/exit`, Ctrl+C, `--resume` y el id de la sesión al salir
+- [x] `sessions`
+- [x] Códigos de salida (0, 1, 2 y 75) y mensajes de error que dicen qué hacer
+- [x] Salida legible a 80 columnas, respeto de `NO_COLOR` y de la ausencia de TTY, `--json` estable
+- [x] e2e con `PINUX_HOME` temporal y los CLI falsos en el `PATH`
+- [x] Prueba real en esta máquina (dos cuentas, pausa con relevo y `--resume`) y cierre de los procesos abiertos
 - [ ] Changeset, README del paquete, PR e integración
