@@ -5,6 +5,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
+First release. The core of the framework, the Accounts module, sessions with the relay, the two provider Plugs and the `pinux`
+command. Each package has its own changelog; this one tells the story of the release.
+
+### Added
+
+- `@pinux/harness`: the container (`Harness`), modules, Ports (in and out) and Plugs, typed events, stable errors, secret masking and a
+  file state store (atomic, locked across processes, `0700`/`0600`, never repaired when invalid).
+- `@pinux/accounts`: register, remove, enable, disable, order and pause accounts; sign-in commands and clean environments; usage of
+  the 5 h and 7 d windows and activity as each CLI recorded them (never estimated); tokens per model; the **account pool** (round-robin by
+  least recently used, accounts above 75 % last, cool-downs read from the CLI's limit messages, replaceable selector).
+- `@pinux/agents`: sessions turn by turn with a CLI agent, on the account the pool picks, with typed events, classified failures and
+  tokens recorded per turn; the **relay**: when the account is at its limit or paused, the same session continues on another account
+  of the same provider (verified copy, never overwrites history, forks when both copies advanced), without repeating a tool that may
+  have run.
+- `@pinux/claude-code` and `@pinux/codex`: the Plugs of each provider (account provider, usage reader, agent runtime, session mover).
+- `@pinux/cli`: the `pinux` command (`accounts`, `usage`, `chat`, `sessions`), exit codes `0`/`1`/`2`/`75`, `--json`.
+- Contract suites per Port in `@pinux/testkit` (private), fake `claude` and `codex` CLIs, a sentinel test that fake credentials never
+  leak, and the `relay-continuation` eval.
+- Documentation: concepts, architecture, writing a Plug, responsible use; runnable examples; TSDoc on every public declaration.
+
+### Known limits
+
+- macOS and Linux. Windows is not guaranteed.
+- Subscriptions are for your own accounts, on your own machine; a product that serves other people uses API keys (see
+  [Responsible use](./docs/responsible-use.md)).
+- Codex was verified with fake CLIs and measured formats only: the installed `codex` did not answer on the machine used for the
+  real checks. The Codex terms of use are not verified.
+- A relay costs more tokens on the first turn on the new account (measured: about 2.5x the cache written by a normal turn).
+- Moving a session from one provider to another is not supported.
+
 ### Added
 
 - Project foundations: contribution rules, community files and CI.
+
+[Unreleased]: https://github.com/joseaburt/pinux/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/joseaburt/pinux/releases/tag/v0.1.0
