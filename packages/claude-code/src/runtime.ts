@@ -11,6 +11,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { CLAUDE_CODE } from "./provider.js";
 
+/** Options of the Claude Code runtime. */
 export interface ClaudeRuntimeOptions {
   /** Path of the `claude` program. Default: found on PATH and in the usual places (or `PINUX_CLAUDE_BIN`). */
   bin?: string;

@@ -15,6 +15,7 @@ export function styler(io: Pick<Io, "isTTY" | "env">) {
     bold: wrap("1"),
   };
 }
+/** The color helpers `styler` returns. */
 export type Style = ReturnType<typeof styler>;
 
 const ELLIPSIS = "…";
@@ -104,6 +105,7 @@ export function maskEmail(email: string): string {
     : `${name.slice(0, 1)}${"*".repeat(Math.max(2, name.length - 1))}@${domain}`;
 }
 
+/** `12`, `1.5k`, `25k`, `2.5M`. */
 export function compactNumber(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 10_000) return `${String(Math.round(n / 1000))}k`;

@@ -40,6 +40,7 @@ type Entry = z.infer<typeof Entry>;
 const PoolState = defineState(1, z.object({ accounts: z.record(z.string(), Entry) }));
 const KEY = "accounts/pool";
 
+/** What the account pool needs. The Accounts module builds it for you. */
 export interface AccountPoolOptions {
   accounts: Accounts;
   providers: ReadonlyMap<ProviderId, AccountProvider>;

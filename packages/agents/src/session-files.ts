@@ -6,6 +6,7 @@ import type { MoveResult } from "./ports.js";
 
 /** The kit that session movers share: copy a session transcript between account folders without ever leaving it half written or overwriting history. */
 
+/** SHA-256 of a string or bytes, as hex. */
 export const sha256 = (data: string | Uint8Array): string =>
   createHash("sha256").update(data).digest("hex");
 
@@ -24,6 +25,7 @@ export function completeLines(buffer: Buffer): { lines: string[]; end: number } 
   return { lines: lines.filter((line) => line.length > 0), end };
 }
 
+/** How two copies of a session relate. */
 export type Relation = "identical" | "a-ahead" | "b-ahead" | "diverged" | "unrelated";
 
 /** The common prefix decides whether one copy is ahead of the other, they are the same, or they diverged. */
@@ -78,6 +80,7 @@ export async function publishFile(
   }
 }
 
+/** What `transferSession` needs. */
 export interface TransferInput {
   sessionId: string;
   /** Where the session is in the source account. */

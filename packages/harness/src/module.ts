@@ -38,6 +38,7 @@ export interface Module {
   setup(context: ModuleContext): ModuleInstance | Promise<ModuleInstance>;
 }
 
+/** Declares a module. Returns it frozen. */
 export function defineModule(module: Module): Module {
   return Object.freeze({ ...module });
 }

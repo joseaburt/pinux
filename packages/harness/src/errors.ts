@@ -41,6 +41,7 @@ export class PinuxError<Code extends string = string> extends Error {
 /** Errors thrown by the harness core. */
 export class HarnessError extends PinuxError<HarnessErrorCode> {}
 
+/** True when `value` is a `HarnessError`, optionally with that `code`. */
 export function isHarnessError(value: unknown, code?: HarnessErrorCode): value is HarnessError {
   return value instanceof HarnessError && (code === undefined || value.code === code);
 }

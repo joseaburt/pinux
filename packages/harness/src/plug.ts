@@ -6,6 +6,7 @@ export interface Plug {
   readonly provides: readonly Binding[];
 }
 
+/** Declares a Plug. Returns it frozen. */
 export function definePlug(plug: Plug): Plug {
   return Object.freeze({ name: plug.name, provides: Object.freeze([...plug.provides]) });
 }

@@ -7,6 +7,7 @@ import type { Plug } from "./plug.js";
 import type { PlugBinding, Port } from "./ports.js";
 import { StateStorePort, type StateStore } from "./state.js";
 
+/** Options of `Harness.create`. */
 export interface HarnessOptions {
   /** Data folder. Default: `PINUX_HOME`, then `~/.pinux`. */
   home?: string;

@@ -3,6 +3,7 @@ import type { TokenCounts, TokenUsage } from "@pinux/accounts";
 /** What the CLI is allowed to do. Passed to the CLI as it is: the harness adds no limit of its own in 0.1. */
 export type PermissionMode = "plan" | "acceptEdits" | "bypassPermissions";
 
+/** What `agents.open` takes. */
 export interface OpenOptions {
   provider: string;
   /** Model name as the CLI takes it (`haiku`, `gpt-5`…). Default: the CLI's own. */
@@ -27,6 +28,7 @@ export interface SessionRef {
   started: boolean;
 }
 
+/** The kind of a failed turn. */
 export type FailureKind =
   | "quota-limit"
   | "quota-account"
@@ -37,6 +39,7 @@ export type FailureKind =
   | "no-account-available"
   | "unknown";
 
+/** Why a turn failed. */
 export interface TurnFailure {
   kind: FailureKind;
   message: string;
@@ -48,6 +51,7 @@ export interface TurnFailure {
   pendingPrompt?: string;
 }
 
+/** What happens during a turn, in order. Narrow it with `event.type`. */
 export type AgentEvent =
   | { type: "turn.started"; at: string; accountId: string; sessionId: string | null }
   /** A fragment of the answer as it is written. Use `text.completed` or `result.text` for the whole text. */
@@ -76,8 +80,10 @@ export type AgentEvent =
   | { type: "turn.completed"; at: string; text: string; durationMs: number }
   | ({ type: "turn.failed"; at: string } & TurnFailure);
 
+/** The event of one `type`. */
 export type AgentEventOf<T extends AgentEvent["type"]> = Extract<AgentEvent, { type: T }>;
 
+/** How a turn ended. Never thrown: a failed turn is `ok: false` with a `failure`. */
 export interface TurnResult {
   ok: boolean;
   /** The answer of the agent. Empty when the turn failed before any text. */

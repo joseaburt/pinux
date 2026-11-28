@@ -8,6 +8,7 @@ import { parseStateKey, type StateDefinition, type StateStore } from "../state.j
 const DIR_MODE = 0o700;
 const FILE_MODE = 0o600;
 
+/** Options of the file state store. */
 export interface FileStateStoreOptions {
   /** The harness home. State lives in `<home>/state`. */
   home: string;

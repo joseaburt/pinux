@@ -4,6 +4,7 @@ import { constants } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 
+/** What `spawnLines` runs. */
 export interface SpawnLinesOptions {
   command: string;
   args: readonly string[];
@@ -16,6 +17,7 @@ export interface SpawnLinesOptions {
   killAfterMs?: number;
 }
 
+/** A running process: its output line by line and how it ended. */
 export interface SpawnedLines {
   lines: AsyncIterable<string>;
   /** Resolves when the process ended and its output was fully read. */

@@ -11,6 +11,7 @@ import {
 } from "@pinux/agents";
 import { CODEX } from "./provider.js";
 
+/** Options of the Codex runtime. */
 export interface CodexRuntimeOptions {
   /** Path of the `codex` program. Default: found on PATH and in the usual places (or `PINUX_CODEX_BIN`). */
   bin?: string;

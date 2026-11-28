@@ -10,10 +10,12 @@ export interface Port<T> {
   readonly __type?: T;
 }
 
+/** A Port the module offers (called by the SDK, the CLI…). */
 export function inPort<T>(name: string): Port<T> {
   return Object.freeze({ name, direction: "in" as const });
 }
 
+/** A Port the module needs from outside (a provider, a store). */
 export function outPort<T>(name: string): Port<T> {
   return Object.freeze({ name, direction: "out" as const });
 }
@@ -24,6 +26,7 @@ export interface Binding<T = unknown> {
   readonly value: T;
 }
 
+/** An implementation of a Port. */
 export function bind<T>(port: Port<T>, value: T): Binding<T> {
   return { port, value };
 }
@@ -35,9 +38,13 @@ export interface Requirement {
   readonly cardinality: "one" | "many" | "optional" | "any";
 }
 
+/** Needs exactly one Plug for this Port. */
 export const one = (port: Port<unknown>): Requirement => ({ port, cardinality: "one" });
+/** Needs at least one Plug for this Port. */
 export const many = (port: Port<unknown>): Requirement => ({ port, cardinality: "many" });
+/** Zero or one Plug for this Port. */
 export const optional = (port: Port<unknown>): Requirement => ({ port, cardinality: "optional" });
+/** Zero or more Plugs for this Port. */
 export const any = (port: Port<unknown>): Requirement => ({ port, cardinality: "any" });
 
 /** An implementation of an out Port together with the name of the Plug that brings it. */

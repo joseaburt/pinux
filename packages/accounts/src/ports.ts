@@ -98,7 +98,11 @@ export interface AccountPool {
   firstAvailableAt(provider: ProviderId): Promise<string | null>;
 }
 
+/** In Port: what the Accounts module offers. */
 export const AccountsPort = inPort<Accounts>("accounts.Accounts");
+/** Out Port: one Plug per provider (Claude Code, Codex…) tells the module where its accounts live and who is signed in. */
 export const AccountProviderPort = outPort<AccountProvider>("accounts.AccountProvider");
+/** In Port: chooses which account to work with and keeps score of limits and pauses. */
 export const AccountPoolPort = inPort<AccountPool>("accounts.AccountPool");
+/** Out Port: one Plug per provider reads the usage its CLI already stores. */
 export const UsageReaderPort = outPort<UsageReader>("accounts.UsageReader");

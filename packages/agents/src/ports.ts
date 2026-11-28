@@ -15,6 +15,7 @@ export interface Turn extends AsyncIterable<AgentEvent> {
   readonly result: Promise<TurnResult>;
 }
 
+/** A conversation with a CLI agent, turn by turn. */
 export interface Session {
   readonly ref: SessionRef;
   /** Sends a message and returns at once. Messages sent while a turn runs wait their turn. `signal` aborts and kills the process tree. */
@@ -54,6 +55,7 @@ export type RuntimeEvent =
       stderr: string;
     };
 
+/** Everything a runtime needs to run one turn. */
 export interface TurnInput {
   env: Record<string, string | undefined>;
   cwd: string;
@@ -69,6 +71,7 @@ export interface TurnInput {
   signal?: AbortSignal;
 }
 
+/** What the CLI said when a turn failed. */
 export interface FailureEvidence {
   /** Everything the CLI said: its error messages and the end of its stderr. */
   said: string;
@@ -76,6 +79,7 @@ export interface FailureEvidence {
   signal: string | null;
 }
 
+/** The kind of failure the CLI's words describe. */
 export interface ClassifiedFailure {
   kind: Exclude<FailureKind, "aborted" | "no-account-available">;
   message: string;
@@ -93,8 +97,10 @@ export interface AgentRuntime {
   classify(evidence: FailureEvidence): ClassifiedFailure;
 }
 
+/** What `move` did with the session. */
 export type MoveStatus = "copied" | "advanced" | "already-there" | "destination-ahead" | "forked";
 
+/** The outcome of moving a session between accounts. */
 export interface MoveResult {
   status: MoveStatus;
   /** The session id to resume with. Differs from the original only when both copies had advanced (`forked`). */
@@ -123,7 +129,10 @@ export interface SessionStore {
   list(): Promise<SessionRecord[]>;
 }
 
+/** In Port: what the Agents module offers. */
 export const AgentsPort = inPort<Agents>("agents.Agents");
+/** Out Port: one Plug per provider runs a turn with its CLI. */
 export const AgentRuntimePort = outPort<AgentRuntime>("agents.AgentRuntime");
+/** Out Port: one Plug per provider carries a session between account folders (needed for the relay). */
 export const SessionMoverPort = outPort<SessionMover>("agents.SessionMover");
 export type { SessionRef, TurnResult };

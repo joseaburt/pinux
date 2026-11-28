@@ -18,6 +18,7 @@ function windowOf(value: unknown): Window | null {
   };
 }
 
+/** Options of the Claude Code usage reader. */
 export interface ClaudeUsageOptions {
   home?: string;
 }

@@ -47,6 +47,7 @@ export function forkCodexContent(lines: readonly string[], oldId: string, newId:
   return `${[head, ...rest].join("\n")}\n`;
 }
 
+/** Options of the Codex session mover. */
 export interface CodexMoverOptions {
   newId?: () => string;
   now?: () => Date;

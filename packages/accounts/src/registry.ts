@@ -25,6 +25,7 @@ import {
 const RegistryState = defineState(1, z.object({ accounts: z.array(AccountSchema) }));
 const REGISTRY_KEY = "accounts/registry";
 
+/** What the account registry needs. The Accounts module builds it for you. */
 export interface AccountRegistryOptions {
   state: StateStore;
   events: EventBus;

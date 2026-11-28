@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
+/** Where the harness keeps its data. */
 export interface HomeOptions {
   /** Explicit folder. Wins over everything else. */
   home?: string | undefined;
