@@ -1,0 +1,24 @@
+{
+  "name": "@pinux/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Contract suites and fake CLIs for pinux Ports. Not published yet.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
