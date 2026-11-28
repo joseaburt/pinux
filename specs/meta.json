@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "repoId": "pinux-c37b230b",
   "specs": [
-    "base-harness-nucleo-del-framework"
+    "base-harness-nucleo-del-framework",
+    "universe-sandboxes-y-zonas"
   ]
 }

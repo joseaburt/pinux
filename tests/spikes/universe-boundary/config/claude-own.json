@@ -1,0 +1,16 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": { "denyRead": ["/tmp/universe-spike/outside", "~/.ssh"] },
+    "network": { "allowedDomains": [], "strictAllowlist": true }
+  },
+  "permissions": {
+    "deny": [
+      "Read(//tmp/universe-spike/outside/**)",
+      "Read(~/.ssh/**)",
+      "Edit(//tmp/universe-spike/outside/**)"
+    ]
+  }
+}

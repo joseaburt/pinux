@@ -1,0 +1,11 @@
+{
+  "filesystem": {
+    "denyRead": ["/tmp/universe-spike/outside", "~/.ssh"],
+    "allowWrite": ["/tmp/universe-spike/project", "~/.codex"],
+    "denyWrite": []
+  },
+  "network": {
+    "allowedDomains": ["chatgpt.com", "*.chatgpt.com", "api.openai.com", "*.openai.com"],
+    "deniedDomains": []
+  }
+}

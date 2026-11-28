@@ -1,0 +1,8 @@
+{
+  "filesystem": {
+    "denyRead": ["/tmp/universe-spike/outside", "~/.ssh"],
+    "allowWrite": ["/tmp/universe-spike/project"],
+    "denyWrite": []
+  },
+  "network": { "allowedDomains": ["example.org"], "deniedDomains": [] }
+}

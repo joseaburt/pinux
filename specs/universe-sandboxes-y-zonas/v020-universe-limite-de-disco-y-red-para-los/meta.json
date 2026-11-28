@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "v020-universe-limite-de-disco-y-red-para-los",
+  "specId": "universe-sandboxes-y-zonas",
+  "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
+  "fases": [
+    {
+      "id": "modelo-de-universe-y-comprobacion-de-rutas",
+      "title": "Modelo de Universe y comprobación de rutas",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:56.485Z",
+      "movedAt": "2026-11-28T20:39:56.485Z"
+    },
+    {
+      "id": "aislamiento-del-proceso-disco",
+      "title": "Aislamiento del proceso: disco",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:57.111Z",
+      "movedAt": "2026-11-28T20:39:57.111Z"
+    },
+    {
+      "id": "aislamiento-de-red-dominios-permitidos",
+      "title": "Aislamiento de red: dominios permitidos",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:58.029Z",
+      "movedAt": "2026-11-28T20:39:58.029Z"
+    },
+    {
+      "id": "agents-y-plugs-de-claude-code-y-codex-dentro-del",
+      "title": "Agents y Plugs de Claude Code y Codex dentro del universo",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:58.496Z",
+      "movedAt": "2026-11-28T20:39:58.496Z"
+    },
+    {
+      "id": "cli-y-archivo-del-universo",
+      "title": "CLI y archivo del universo",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:59.549Z",
+      "movedAt": "2026-11-28T20:39:59.549Z"
+    },
+    {
+      "id": "documentacion-ejemplos-y-prueba-real",
+      "title": "Documentación, ejemplos y prueba real",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:39:59.762Z",
+      "movedAt": "2026-11-28T20:39:59.762Z"
+    },
+    {
+      "id": "cierre-de-la-020-release-y-build-in-public",
+      "title": "Cierre de la 0.2.0: release y build in public",
+      "status": "pending",
+      "createdAt": "2026-11-28T20:40:00.840Z",
+      "movedAt": "2026-11-28T20:40:00.840Z"
+    },
+    {
+      "id": "prueba-con-las-cli-reales-donde-va-el-limite",
+      "title": "Prueba con las CLI reales: dónde va el límite",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T20:39:55.637Z",
+      "movedAt": "2026-11-28T20:46:26.259Z"
+    }
+  ],
+  "createdAt": "2026-11-28T20:39:50.597Z",
+  "updatedAt": "2026-11-28T20:46:26.259Z"
+}

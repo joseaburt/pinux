@@ -1,0 +1,16 @@
+{
+  "filesystem": {
+    "denyRead": ["/tmp/universe-spike/outside", "~/.ssh"],
+    "allowWrite": [
+      "/tmp/universe-spike/project",
+      "/tmp/universe-spike/claude-tmp",
+      "~/.claude",
+      "~/.claude.json"
+    ],
+    "denyWrite": []
+  },
+  "network": {
+    "allowedDomains": ["api.anthropic.com", "claude.ai", "platform.claude.com"],
+    "deniedDomains": []
+  }
+}
