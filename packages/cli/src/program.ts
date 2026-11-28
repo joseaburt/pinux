@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { Command, CommanderError } from "commander";
-import type { LoginCommand } from "@pinux/accounts";
+import type { LoginCommand, ResumeResult } from "@pinux/accounts";
 import { loadRows, ageOf, stateText, windowText, type AccountRow } from "./accounts-view.js";
 import { runChat, type ChatOptions } from "./chat.js";
 import { openServices, type Services } from "./context.js";
@@ -235,11 +235,13 @@ export function buildProgram(
 
   accounts
     .command("resume <id>")
-    .description("Bring a paused account back")
+    .description(
+      "Bring an account back now: lifts its pause, its cool-down (limit or billing) and its signed-out hold",
+    )
     .action(async (id: string) => {
       await withServices(async (services) => {
-        await services.pool.resume(id);
-        io.out(`${id} is back.\n`);
+        const lifted = await services.pool.resume(id);
+        io.out(`${resumeText(id, lifted, now())}\n`);
       });
     });
 
@@ -432,4 +434,23 @@ export async function run(argv: string[], io: Io): Promise<number> {
     io.err(`Error: ${message}\n`);
     return code;
   }
+}
+
+/** What `pinux accounts resume` says: what it lifted, or that nothing held the account. */
+function resumeText(id: string, lifted: ResumeResult, now: Date): string {
+  const end = (iso: string | null): string => (iso ? ` until ${clock(iso, now)}` : "");
+  const parts = [
+    ...(lifted.pause ? [`paused${end(lifted.pause.until)}`] : []),
+    ...(lifted.cooldown
+      ? [
+          `cooling${lifted.cooldown.kind === "account" ? " (billing)" : " (usage limit)"}${end(lifted.cooldown.until)}`,
+        ]
+      : []),
+    ...(lifted.auth ? [`set aside as signed out${end(lifted.auth.until)}`] : []),
+  ];
+  if (parts.length === 0) return `${id} was not set aside: nothing to lift.`;
+  const back = `${id} is back. It was ${parts.join(", ")}.`;
+  return lifted.cooldown?.kind === "account"
+    ? `${back} If its subscription is still unusable, it will be set aside again on the next turn.`
+    : back;
 }

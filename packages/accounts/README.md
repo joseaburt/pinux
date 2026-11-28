@@ -56,8 +56,9 @@ const pool = harness.get(AccountPoolPort);
 const lease = await pool.acquire({ provider: "claude-code" }); // { accountId, provider, env } or null
 // run the CLI with lease.env … and tell the pool what happened:
 await pool.reportLimit(lease.accountId, { kind: "limit", message: cliErrorText });
-await pool.status(); // [{ id, state: "ready" | "warning" | "cooling" | "paused" | "disabled" | "logged-out", until?, … }]
+await pool.status(); // [{ id, state: "ready" | "warning" | "cooling" | "paused" | "disabled" | "logged-out", until?, cooldown?, … }]
 await pool.pause("claude-code-work", new Date("2026-11-28T18:00")); // keep one for yourself
+await pool.resume("claude-code-work"); // back now: { pause?, cooldown?, auth? } tells what was lifted
 ```
 
 - **Round-robin, least recently used first.** `lastUsedAt` is written when an account is chosen, inside the state
@@ -65,7 +66,12 @@ await pool.pause("claude-code-work", new Date("2026-11-28T18:00")); // keep one 
 - **Above 75 % of a window goes to the end of the queue. It is never skipped for a percentage**, only after a real limit.
 - **Cool-down until the reset time read from the CLI's message** (`detectQuota`, `parseResetTime`: formats seen in
   claude 2.1.318 and codex 0.166.0). Without a readable time: 30 min for a limit, 6 h for a billing problem,
-  30 min for a signed-out account. The account comes back by itself.
+  30 min for a signed-out account. The account comes back by itself. A `cooling` status says why in
+  `cooldown: { kind: "limit" | "account", message? }` (`account` = unusable subscription, billing).
+- **`resume` brings an account back now**: it lifts its pause, its cool-down and its signed-out hold (for example after
+  paying an overdue bill). An account that is still unusable fails again and is set aside again.
+- **Removing an account forgets its pool state and its tokens**, and a new account always starts clean, so a reused id
+  never inherits a cool-down.
 - `pin` always means that account (never replaced); `exclude` lists accounts to avoid.
 - The strategy is a Port (`AccountSelectorPort`): add a Plug to replace the default.
 - Events: `accounts.cooldown.started`, `accounts.cooldown.ended`, `accounts.paused`, `accounts.resumed`.

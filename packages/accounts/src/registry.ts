@@ -5,6 +5,7 @@ import { defineState, type EventBus, type StateStore } from "@pinux/harness";
 import { z } from "zod";
 import { AccountsError } from "./errors.js";
 import { canonicalPath, isDirectory, normalizePath, slugify } from "./kit.js";
+import { forgetPoolEntry } from "./pool-state.js";
 import type { AccountProvider, Accounts, UsageReader } from "./ports.js";
 import { TokenLedger } from "./token-ledger.js";
 import {
@@ -85,6 +86,8 @@ export class AccountRegistry implements Accounts {
     // Fail before creating anything on disk; the update below checks again, atomically.
     await assertFree(await this.list(), id, configDir);
     if (created) await ensurePrivateDir(configDir, this.#options.home);
+    // A new account starts clean, even if an earlier one with this id left state behind (before remove cleaned it).
+    await this.#forgetState(id);
 
     const account: Account = {
       id,
@@ -109,6 +112,7 @@ export class AccountRegistry implements Accounts {
   async remove(id: string): Promise<void> {
     await this.get(id);
     await this.#update((accounts) => accounts.filter((a) => a.id !== id));
+    await this.#forgetState(id);
     this.#options.events.emit("accounts.removed", { account: id });
   }
 
@@ -251,6 +255,12 @@ export class AccountRegistry implements Accounts {
   ): Promise<TokenCounts> {
     await this.get(id);
     return this.#tokens.record(id, model, delta);
+  }
+
+  /** Drops what the pool and the token ledger keep under this id: cool-downs, pauses, turn in the queue, tokens. */
+  async #forgetState(id: string): Promise<void> {
+    await forgetPoolEntry(this.#options.state, id);
+    await this.#tokens.forget(id);
   }
 
   #env(): Record<string, string | undefined> {

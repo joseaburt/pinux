@@ -124,6 +124,48 @@ describe("run: accounts", () => {
     expect(out).toContain("pinux accounts add claude-code play --dir");
   });
 
+  it("says what resume lifted for each kind of hold", async () => {
+    await account("work");
+    const said = (text: string): FakeTurn => ({
+      steps: [
+        { emit: { type: "system", subtype: "init", session_id: "$SESSION" } },
+        { emit: { type: "result", subtype: "success", is_error: true, result: text } },
+        { exit: 1 },
+      ],
+    });
+    const resume = async (): Promise<string> => {
+      out = "";
+      expect(await pinux(["accounts", "resume", "claude-code-work"])).toBe(0);
+      return out;
+    };
+    const chatPinned = async (turn: FakeTurn): Promise<void> => {
+      await claude.script([turn]);
+      await pinux(["chat", "--account", "claude-code-work"], "hi\n");
+    };
+    const at = String.raw`until (?:\d\d-\d\d )?\d\d:\d\d`;
+
+    await pinux(["accounts", "pause", "claude-code-work"]);
+    expect(await resume()).toBe("claude-code-work is back. It was paused.\n");
+
+    await chatPinned(
+      said("Claude Code can't use your Claude subscription, usually because a payment is past due"),
+    );
+    out = "";
+    await pinux(["accounts"]);
+    expect(out).toMatch(/claude-code-work +cooling \(billing\) until/);
+    expect(await resume()).toMatch(
+      new RegExp(`It was cooling \\(billing\\) ${at}\\. If its subscription is still unusable`),
+    );
+
+    await chatPinned(limit);
+    expect(await resume()).toMatch(new RegExp(`It was cooling \\(usage limit\\) ${at}\\.\\n$`));
+
+    await chatPinned(said("Not logged in · Please run /login"));
+    expect(await resume()).toMatch(new RegExp(`It was set aside as signed out ${at}\\.\\n$`));
+
+    expect(await resume()).toBe("claude-code-work was not set aside: nothing to lift.\n");
+  });
+
   it("asks before removing when there is a terminal, and respects a no", async () => {
     await account("work");
     expect(await pinux(["accounts", "remove", "claude-code-work"], "n\n", { isTTY: true })).toBe(0);

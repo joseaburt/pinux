@@ -1,4 +1,10 @@
-import type { Account, AccountHealth, AccountUsage, PoolAccountStatus } from "@pinux/accounts";
+import type {
+  Account,
+  AccountHealth,
+  AccountUsage,
+  CooldownKind,
+  PoolAccountStatus,
+} from "@pinux/accounts";
 import type { Services } from "./context.js";
 import { ago, clock, maskEmail, until, type Style } from "./format.js";
 
@@ -13,6 +19,8 @@ export interface AccountRow {
   until: string | null;
   window: "fiveHour" | "sevenDay" | null;
   percent: number | null;
+  /** When `cooling`: `limit` (usage limit) or `account` (unusable subscription: billing). */
+  cooldown: { kind: CooldownKind } | null;
   loggedIn: boolean;
   problems: string[];
   identity: { email?: string; organization?: string; plan?: string; note?: string } | null;
@@ -67,6 +75,7 @@ function toRow(
     until: status?.until ?? null,
     window: status?.window ?? null,
     percent: status?.percent ?? null,
+    cooldown: status?.cooldown ? { kind: status.cooldown.kind } : null,
     loggedIn: health.loggedIn,
     problems: health.problems,
     identity,
@@ -76,7 +85,7 @@ function toRow(
   };
 }
 
-/** `ready`, `warning 82% 5h`, `paused until 18:00`, `cooling until 17:10`, `disabled`, `logged out`. */
+/** `ready`, `warning 82% 5h`, `paused until 18:00`, `cooling until 17:10`, `cooling (billing) until 01:22`, `disabled`, `logged out`. */
 export function stateText(row: AccountRow, now: Date, style: Style): string {
   const at = row.until ? ` until ${clock(row.until, now)}` : "";
   switch (row.state) {
@@ -89,7 +98,7 @@ export function stateText(row: AccountRow, now: Date, style: Style): string {
     case "paused":
       return style.yellow(`paused${at}`);
     case "cooling":
-      return style.yellow(`cooling${at}`);
+      return style.yellow(`cooling${row.cooldown?.kind === "account" ? " (billing)" : ""}${at}`);
     case "disabled":
       return style.dim("disabled");
     case "logged-out":

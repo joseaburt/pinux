@@ -39,6 +39,16 @@ export class TokenLedger {
     return parsed.data;
   }
 
+  /** Drops the tokens kept for an account id, so a new account with that id starts at zero. */
+  async forget(account: string): Promise<void> {
+    if ((await this.#state.read(KEY, TokenState))?.accounts[account] === undefined) return;
+    await this.#state.update(KEY, TokenState, (current) => ({
+      accounts: Object.fromEntries(
+        Object.entries(current?.accounts ?? {}).filter(([key]) => key !== account),
+      ),
+    }));
+  }
+
   async record(account: string, model: string, delta: Partial<TokenCounts>): Promise<TokenCounts> {
     const add = TokenCountsSchema.partial().safeParse(delta);
     if (model === "" || !add.success) {

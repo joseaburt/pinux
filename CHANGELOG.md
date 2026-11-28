@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `@pinux/accounts`: removing an account now forgets its cool-down, pause and tokens, and a new account always starts clean, so
+  an account registered again with the same name no longer inherits a 6 h billing cool-down. `resume` brings an account back from a
+  cool-down or a signed-out hold too (not only from a pause) and returns what it lifted; a `cooling` status says whether it was a
+  usage limit or a billing problem.
+- `@pinux/agents`: an account set aside for billing is reported as `billing` (not "cooling down after a limit"), and the turn's
+  error quotes what the CLI said.
+- `@pinux/cli`: `accounts resume` says what it lifted (or that nothing held the account); `accounts` shows `cooling (billing)`.
+
 ## [0.1.0] - 2026-11-28
 
 First release. The core of the framework, the Accounts module, sessions with the relay, the two provider Plugs and the `pinux`

@@ -39,9 +39,9 @@ Session: 9c2f…  (resume with: pinux chat --resume 9c2f…)
 | --- | --- |
 | `pinux accounts` · `accounts list [--show-email]` | State, 5 h and 7 d usage (and when each resets), age of the data, sessions. Emails are masked unless `--show-email` |
 | `accounts add <claude-code\|codex> <label> [--dir <folder>]` | With `--dir`: registers a folder where the CLI is already signed in. Without: creates a folder and opens the CLI's sign-in |
-| `accounts remove <id> [--yes]` | Unregisters it. **Its folder is never deleted** |
+| `accounts remove <id> [--yes]` | Unregisters it and forgets its cool-downs and tokens. **Its folder is never deleted** |
 | `accounts enable\|disable <id>` · `order <id> <position>` | Availability and preference order |
-| `accounts pause <id> [--until HH:MM]` · `resume <id>` | Keep an account for yourself; sessions on it move to another |
+| `accounts pause <id> [--until HH:MM]` · `resume <id>` | Keep an account for yourself; sessions on it move to another. `resume` brings an account back now, also after a limit or a billing problem (`cooling (billing)`), and says what it lifted |
 | `accounts discover` | Account folders on this machine that are not registered, with the command to add each |
 | `usage [<id>] [--tokens]` | Quota windows and, with `--tokens`, tokens per model |
 | `chat [--provider] [--model] [--effort] [--account <id>] [--resume <sessionId>] [--cwd] [--permission-mode]` | A conversation. Text streams as it is written, tools get one short line, a relay is announced. `/exit` leaves, Ctrl+C stops a reply. `--account` pins an account (it is never replaced) |
