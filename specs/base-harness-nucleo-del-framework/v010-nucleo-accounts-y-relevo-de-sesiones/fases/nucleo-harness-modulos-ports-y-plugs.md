@@ -97,4 +97,4 @@ Un desarrollador crea un `Harness` con un módulo y un Plug en unas 15 líneas. 
 - [x] Portar `maskSecrets` (`agent-kanban`, `src/main/infra/sessions/secrets.ts`) al núcleo, para los textos de eventos y errores
 - [x] Tests unitarios y de integración de todo lo anterior, incluida la concurrencia entre dos procesos
 - [x] `examples/00-hello-module.ts`, que compila y se ejecuta en la CI
-- [ ] Changeset de `@pinux/harness`, PR con la CI en verde e integración
+- [x] Changeset de `@pinux/harness`, PR con la CI en verde e integración
