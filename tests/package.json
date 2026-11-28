@@ -8,7 +8,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "smoke:real": "node smoke-real.mjs"
+    "smoke:real": "node smoke-real.mjs",
+    "smoke:relay": "node smoke-relay.mjs"
   },
   "dependencies": {
     "@pinux/accounts": "workspace:*",
