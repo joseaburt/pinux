@@ -13,6 +13,8 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [code
 - **Signed in?** Known only because `auth.json` **exists**. The file is never opened (it holds the tokens), so
   there is no email to show: the identity is "Codex session detected".
 - **Sign in:** `codex login` with `CODEX_HOME` pointing at the account folder.
+- **Usage:** the last `rate_limits` event in the newest rollout of `<CODEX_HOME>/sessions/YYYY/MM/DD/`. The window of 300 minutes is the 5-hour one and the window of 10 080 minutes the 7-day one. Checked against codex `0.169.0-alpha.11.1`.
+- **Activity:** sessions are the `rollout-*.jsonl` files.
 - **Discovery:** `~/.codex*` folders that have a `sessions/` directory.
 
 Requires the `codex` CLI. The agent runtime (sessions) arrives in a later phase of v0.1.0.
