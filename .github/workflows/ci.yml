@@ -47,13 +47,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       # @pinux/universe-srt confines a process with bubblewrap on Linux. Ubuntu 24.04 restricts unprivileged user
-      # namespaces: the sandbox does not start until the restriction is lifted (ADR 0003). It only affects this runner.
+      # namespaces and 26.04 adds a second restriction for unconfined programs: the sandbox does not start until they are
+      # lifted (ADR 0003). `-e` skips a key the kernel does not have. It only affects this runner.
       - name: Install what the Linux sandbox needs
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap socat ripgrep
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo sysctl -e -w kernel.apparmor_restrict_unprivileged_userns=0 kernel.apparmor_restrict_unprivileged_unconfined=0
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm lint
