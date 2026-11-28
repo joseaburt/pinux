@@ -53,6 +53,12 @@ type Settings = Pick<OpenOptions, "model" | "effort" | "permissionMode" | "syste
 };
 
 type RelayReason = "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
+/** Why the current account cannot take the turn, and what its CLI said (masked), when known. */
+interface Blocked {
+  reason: RelayReason;
+  said?: string;
+}
+
 const REASONS: Record<RelayReason, string> = {
   limit: "at its usage limit",
   billing: "unusable (billing)",
@@ -329,14 +335,15 @@ class SessionImpl implements Session {
     const tried = new Set<string>([this.#s.accountId]);
     let prompt = text;
     let carried = ""; // what the person already received on accounts that were cut off
-    let relayReason: RelayReason | undefined;
+    let relayReason: Blocked | undefined;
 
     for (;;) {
       // An account that is paused, cooling or signed out before the turn starts is replaced before it fails.
       relayReason ??= await this.#blockedReason();
       if (relayReason !== undefined) {
         const relay = await this.#relay(
-          relayReason,
+          relayReason.reason,
+          relayReason.said,
           tried,
           text,
           { text: "", tools: [] },
@@ -371,6 +378,7 @@ class SessionImpl implements Session {
       carried = join(carried, attempt.progress.text);
       const relay = await this.#relay(
         failure.kind === "quota-limit" ? "limit" : "billing",
+        failure.message,
         tried,
         text,
         attempt.progress,
@@ -494,17 +502,23 @@ class SessionImpl implements Session {
   }
 
   /** Why the current account cannot take a turn right now, if it cannot. */
-  async #blockedReason(): Promise<RelayReason | undefined> {
+  async #blockedReason(): Promise<Blocked | undefined> {
     const row = (await this.#o.pool.status()).find((s) => s.id === this.#s.accountId);
     switch (row?.state) {
       case "paused":
-        return "paused";
-      case "cooling":
-        return "cooldown";
+        return { reason: "paused" };
+      case "cooling": {
+        // The pool keeps what the CLI said (raw): mask and shorten it before it reaches the caller.
+        const said = row.cooldown?.message;
+        return {
+          reason: row.cooldown?.kind === "account" ? "billing" : "cooldown",
+          ...(said ? { said: maskSecrets(said.replace(/\s+/g, " ").trim()).slice(0, 200) } : {}),
+        };
+      }
       case "logged-out":
-        return "signed-out";
+        return { reason: "signed-out" };
       case "disabled":
-        return "disabled";
+        return { reason: "disabled" };
       default:
         return undefined;
     }
@@ -516,6 +530,7 @@ class SessionImpl implements Session {
    */
   async #relay(
     reason: RelayReason,
+    said: string | undefined,
     tried: Set<string>,
     original: string,
     progress: TurnProgress,
@@ -530,7 +545,7 @@ class SessionImpl implements Session {
       return {
         failure: {
           kind: "no-account-available",
-          message: `${why}${earliest ? ` The first account comes back at ${earliest}.` : ""} Your message was not lost: it is in pendingPrompt.`,
+          message: `${why}${said ? ` The CLI said: "${said}".` : ""}${earliest ? ` The first account comes back at ${earliest}.` : ""} Your message was not lost: it is in pendingPrompt.`,
           ...(earliest ? { earliestResetAt: earliest } : {}),
           pendingPrompt: original,
         },

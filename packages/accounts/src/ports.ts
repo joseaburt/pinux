@@ -7,6 +7,7 @@ import type {
   Lease,
   LimitReport,
   PoolAccountStatus,
+  ResumeResult,
   TokenCounts,
   TokenUsage,
   UsageReading,
@@ -92,7 +93,11 @@ export interface AccountPool {
   reportSuccess(accountId: string): Promise<void>;
   /** Sets an account aside by hand, until a time or until `resume`. */
   pause(accountId: string, until?: Date): Promise<void>;
-  resume(accountId: string): Promise<void>;
+  /**
+   * Brings an account back now: lifts its pause, its cool-down (limit or billing) and its signed-out hold, and tells what
+   * it lifted. An account that is still unusable fails again and is set aside again.
+   */
+  resume(accountId: string): Promise<ResumeResult>;
   status(): Promise<PoolAccountStatus[]>;
   /** The earliest time an account of this provider becomes usable again, or null if one already is (or none will). */
   firstAvailableAt(provider: ProviderId): Promise<string | null>;

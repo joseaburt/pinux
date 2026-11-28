@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { bind, definePlug, type Harness, type HarnessEvent } from "@pinux/harness";
@@ -286,6 +286,98 @@ describe("pause and resume", () => {
     expect(isAccountsError(error, "INVALID_UNTIL")).toBe(true);
     await expect(pool.pause("fake-zzz")).rejects.toThrow(/No account/);
     await expect(pool.resume("fake-zzz")).rejects.toThrow(/No account/);
+  });
+});
+
+describe("resume lifts every hold", () => {
+  const BILLING =
+    "Claude Code can't use your Claude subscription, usually because a payment is past due";
+  beforeEach(async () => {
+    for (const label of ["a", "b"]) await addSignedIn(label);
+  });
+
+  it("says why an account is cooling: a usage limit or billing, with what the CLI said", async () => {
+    await pool.reportLimit("fake-a", { kind: "account", message: BILLING });
+    await pool.reportLimit("fake-b", { kind: "limit" });
+    const [a, b] = await pool.status();
+    expect(a).toMatchObject({ state: "cooling", cooldown: { kind: "account", message: BILLING } });
+    expect(b).toMatchObject({ state: "cooling", cooldown: { kind: "limit" } });
+    expect(b?.cooldown).not.toHaveProperty("message");
+  });
+
+  it("brings back an account set aside for billing, and tells what it lifted", async () => {
+    await pool.reportLimit("fake-a", { kind: "account", message: BILLING });
+    const until = (await pool.status())[0]?.until;
+    expect(await pool.resume("fake-a")).toEqual({
+      cooldown: { kind: "account", until, message: BILLING },
+    });
+    expect((await pool.status())[0]?.state).toBe("ready");
+    expect((await pool.acquire({ provider: "fake", pin: "fake-a" }))?.accountId).toBe("fake-a");
+    expect(names()).toEqual(["accounts.cooldown.started", "accounts.cooldown.ended"]);
+  });
+
+  it("brings back an account after a usage limit", async () => {
+    await pool.reportLimit("fake-a", { kind: "limit", resetsAt: "2026-11-28T15:00:00.000Z" });
+    expect(await pool.resume("fake-a")).toEqual({
+      cooldown: { kind: "limit", until: "2026-11-28T15:00:00.000Z" },
+    });
+    expect((await pool.status())[0]?.state).toBe("ready");
+  });
+
+  it("lifts the signed-out hold of an account that is signed in", async () => {
+    await pool.reportLimit("fake-a", { kind: "auth" });
+    expect((await pool.status())[0]?.state).toBe("logged-out");
+    expect(await pool.resume("fake-a")).toEqual({ auth: { until: "2026-11-28T12:30:00.000Z" } });
+    expect((await pool.status())[0]?.state).toBe("ready");
+  });
+
+  it("lifts a pause and a cool-down at once, and reports only holds still in force", async () => {
+    await pool.reportLimit("fake-a", { kind: "limit" });
+    await pool.pause("fake-a", new Date("2026-11-28T20:00:00.000Z"));
+    advance(31); // the 30-minute cool-down already ended; the pause did not
+    expect(await pool.resume("fake-a")).toEqual({ pause: { until: "2026-11-28T20:00:00.000Z" } });
+    expect((await pool.status())[0]?.state).toBe("ready");
+  });
+
+  it("says when nothing held the account, without events", async () => {
+    expect(await pool.resume("fake-a")).toEqual({});
+    expect(names()).toEqual([]);
+  });
+});
+
+describe("remove and add start clean", () => {
+  it("does not hand a cool-down, a pause or tokens to a new account with the same id", async () => {
+    await addSignedIn("dos");
+    expect((await pool.acquire({ provider: "fake" }))?.accountId).toBe("fake-dos");
+    await pool.reportLimit("fake-dos", { kind: "account", message: "payment is past due" });
+    await accounts.recordTokenUsage("fake-dos", "m", { input: 1000, output: 50 });
+    await accounts.remove("fake-dos");
+
+    // The same label, on another folder: another account.
+    const dir = await makeAccountDir(userHome, "other", "other@example.com");
+    await accounts.add({ provider: "fake", label: "dos", configDir: dir });
+    expect((await pool.status())[0]).toEqual({
+      id: "fake-dos",
+      provider: "fake",
+      state: "ready",
+      lastUsedAt: null,
+    });
+    expect(await accounts.tokenUsage("fake-dos")).toEqual({});
+  });
+
+  it("starts clean even when an earlier version left state behind on remove", async () => {
+    await addSignedIn("dos");
+    await pool.pause("fake-dos");
+    await accounts.recordTokenUsage("fake-dos", "m", { input: 1 });
+    // What `remove` used to do: drop only the registration.
+    const file = join(home, "state", "accounts", "registry.json");
+    const stored = JSON.parse(await readFile(file, "utf8")) as { data: { accounts: unknown[] } };
+    stored.data.accounts = [];
+    await writeFile(file, JSON.stringify(stored));
+
+    await addSignedIn("dos");
+    expect((await pool.status())[0]?.state).toBe("ready");
+    expect(await accounts.tokenUsage("fake-dos")).toEqual({});
   });
 });
 

@@ -1,6 +1,6 @@
-import { defineState, type EventBus, type StateStore } from "@pinux/harness";
-import { z } from "zod";
+import type { EventBus, StateStore } from "@pinux/harness";
 import { AccountsError } from "./errors.js";
+import { POOL_KEY, PoolState, type PoolEntry } from "./pool-state.js";
 import { parseResetTime } from "./quota.js";
 import { LruRoundRobinSelector, type AccountSelector } from "./selector.js";
 import type { AccountPool, AccountProvider, Accounts } from "./ports.js";
@@ -9,9 +9,9 @@ import type {
   AcquireQuery,
   Lease,
   LimitReport,
-  PoolAccountState,
   PoolAccountStatus,
   ProviderId,
+  ResumeResult,
 } from "./types.js";
 
 /** A limit with no readable reset time keeps the account out this long. */
@@ -23,22 +23,8 @@ export const AUTH_COOLDOWN_MS = 30 * 60 * 1000;
 /** From this share of a window on, an account goes to the end of the queue (it is never skipped for it). */
 export const WARNING_PERCENT = 75;
 
-const Entry = z.object({
-  lastUsedAt: z.string().optional(),
-  cooldown: z
-    .object({
-      until: z.string(),
-      kind: z.enum(["limit", "account"]),
-      at: z.string(),
-      message: z.string().optional(),
-    })
-    .optional(),
-  authUntil: z.string().optional(),
-  pause: z.object({ until: z.string().nullable(), at: z.string() }).optional(),
-});
-type Entry = z.infer<typeof Entry>;
-const PoolState = defineState(1, z.object({ accounts: z.record(z.string(), Entry) }));
-const KEY = "accounts/pool";
+type Entry = PoolEntry;
+const KEY = POOL_KEY;
 
 /** What the account pool needs. The Accounts module builds it for you. */
 export interface AccountPoolOptions {
@@ -51,12 +37,7 @@ export interface AccountPoolOptions {
   now?: () => Date;
 }
 
-interface View {
-  state: PoolAccountState;
-  until?: string;
-  window?: "fiveHour" | "sevenDay";
-  percent?: number;
-}
+type View = Omit<PoolAccountStatus, "id" | "provider" | "lastUsedAt">;
 
 /**
  * Chooses which account to work with. `lastUsedAt` is written AT THE MOMENT OF CHOOSING, inside the state store's lock, so
@@ -191,14 +172,33 @@ export class AccountPoolService implements AccountPool {
     this.#rearm();
   }
 
-  async resume(accountId: string): Promise<void> {
+  async resume(accountId: string): Promise<ResumeResult> {
     await this.#requireAccount(accountId);
     const had = await this.#mutate(accountId, (entry) => {
       const rest: Entry = { ...entry };
       delete rest.pause;
+      delete rest.cooldown;
+      delete rest.authUntil;
       return rest;
     });
-    if (had.pause) this.#o.events.emit("accounts.resumed", { account: accountId });
+    // Only holds still in force are reported: one that already ended was not keeping the account out.
+    const t = this.#now().getTime();
+    const live = (iso: string | null | undefined): boolean =>
+      typeof iso === "string" && Date.parse(iso) > t;
+    const lifted: ResumeResult = {};
+    if (had.pause && (had.pause.until === null || live(had.pause.until))) {
+      lifted.pause = { until: had.pause.until };
+    }
+    if (had.cooldown && live(had.cooldown.until)) {
+      const { kind, until, message } = had.cooldown;
+      lifted.cooldown = { kind, until, ...(message !== undefined ? { message } : {}) };
+    }
+    if (had.authUntil && live(had.authUntil)) lifted.auth = { until: had.authUntil };
+    if (lifted.pause) this.#o.events.emit("accounts.resumed", { account: accountId });
+    if (lifted.cooldown ?? lifted.auth)
+      this.#o.events.emit("accounts.cooldown.ended", { account: accountId });
+    this.#rearm();
+    return lifted;
   }
 
   async status(): Promise<PoolAccountStatus[]> {
@@ -334,7 +334,14 @@ export class AccountPoolService implements AccountPool {
     if (entry?.pause && (entry.pause.until === null || live(entry.pause.until))) {
       return { state: "paused", ...(entry.pause.until ? { until: entry.pause.until } : {}) };
     }
-    if (live(entry?.cooldown?.until)) return { state: "cooling", until: entry.cooldown.until };
+    if (entry?.cooldown && live(entry.cooldown.until)) {
+      const { kind, until, message } = entry.cooldown;
+      return {
+        state: "cooling",
+        until,
+        cooldown: { kind, ...(message !== undefined ? { message } : {}) },
+      };
+    }
     const usage = await this.#o.accounts.usage(account.id);
     if (usage.status === "ok") {
       for (const window of ["fiveHour", "sevenDay"] as const) {

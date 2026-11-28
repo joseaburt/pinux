@@ -26,6 +26,8 @@ const accountOf = (
   call: { env: Record<string, string | undefined> } | undefined,
 ): string | undefined => call?.env["FAKE_DIR"]?.split("/").at(-1);
 const LIMIT = "You've hit your limit · resets 11pm (Europe/Madrid)";
+const BILLING =
+  "Claude Code can't use your Claude subscription, usually because a payment is past due";
 const midway = (text: string, extra: object[] = []) =>
   [
     { type: "session", sessionId: "S1" },
@@ -191,6 +193,15 @@ describe("relay before the turn", () => {
     expect(seen.find((e) => e.type === "account.relayed")).toMatchObject({ reason: "cooldown" });
   });
 
+  it("says billing, not a limit, when the account was set aside for a billing problem", async () => {
+    const w = await make();
+    const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
+    await session.send("one").result;
+    await w.pool.reportLimit("fake-a", { kind: "account", message: BILLING });
+    const seen = await events(session.send("two"));
+    expect(seen.find((e) => e.type === "account.relayed")).toMatchObject({ reason: "billing" });
+  });
+
   it("moves away from a disabled account", async () => {
     const w = await make();
     const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
@@ -243,6 +254,31 @@ describe("when nothing can take the turn", () => {
       pendingPrompt: "x",
     });
     expect(w.runtime.calls).toHaveLength(0);
+  });
+
+  it("tells a pinned session its account is unusable for billing, with what the CLI said", async () => {
+    const w = await make();
+    const session = await w.agents.open({ provider: "fake", cwd: w.cwd, accountId: "fake-a" });
+    await w.pool.reportLimit("fake-a", {
+      kind: "account",
+      message: `${BILLING}\n token sk-ant-api03-${"x".repeat(40)}`,
+    });
+    const { failure } = await session.send("x").result;
+    expect(failure?.kind).toBe("no-account-available");
+    expect(failure?.message).toContain(`"fake-a" is unusable (billing)`);
+    expect(failure?.message).toContain(`The CLI said: "${BILLING}`);
+    expect(failure?.message).not.toContain("cooling down after a limit");
+    expect(failure?.message).not.toContain("sk-ant-api03-xxxx");
+    expect(w.runtime.calls).toHaveLength(0);
+  });
+
+  it("names the CLI's message when a billing problem cuts a pinned turn", async () => {
+    const w = await make();
+    w.runtime.turns.push(failing(BILLING));
+    const session = await w.agents.open({ provider: "fake", cwd: w.cwd, accountId: "fake-a" });
+    const { failure } = await session.send("x").result;
+    expect(failure?.message).toContain("unusable (billing)");
+    expect(failure?.message).toContain("payment is past due");
   });
 
   it("does not relay for an abort, and does not set the account aside", async () => {

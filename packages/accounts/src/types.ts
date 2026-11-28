@@ -130,7 +130,25 @@ export interface PoolAccountStatus {
   /** When `warning`: the window that passed 75 % and how far it is. */
   window?: "fiveHour" | "sevenDay";
   percent?: number;
+  /** When `cooling`: why the account was set aside and what the CLI said. */
+  cooldown?: { kind: CooldownKind; message?: string };
   lastUsedAt: string | null;
+}
+
+/** Why an account is cooling down. `limit`: it reached a usage limit. `account`: its subscription is unusable (billing). */
+export type CooldownKind = "limit" | "account";
+
+/**
+ * What `resume` lifted. Each key is there only when that hold was still active; an empty object means nothing held the
+ * account.
+ */
+export interface ResumeResult {
+  /** A pause set by hand (`until: null` when it had no end). */
+  pause?: { until: string | null };
+  /** A cool-down after a limit or a billing problem. */
+  cooldown?: { kind: CooldownKind; until: string; message?: string };
+  /** A hold after the CLI said the account was signed out. */
+  auth?: { until: string };
 }
 
 /** What `acquire` asks for. */

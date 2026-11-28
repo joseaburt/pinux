@@ -127,6 +127,16 @@ const limit: FakeTurn = {
   ],
 };
 
+const BILLING =
+  "Claude Code can't use your Claude subscription, usually because a payment is past due";
+const billing: FakeTurn = {
+  steps: [
+    { emit: { type: "system", subtype: "init", session_id: "$SESSION" } },
+    { emit: { type: "result", subtype: "success", is_error: true, result: BILLING } },
+    { exit: 1 },
+  ],
+};
+
 describe("usage of the command line", () => {
   it("prints help and version, and exits 2 on a wrong command", async () => {
     expect((await pinux(["--help"], { noHome: true })).stdout).toContain("Usage: pinux");
@@ -192,6 +202,7 @@ describe("accounts", () => {
       [
         "activity",
         "configDir",
+        "cooldown",
         "enabled",
         "id",
         "identity",
@@ -220,11 +231,46 @@ describe("accounts", () => {
       (await pinux(["accounts", "pause", "claude-code-work", "--until", "23:59"])).stdout,
     ).toMatch(/paused until \d\d:\d\d/);
     expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +paused until/);
-    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toContain("is back");
+    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toMatch(
+      /^claude-code-work is back\. It was paused until (?:\d\d-\d\d )?\d\d:\d\d\.\n$/,
+    );
     expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +ready/);
     expect((await pinux(["accounts", "pause", "claude-code-play"])).stdout).toContain(
       "pinux accounts resume claude-code-play",
     );
+    expect((await pinux(["accounts", "resume", "claude-code-play"])).stdout).toBe(
+      "claude-code-play is back. It was paused.\n",
+    );
+  });
+
+  it("brings back an account set aside for billing, and says what it lifted", async () => {
+    await addTwoClaude();
+    await claude.script([billing]);
+    const chat = await pinux(["chat", "--account", "claude-code-work"], { input: "hi\n" });
+    expect(chat.code).toBe(75);
+    expect(chat.stderr).toContain('"claude-code-work" is unusable (billing)');
+    expect(chat.stderr).toContain("payment is past due");
+    expect((await pinux(["accounts"])).stdout).toMatch(
+      /claude-code-work +cooling \(billing\) until/,
+    );
+    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toMatch(
+      /^claude-code-work is back\. It was cooling \(billing\) until (?:\d\d-\d\d )?\d\d:\d\d\. If its subscription is still unusable, it will be set aside again on the next turn\.\n$/,
+    );
+    expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +ready/);
+    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toBe(
+      "claude-code-work was not set aside: nothing to lift.\n",
+    );
+  });
+
+  it("does not pass a cool-down on to a new account registered with the same name", async () => {
+    await addTwoClaude();
+    await claude.script([billing]);
+    await pinux(["chat", "--account", "claude-code-work"], { input: "hi\n" });
+    expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +cooling/);
+    await pinux(["accounts", "remove", "claude-code-work", "--yes"]);
+    const other = await claudeDir("other", "other@example.com");
+    await pinux(["accounts", "add", "claude-code", "work", "--dir", other]);
+    expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +ready/);
   });
 
   it("disables, enables and orders", async () => {
@@ -378,6 +424,35 @@ describe("chat", () => {
     const calls = await claude.invocations();
     expect(calls.map((c) => c.args.includes("--resume"))).toEqual([false, true, true]);
     expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +cooling until/);
+    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toMatch(
+      /^claude-code-work is back\. It was cooling \(usage limit\) until (?:\d\d-\d\d )?\d\d:\d\d\.\n$/,
+    );
+  });
+
+  it("brings back an account the CLI said was signed out, once it is signed in again", async () => {
+    await addTwoClaude();
+    await claude.script([
+      {
+        steps: [
+          { emit: { type: "system", subtype: "init", session_id: "$SESSION" } },
+          {
+            emit: {
+              type: "result",
+              subtype: "success",
+              is_error: true,
+              result: "Not logged in · Please run /login",
+            },
+          },
+          { exit: 1 },
+        ],
+      },
+    ]);
+    await pinux(["chat", "--account", "claude-code-work"], { input: "hi\n" });
+    expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +logged out until/);
+    expect((await pinux(["accounts", "resume", "claude-code-work"])).stdout).toMatch(
+      /^claude-code-work is back\. It was set aside as signed out until (?:\d\d-\d\d )?\d\d:\d\d\.\n$/,
+    );
+    expect((await pinux(["accounts"])).stdout).toMatch(/claude-code-work +ready/);
   });
 
   it("exits 75 with the time and the text when no account can take the turn", async () => {

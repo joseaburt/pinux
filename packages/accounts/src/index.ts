@@ -55,6 +55,8 @@ export {
   type LimitReport,
   type PoolAccountState,
   type PoolAccountStatus,
+  type CooldownKind,
+  type ResumeResult,
   type DiscoveredAccount,
   type LoginCommand,
   type ProcessEnv,
