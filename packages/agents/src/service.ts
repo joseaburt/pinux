@@ -4,9 +4,25 @@ import {
   type TokenCounts,
   type TokenUsage,
 } from "@pinux/accounts";
-import { maskSecrets, type EventBus } from "@pinux/harness";
+import {
+  defineState,
+  isHarnessError,
+  maskSecrets,
+  type EventBus,
+  type StateStore,
+} from "@pinux/harness";
+import { z } from "zod";
+import { continuationMessage, hasProgress, type TurnProgress } from "./continuation.js";
 import { AgentsError } from "./errors.js";
-import type { Agents, AgentRuntime, RuntimeEvent, Session, SessionStore, Turn } from "./ports.js";
+import type {
+  Agents,
+  AgentRuntime,
+  RuntimeEvent,
+  Session,
+  SessionMover,
+  SessionStore,
+  Turn,
+} from "./ports.js";
 import { TurnStream } from "./turn.js";
 import type {
   AgentEvent,
@@ -24,12 +40,29 @@ export interface AgentsServiceOptions {
   events: EventBus;
   /** Where sessions are remembered. Omit to remember nothing. */
   store?: SessionStore;
+  /** Carries a session between accounts, per provider. Without one for a provider, its sessions cannot be relayed. */
+  movers?: ReadonlyMap<string, SessionMover>;
+  /** Holds the one-live-instance lock of each session. */
+  state?: StateStore;
   now?: () => Date;
 }
 
 type Settings = Pick<OpenOptions, "model" | "effort" | "permissionMode" | "systemPrompt"> & {
   cwd: string;
 };
+
+type RelayReason = "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
+const REASONS: Record<RelayReason, string> = {
+  limit: "at its usage limit",
+  billing: "unusable (billing)",
+  paused: "paused",
+  cooldown: "cooling down after a limit",
+  "signed-out": "signed out",
+  disabled: "disabled",
+};
+
+/** Joins two pieces of text with a line break, skipping empty ones. */
+const join = (a: string, b: string): string => (a === "" ? b : b === "" ? a : `${a}\n${b}`);
 
 const ZERO: TokenCounts = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 const COMPONENTS = ["input", "output", "cacheRead", "cacheWrite"] as const;
@@ -71,6 +104,7 @@ export class AgentsService implements Agents {
     if (!lease) throw await this.#noAccount(options.provider, options.accountId);
     const session = new SessionImpl(this.#o, runtime, {
       accountId: lease.accountId,
+      pinned: options.accountId !== undefined,
       sessionId: runtime.newSessionId() ?? null,
       started: false,
       settings: settingsOf(options),
@@ -112,6 +146,7 @@ export class AgentsService implements Agents {
     const record = remembered?.record;
     return new SessionImpl(this.#o, runtime, {
       accountId: ref.accountId,
+      pinned: false,
       sessionId: ref.sessionId,
       started: ref.started,
       settings: {
@@ -174,6 +209,8 @@ function settingsOf(options: OpenOptions): Settings {
 
 interface SessionState {
   accountId: string;
+  /** The caller chose the account: it is never replaced. */
+  pinned: boolean;
   sessionId: string | null;
   started: boolean;
   settings: Settings;
@@ -181,6 +218,20 @@ interface SessionState {
   createdAt: string;
   title: string;
 }
+
+/** What one run of the CLI left behind. */
+interface Attempt {
+  ok: boolean;
+  /** The answer, when it worked; what the agent said before the cut, when it did not. */
+  text: string;
+  usages: Extract<RuntimeEvent, { type: "usage" }>[];
+  done: Extract<RuntimeEvent, { type: "done" }> | undefined;
+  failures: string[];
+  sawSession: boolean;
+  progress: TurnProgress;
+}
+
+const LockState = defineState(1, z.object({ at: z.string() }));
 
 class SessionImpl implements Session {
   readonly #o: AgentsServiceOptions;
@@ -205,10 +256,45 @@ class SessionImpl implements Session {
 
   send(text: string, options: { signal?: AbortSignal } = {}): Turn {
     return new TurnStream((emit) => {
-      const run = this.#tail.then(() => this.#turn(text, options.signal, emit));
+      const run = this.#tail.then(() => this.#locked(() => this.#turn(text, options.signal, emit)));
       this.#tail = run.catch(() => undefined);
       return run;
     });
+  }
+
+  /** One live instance per session across processes: the lock is held for the whole turn, relay included. */
+  async #locked(run: () => Promise<TurnResult>): Promise<TurnResult> {
+    const { state } = this.#o;
+    const id = this.#s.sessionId;
+    if (!state || id === null) return run();
+    let result: TurnResult | undefined;
+    try {
+      await state.update(
+        `agents/locks/${this.#runtime.id}-${id.toLowerCase()}`,
+        LockState,
+        async () => {
+          result = await run();
+          return { at: new Date().toISOString() };
+        },
+      );
+    } catch (error) {
+      if (result === undefined && isHarnessError(error, "STATE_LOCKED")) {
+        return this.#failedResult(
+          {
+            kind: "unknown",
+            message: "Another process is running a turn on this session. Try again in a moment.",
+          },
+          "",
+          0,
+        );
+      }
+      throw error;
+    }
+    return result as unknown as TurnResult;
+  }
+
+  #failedResult(failure: TurnFailure, text: string, durationMs: number): TurnResult {
+    return { ok: false, text, usage: {}, durationMs, failure, accountId: this.#s.accountId };
   }
 
   async #turn(
@@ -219,33 +305,119 @@ class SessionImpl implements Session {
     const o = this.#o;
     const startedAt = Date.now();
     const at = (): string => (o.now?.() ?? new Date()).toISOString();
-    const accountId = this.#s.accountId;
     const provider = this.#runtime.id;
     const bus = (): { provider: string; account: string; session: string | null } => ({
       provider,
-      account: accountId,
+      account: this.#s.accountId,
       session: this.#s.sessionId,
     });
-    const send = (event: AgentEvent): void => {
-      emit(event);
-    };
     if (this.#s.title === "")
       this.#s.title = maskSecrets(text.trim().split("\n")[0] ?? "").slice(0, 60);
 
-    send({ type: "turn.started", at: at(), accountId, sessionId: this.#s.sessionId });
+    emit({
+      type: "turn.started",
+      at: at(),
+      accountId: this.#s.accountId,
+      sessionId: this.#s.sessionId,
+    });
     o.events.emit("agents.turn.started", bus());
 
-    let lastCompleted = "";
+    const tried = new Set<string>([this.#s.accountId]);
+    let prompt = text;
+    let carried = ""; // what the person already received on accounts that were cut off
+    let relayReason: RelayReason | undefined;
+
+    for (;;) {
+      // An account that is paused, cooling or signed out before the turn starts is replaced before it fails.
+      relayReason ??= await this.#blockedReason();
+      if (relayReason !== undefined) {
+        const relay = await this.#relay(
+          relayReason,
+          tried,
+          text,
+          { text: "", tools: [] },
+          emit,
+          at,
+        );
+        if ("failure" in relay)
+          return this.#end(relay.failure, carried, startedAt, emit, at, undefined);
+        prompt = relay.prompt;
+        relayReason = undefined;
+      }
+
+      const attempt = await this.#attempt(prompt, signal, emit, at);
+      const finalText = join(carried, attempt.text);
+      if (attempt.ok && signal?.aborted !== true) {
+        const usage = await this.#recordTokens(attempt.usages, emit, at);
+        this.#s.started = true;
+        await this.#remember(at());
+        await o.pool.reportSuccess(this.#s.accountId).catch(() => undefined);
+        const durationMs = Date.now() - startedAt;
+        emit({ type: "turn.completed", at: at(), text: finalText, durationMs });
+        o.events.emit("agents.turn.completed", { ...bus(), durationMs });
+        return { ok: true, text: finalText, usage, durationMs, accountId: this.#s.accountId };
+      }
+
+      if (attempt.sawSession) this.#s.started = true;
+      const failure = await this.#fail(attempt, signal);
+      // A limit that cuts the turn: continue on another account. Anything else is a plain failure.
+      if (failure.kind !== "quota-limit" && failure.kind !== "quota-account") {
+        return this.#end(failure, join(carried, attempt.text), startedAt, emit, at, attempt);
+      }
+      carried = join(carried, attempt.progress.text);
+      const relay = await this.#relay(
+        failure.kind === "quota-limit" ? "limit" : "billing",
+        tried,
+        text,
+        attempt.progress,
+        emit,
+        at,
+      );
+      if ("failure" in relay)
+        return this.#end(relay.failure, carried, startedAt, emit, at, attempt);
+      prompt = relay.prompt;
+    }
+  }
+
+  async #end(
+    failure: TurnFailure,
+    text: string,
+    startedAt: number,
+    emit: (e: AgentEvent) => void,
+    at: () => string,
+    attempt: Attempt | undefined,
+  ): Promise<TurnResult> {
+    if (attempt?.sawSession) await this.#remember(at());
+    emit({ type: "turn.failed", at: at(), ...failure });
+    this.#o.events.emit("agents.turn.failed", {
+      provider: this.#runtime.id,
+      account: this.#s.accountId,
+      session: this.#s.sessionId,
+      kind: failure.kind,
+    });
+    return this.#failedResult(failure, text, Date.now() - startedAt);
+  }
+
+  /** Runs the CLI once on the current account and forwards what it says. */
+  async #attempt(
+    prompt: string,
+    signal: AbortSignal | undefined,
+    emit: (e: AgentEvent) => void,
+    at: () => string,
+  ): Promise<Attempt> {
     const failures: string[] = [];
-    const usages: Extract<RuntimeEvent, { type: "usage" }>[] = [];
-    let done: Extract<RuntimeEvent, { type: "done" }> | undefined;
+    const usages: Attempt["usages"] = [];
+    const progress: TurnProgress = { text: "", tools: [] };
+    let lastCompleted = "";
+    let streaming = "";
+    let done: Attempt["done"];
     let sawSession = false;
     try {
-      const { env } = await o.accounts.processEnv(accountId);
+      const { env } = await this.#o.accounts.processEnv(this.#s.accountId);
       const input = {
         env,
         cwd: this.#s.settings.cwd,
-        prompt: text,
+        prompt,
         sessionId: this.#s.sessionId,
         started: this.#s.started,
         ...pick("model", this.#s.settings.model),
@@ -261,14 +433,18 @@ class SessionImpl implements Session {
             this.#s.sessionId = event.sessionId;
             break;
           case "text.delta":
-            send({ type: "text.delta", at: at(), text: event.text });
+            streaming += event.text;
+            emit({ type: "text.delta", at: at(), text: event.text });
             break;
           case "text.completed":
             lastCompleted = event.text;
-            send({ type: "text.completed", at: at(), text: event.text });
+            progress.text = join(progress.text, event.text);
+            streaming = "";
+            emit({ type: "text.completed", at: at(), text: event.text });
             break;
           case "tool.started":
-            send({
+            progress.tools.push({ name: event.name, input: event.input, done: false });
+            emit({
               type: "tool.started",
               at: at(),
               id: event.id,
@@ -276,8 +452,12 @@ class SessionImpl implements Session {
               input: event.input,
             });
             break;
-          case "tool.completed":
-            send({
+          case "tool.completed": {
+            const tool = progress.tools.findLast(
+              (t) => !t.done && (event.name === null || t.name === event.name),
+            );
+            if (tool) tool.done = true;
+            emit({
               type: "tool.completed",
               at: at(),
               id: event.id,
@@ -286,6 +466,7 @@ class SessionImpl implements Session {
               isError: event.isError,
             });
             break;
+          }
           case "usage":
             usages.push(event);
             break;
@@ -300,40 +481,116 @@ class SessionImpl implements Session {
     } catch (error) {
       failures.push(error instanceof Error ? error.message : String(error));
     }
+    // Text that was streaming when the process was cut still reached the person.
+    if (streaming !== "") progress.text = join(progress.text, streaming);
+    const ok = done?.ok === true;
     // On a failure `done.text` is the CLI's own error message (it may hold anything): only what the agent said counts.
-    const finalText = done?.ok === true ? (done.text ?? lastCompleted) : lastCompleted;
-    if (sawSession) this.#s.started = true;
-
-    const durationMs = Date.now() - startedAt;
-    if (done?.ok === true && signal?.aborted !== true) {
-      const delta = await this.#recordTokens(usages, emit, at);
-      this.#s.started = true;
-      await this.#remember(at());
-      await o.pool.reportSuccess(accountId).catch(() => undefined);
-      send({ type: "turn.completed", at: at(), text: finalText, durationMs });
-      o.events.emit("agents.turn.completed", { ...bus(), durationMs });
-      return { ok: true, text: finalText, usage: delta, durationMs, accountId };
-    }
-
-    const failure = await this.#fail(done, failures, signal);
-    if (sawSession) await this.#remember(at());
-    send({ type: "turn.failed", at: at(), ...failure });
-    o.events.emit("agents.turn.failed", { ...bus(), kind: failure.kind });
-    return { ok: false, text: finalText, usage: {}, durationMs, failure, accountId };
+    const text = ok ? (done?.text ?? lastCompleted) : lastCompleted;
+    return { ok, text, usages, done, failures, sawSession, progress };
   }
 
-  async #fail(
-    done: Extract<RuntimeEvent, { type: "done" }> | undefined,
-    failures: string[],
-    signal: AbortSignal | undefined,
-  ): Promise<TurnFailure> {
+  /** Why the current account cannot take a turn right now, if it cannot. */
+  async #blockedReason(): Promise<RelayReason | undefined> {
+    const row = (await this.#o.pool.status()).find((s) => s.id === this.#s.accountId);
+    switch (row?.state) {
+      case "paused":
+        return "paused";
+      case "cooling":
+        return "cooldown";
+      case "logged-out":
+        return "signed-out";
+      case "disabled":
+        return "disabled";
+      default:
+        return undefined;
+    }
+  }
+
+  /**
+   * Moves the session to another account of the same provider and tells how to resume. Never repeats a tool that may have
+   * run. Without another account (or with a pinned one) it says when the first account comes back and gives the text back.
+   */
+  async #relay(
+    reason: RelayReason,
+    tried: Set<string>,
+    original: string,
+    progress: TurnProgress,
+    emit: (e: AgentEvent) => void,
+    at: () => string,
+  ): Promise<{ prompt: string } | { failure: TurnFailure }> {
+    const o = this.#o;
+    const provider = this.#runtime.id;
+    const from = this.#s.accountId;
+    const noAccount = async (why: string): Promise<{ failure: TurnFailure }> => {
+      const earliest = await o.pool.firstAvailableAt(provider);
+      return {
+        failure: {
+          kind: "no-account-available",
+          message: `${why}${earliest ? ` The first account comes back at ${earliest}.` : ""} Your message was not lost: it is in pendingPrompt.`,
+          ...(earliest ? { earliestResetAt: earliest } : {}),
+          pendingPrompt: original,
+        },
+      };
+    };
+    if (this.#s.pinned) {
+      return noAccount(
+        `The account "${from}" is ${REASONS[reason]} and this session is pinned to it, so it cannot move to another account.`,
+      );
+    }
+    const lease = await o.pool.acquire({ provider, exclude: [...tried] });
+    if (!lease)
+      return noAccount(
+        `The account "${from}" is ${REASONS[reason]} and no other ${provider} account is available.`,
+      );
+    tried.add(lease.accountId);
+    const to = lease.accountId;
+
+    let continuity: "session-moved" | "forked" | "fresh-start" = "fresh-start";
+    const mover = o.movers?.get(provider);
+    const sessionId = this.#s.sessionId;
+    if (this.#s.started && sessionId !== null) {
+      const fromDir = (await o.accounts.get(from)).configDir;
+      const toDir = (await o.accounts.get(to)).configDir;
+      if (mover && (await mover.has(sessionId, fromDir))) {
+        try {
+          const moved = await mover.move({ sessionId, from: fromDir, to: toDir });
+          this.#s.sessionId = moved.sessionId;
+          continuity = moved.status === "forked" ? "forked" : "session-moved";
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          return {
+            failure: {
+              kind: "unknown",
+              message: `Could not move the session to "${to}": ${message}`,
+              pendingPrompt: original,
+            },
+          };
+        }
+      } else {
+        // The CLI never wrote the session (or there is no mover): there is nothing to carry, the conversation starts there.
+        this.#s.started = false;
+      }
+    }
+    this.#s.accountId = to;
+    emit({ type: "account.relayed", at: at(), from, to, reason, continuity });
+    o.events.emit("agents.account.relayed", { provider, from, to, reason });
+    const prompt =
+      continuity !== "fresh-start" && hasProgress(progress)
+        ? continuationMessage({ from, to, forked: continuity === "forked", progress })
+        : original;
+    return { prompt };
+  }
+
+  async #fail(attempt: Attempt, signal: AbortSignal | undefined): Promise<TurnFailure> {
     if (signal?.aborted === true)
       return { kind: "aborted", message: "The turn was aborted by the caller." };
-    const said = [...failures, done?.stderr ?? ""].filter((t) => t !== "").join("\n");
+    const said = [...attempt.failures, attempt.done?.stderr ?? ""]
+      .filter((t) => t !== "")
+      .join("\n");
     const classified = this.#runtime.classify({
       said,
-      exitCode: done?.exitCode ?? null,
-      signal: done?.signal ?? null,
+      exitCode: attempt.done?.exitCode ?? null,
+      signal: attempt.done?.signal ?? null,
     });
     const failure: TurnFailure = {
       kind: classified.kind,

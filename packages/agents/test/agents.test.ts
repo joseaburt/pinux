@@ -211,27 +211,35 @@ describe("turns", () => {
 
 describe("failures", () => {
   it("sets the account aside after a recognized usage limit and keeps the reset time", async () => {
-    const w = await make({ accounts: ["a", "b"] });
+    const w = await make();
     w.runtime.turns.push(failing("You've hit your limit · resets 3pm (Europe/Madrid)"));
     const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
     const turn = session.send("x");
     const events = await collect(turn);
     const result = await turn.result;
-    expect(result.failure).toMatchObject({ kind: "quota-limit" });
-    expect(new Date(result.failure?.resetsAt ?? "").getHours()).toBe(15);
-    expect(events.at(-1)).toMatchObject({ type: "turn.failed", kind: "quota-limit" });
-    expect((await w.pool.status()).map((s) => s.state)).toEqual(["cooling", "ready"]);
+    // With no other account there is nowhere to go: the failure says when the first one is back and gives the text back.
+    expect(result.failure).toMatchObject({ kind: "no-account-available", pendingPrompt: "x" });
+    expect(new Date(result.failure?.earliestResetAt ?? "").getHours()).toBe(15);
+    expect(events.at(-1)).toMatchObject({ type: "turn.failed", kind: "no-account-available" });
+    expect((await w.pool.status())[0]?.state).toBe("cooling");
   });
 
-  it.each([
-    ["a billing problem", "Your payment is past due", "quota-account", "cooling"],
-    ["a signed-out account", "Not logged in · Please run /login", "auth", "logged-out"],
-  ])("classifies %s and informs the pool", async (_name, message, kind, state) => {
+  it("sets an account with a billing problem aside for hours", async () => {
     const w = await make();
-    w.runtime.turns.push(failing(message));
+    w.runtime.turns.push(failing("Your payment is past due"));
     const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
-    expect((await session.send("x").result).failure?.kind).toBe(kind);
-    expect((await w.pool.status())[0]?.state).toBe(state);
+    expect((await session.send("x").result).failure?.kind).toBe("no-account-available");
+    const [row] = await w.pool.status();
+    expect(row?.state).toBe("cooling");
+    expect(Date.parse(row?.until ?? "") - Date.now()).toBeGreaterThan(5 * 3_600_000);
+  });
+
+  it("classifies a signed-out account and informs the pool, without trying to move", async () => {
+    const w = await make({ accounts: ["a", "b"] });
+    w.runtime.turns.push(failing("Not logged in · Please run /login"));
+    const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
+    expect((await session.send("x").result).failure?.kind).toBe("auth");
+    expect((await w.pool.status()).map((s) => s.state)).toEqual(["logged-out", "ready"]);
   });
 
   it("does not touch the pool for a transient or an unknown failure", async () => {

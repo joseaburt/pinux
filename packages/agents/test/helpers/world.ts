@@ -14,6 +14,9 @@ import { bind, definePlug, Harness } from "@pinux/harness";
 import {
   AgentRuntimePort,
   AgentsPort,
+  SessionMoverPort,
+  type MoveResult,
+  type SessionMover,
   agentsModule,
   createFailureClassifier,
   type AgentRuntime,
@@ -46,6 +49,32 @@ export const fakeReader = (id = "fake"): UsageReader => ({
   read: () => Promise.resolve({ status: "unavailable", reason: "no usage in tests" }),
   activity: () => Promise.resolve({ sessions: 0, lastActivityAt: null }),
 });
+
+/** A mover that records what it was asked and answers with a scripted result. */
+export class ScriptedMover implements SessionMover {
+  readonly id: string;
+  readonly moves: { sessionId: string; from: string; to: string }[] = [];
+  holds = true;
+  result: MoveResult | Error = { status: "copied", sessionId: "S1" };
+
+  constructor(id = "fake") {
+    this.id = id;
+  }
+
+  has(): Promise<boolean> {
+    return Promise.resolve(this.holds);
+  }
+
+  move(input: { sessionId: string; from: string; to: string }): Promise<MoveResult> {
+    this.moves.push(input);
+    return this.result instanceof Error
+      ? Promise.reject(this.result)
+      : Promise.resolve({
+          ...this.result,
+          sessionId: this.result.status === "forked" ? this.result.sessionId : input.sessionId,
+        });
+  }
+}
 
 export type ScriptedTurn = RuntimeEvent[] | ((input: TurnInput) => AsyncIterable<RuntimeEvent>);
 
@@ -90,6 +119,7 @@ export const failing = (message: string, exitCode = 1): RuntimeEvent[] => [
 export async function world(
   options: {
     runtime?: ScriptedRuntime;
+    mover?: ScriptedMover;
     home?: string;
     accounts?: string[];
     remember?: boolean;
@@ -104,6 +134,7 @@ export async function world(
       bind(AccountProviderPort, fakeProvider(runtime.id)),
       bind(UsageReaderPort, fakeReader(runtime.id)),
       bind(AgentRuntimePort, runtime),
+      ...(options.mover ? [bind(SessionMoverPort, options.mover)] : []),
     ],
   });
   const harness = await Harness.create({

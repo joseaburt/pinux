@@ -28,13 +28,24 @@ export interface SessionRef {
 }
 
 export type FailureKind =
-  "quota-limit" | "quota-account" | "auth" | "transient" | "aborted" | "unknown";
+  | "quota-limit"
+  | "quota-account"
+  | "auth"
+  | "transient"
+  | "aborted"
+  /** No account of the provider can take the turn now: `earliestResetAt` says when the first one is back and `pendingPrompt` gives your text back. */
+  | "no-account-available"
+  | "unknown";
 
 export interface TurnFailure {
   kind: FailureKind;
   message: string;
   /** ISO time the account's limit resets, when the message said it. */
   resetsAt?: string;
+  /** For `no-account-available`: when the first account is usable again. */
+  earliestResetAt?: string;
+  /** For `no-account-available` and a failed move: the text that was not delivered, so it is not lost. */
+  pendingPrompt?: string;
 }
 
 export type AgentEvent =
@@ -53,6 +64,15 @@ export type AgentEvent =
     }
   /** Tokens this turn spent with one model (never the session total). */
   | { type: "usage"; at: string; model: string; tokens: TokenCounts }
+  /** The session continued on another account of the same provider. That turn may be slower and cost more (it rereads the session). */
+  | {
+      type: "account.relayed";
+      at: string;
+      from: string;
+      to: string;
+      reason: "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
+      continuity: "session-moved" | "forked" | "fresh-start";
+    }
   | { type: "turn.completed"; at: string; text: string; durationMs: number }
   | ({ type: "turn.failed"; at: string } & TurnFailure);
 

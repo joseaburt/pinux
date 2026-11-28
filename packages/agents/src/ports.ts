@@ -77,7 +77,7 @@ export interface FailureEvidence {
 }
 
 export interface ClassifiedFailure {
-  kind: Exclude<FailureKind, "aborted">;
+  kind: Exclude<FailureKind, "aborted" | "no-account-available">;
   message: string;
   resetsAt?: string;
 }
@@ -93,6 +93,26 @@ export interface AgentRuntime {
   classify(evidence: FailureEvidence): ClassifiedFailure;
 }
 
+export type MoveStatus = "copied" | "advanced" | "already-there" | "destination-ahead" | "forked";
+
+export interface MoveResult {
+  status: MoveStatus;
+  /** The session id to resume with. Differs from the original only when both copies had advanced (`forked`). */
+  sessionId: string;
+}
+
+/** What a provider Plug implements to carry a session from one account folder to another (out Port). One per provider. */
+export interface SessionMover {
+  readonly id: string;
+  /** True when the account folder holds this session. */
+  has(sessionId: string, configDir: string): Promise<boolean>;
+  /**
+   * Makes the session available in `to`, verified, never overwriting history: copy, advance, nothing to do, or fork with a
+   * new id when both copies advanced. Folders are account config folders.
+   */
+  move(input: { sessionId: string; from: string; to: string }): Promise<MoveResult>;
+}
+
 /** Where the module remembers sessions. The default keeps them in the StateStore. */
 export interface SessionStore {
   save(record: SessionRecord, cumulative: Record<string, TokenCounts>): Promise<void>;
@@ -105,4 +125,5 @@ export interface SessionStore {
 
 export const AgentsPort = inPort<Agents>("agents.Agents");
 export const AgentRuntimePort = outPort<AgentRuntime>("agents.AgentRuntime");
+export const SessionMoverPort = outPort<SessionMover>("agents.SessionMover");
 export type { SessionRef, TurnResult };

@@ -8,6 +8,7 @@ declare module "@pinux/harness" {
       session: string | null;
       durationMs: number;
     };
+    "agents.account.relayed": { provider: string; from: string; to: string; reason: string };
     "agents.turn.failed": {
       provider: string;
       account: string;

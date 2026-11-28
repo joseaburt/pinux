@@ -40,6 +40,31 @@ Events: `turn.started`, `text.delta` (a fragment), `text.completed` (a whole blo
 `kind` = `quota-limit`, `quota-account`, `auth`, `transient`, `aborted` or `unknown`. **Only recognized quota messages
 count as quota**: a process that dies for no reason is `unknown` and does not set the account aside.
 
+## Relay: the session does not stop
+
+When the account of a session reaches its limit, is paused, is cooling down or is signed out **before** the turn, the next turn
+continues **the same conversation** on another account of the same provider:
+
+```ts
+for await (const e of session.send("Keep going with the report")) {
+  if (e.type === "account.relayed") console.log(`Switched account: ${e.from} → ${e.to} (this turn may be slower and cost more)`);
+}
+```
+
+1. The pool sets the account aside (`reportLimit`) and picks another one (`acquire`, excluding the ones already tried).
+2. The session is copied to that account, **verified and without ever overwriting history**: copy, advance, nothing to
+   do, or **fork** with a new id when both copies had advanced (`continuity: "forked"`). Only transcripts move, never credentials.
+3. If the turn failed before saying anything, the **same text** is sent again. If it was cut halfway, a continuation message carries
+   what was already said. **A tool that was started without a result is treated as possibly executed**, and the message asks
+   the agent to check the state before repeating it; one that finished is never repeated.
+4. Without another account (or when the account is pinned with `accountId`) the turn ends with
+   `failure: { kind: "no-account-available", earliestResetAt, pendingPrompt }`: it says when the first account comes back and
+   gives your text back.
+
+A turn is relayed at most once per account of the provider. Only one process follows a session at a time (a lock in the
+state store). Cost of a relay: see [`docs/evals/relay-cost-2026-11-28.md`](../../docs/evals/relay-cost-2026-11-28.md); quality of the
+continuation: [`docs/evals/relay-continuation-2026-11-28.md`](../../docs/evals/relay-continuation-2026-11-28.md).
+
 ## How it behaves
 
 - A session **stays on its account** while the account has quota. A limit sets that account aside in the pool
@@ -55,7 +80,8 @@ count as quota**: a process that dies for no reason is `unknown` and does not se
 ## Writing a runtime Plug
 
 Implement `AgentRuntime` (`runTurn` yields normalized events and ends with `done`; `classify` says what kind of failure
-some CLI text is) and pass `agentRuntimeContract` from `@pinux/testkit`. `spawnLines`, `findExecutable` and
+some CLI text is) and pass `agentRuntimeContract` from `@pinux/testkit`. To make relay possible for a provider, also implement
+`SessionMover` (`has`, `move`) and pass `sessionMoverContract`; `transferSession` implements the copy/advance/fork rules. `spawnLines`, `findExecutable` and
 `createFailureClassifier` are exported to help.
 
 ## License
