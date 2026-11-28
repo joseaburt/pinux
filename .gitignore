@@ -2,6 +2,10 @@
 # Vive fuera de git; `specs/` y `startup/` SÍ se versionan.
 .agent-kanban/
 
+# Agent Kanban: the board's event log and backups stay local (the rest of specs/ travels with the feature)
+specs/.events.jsonl
+specs/.backups/
+
 # Secretos y entorno local (cópialos a los worktrees con `.worktreeinclude`)
 .env
 .env.*
