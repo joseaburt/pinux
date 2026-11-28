@@ -1,0 +1,50 @@
+# Estado de la app Agent Kanban (conversaciones, skills, issues, evidencias de QA).
+# Vive fuera de git; `specs/` y `startup/` SÍ se versionan.
+.agent-kanban/
+
+# Secretos y entorno local (cópialos a los worktrees con `.worktreeinclude`)
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.next/
+.turbo/
+coverage/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/
+
+# Cloudflare local
+.wrangler/
+.dev.vars
+
+# Entorno local completo (`pnpm local`): datos de los contenedores y copias de trabajo; nunca se versiona
+.local/
+
+# Next.js generated
+next-env.d.ts
+
+# Incremental build state of the Next.js screens (generated).
+apps/*/tsconfig.tsbuildinfo
+**/.tmp-architecture-*/
+apps/backend/reports/
+**/.stryker-tmp/
+**/.next/
+storybook-static/
+
+# Visual tests: differences found by the last run (the references in visual/baselines are committed)
+packages/ui/visual/diff/
+
+# Screenshots of the screens, taken by the e2e tests (packages/e2e-screens/e2e)
+packages/e2e-screens/screenshots/
+
+# Screenshots that show real account names and local paths: never publish them
+base-harness/accounts-agent-kanban-*.png
