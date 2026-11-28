@@ -572,7 +572,9 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
         );
         // With internet the answer is the page; offline it is a gateway error. Either way the filter did not stop it.
         expect(allowed.stdout, "an allowed host").not.toContain(BLOCKED);
-        expect(allowed.stdout).toMatch(/\[(200|502|504)\]/);
+        expect(allowed.stdout, `curl said: ${allowed.stderr.slice(0, 300)}`).toMatch(
+          /\[(200|502|504)\]/,
+        );
 
         const blocked = await runConfined(
           confinement,
