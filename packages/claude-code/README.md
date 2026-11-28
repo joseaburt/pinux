@@ -22,6 +22,8 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [clau
   turn). The prompt goes through stdin. `modelUsage` is the running total of the session, so the turn is the difference.
   Set `PINUX_CLAUDE_BIN` or pass `claudeCode({ bin })` to choose the program.
 
+- **Relay:** moves `projects/<cwd-slug>/<id>.jsonl` and its helper folder between account folders. A fork rewrites only the exact `"sessionId"` field.
+
 Requires the `claude` CLI.
 
 ## License

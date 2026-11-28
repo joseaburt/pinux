@@ -1,6 +1,7 @@
 import { AccountProviderPort, UsageReaderPort } from "@pinux/accounts";
-import { AgentRuntimePort } from "@pinux/agents";
+import { AgentRuntimePort, SessionMoverPort } from "@pinux/agents";
 import { bind, definePlug, type Plug } from "@pinux/harness";
+import { createClaudeSessionMover, forkClaudeContent, type ClaudeMoverOptions } from "./mover.js";
 import { CLAUDE_CODE, createClaudeAccountProvider, type ClaudeCodeOptions } from "./provider.js";
 import {
   ClaudeStreamNormalizer,
@@ -16,8 +17,11 @@ export {
   buildClaudeArgs,
   createClaudeAccountProvider,
   createClaudeRuntime,
+  createClaudeSessionMover,
   createClaudeUsageReader,
+  forkClaudeContent,
   type ClaudeCodeOptions,
+  type ClaudeMoverOptions,
   type ClaudeRuntimeOptions,
 };
 
@@ -29,6 +33,7 @@ export function claudeCode(options: ClaudeCodeOptions & { bin?: string } = {}): 
       bind(AccountProviderPort, createClaudeAccountProvider(options)),
       bind(UsageReaderPort, createClaudeUsageReader(options)),
       bind(AgentRuntimePort, createClaudeRuntime(options)),
+      bind(SessionMoverPort, createClaudeSessionMover()),
     ],
   });
 }
