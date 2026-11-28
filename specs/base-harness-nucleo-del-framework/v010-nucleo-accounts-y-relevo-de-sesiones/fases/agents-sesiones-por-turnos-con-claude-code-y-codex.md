@@ -77,14 +77,14 @@ console.log((await turn.result).text); // remembers the first turn: same session
 
 ## Tareas
 
-- [ ] Paquete `@pinux/agents`: Port in `Agents`, `Session`, `Turn` y los tipos `AgentEvent`
-- [ ] Port out `AgentRuntime` y su suite de contrato en `@pinux/testkit`, con `fake-claude` y `fake-codex` portados
-- [ ] Plug de Claude Code: `runTurn` con stream-json, `--resume`, opciones, entorno de la cuenta y aborto
-- [ ] Plug de Codex: `runTurn` con `exec --json`, `resume`, opciones, entorno de la cuenta y aborto
-- [ ] Clasificadores de fallo por proveedor, con las muestras reales
-- [ ] La sesión se queda en su cuenta; el pool la da al abrir; `accountId` la fija
-- [ ] Cálculo del uso en tokens por turno y `recordTokenUsage`
-- [ ] Registro opcional de sesiones y `agents.resume(ref)`
-- [ ] Tests (contrato, clasificadores, tokens, centinela)
-- [ ] Script `pnpm smoke:real` y la prueba real acotada, con el coste anotado
+- [x] Paquete `@pinux/agents`: Port in `Agents`, `Session`, `Turn` y los tipos `AgentEvent`
+- [x] Port out `AgentRuntime` y su suite de contrato en `@pinux/testkit`, con `fake-claude` y `fake-codex` portados
+- [x] Plug de Claude Code: `runTurn` con stream-json, `--resume`, opciones, entorno de la cuenta y aborto
+- [x] Plug de Codex: `runTurn` con `exec --json`, `resume`, opciones, entorno de la cuenta y aborto
+- [x] Clasificadores de fallo por proveedor, con las muestras reales
+- [x] La sesión se queda en su cuenta; el pool la da al abrir; `accountId` la fija
+- [x] Cálculo del uso en tokens por turno y `recordTokenUsage`
+- [x] Registro opcional de sesiones y `agents.resume(ref)`
+- [x] Tests (contrato, clasificadores, tokens, centinela)
+- [x] Script `pnpm smoke:real` y la prueba real acotada, con el coste anotado
 - [ ] Changeset, documentación mínima, PR e integración
