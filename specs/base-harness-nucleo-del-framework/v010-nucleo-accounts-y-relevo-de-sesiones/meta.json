@@ -5,13 +5,6 @@
   "title": "v0.1.0 — Núcleo, Accounts y relevo de sesiones",
   "fases": [
     {
-      "id": "accounts-reparto-y-enfriamientos",
-      "title": "Accounts: reparto y enfriamientos",
-      "status": "pending",
-      "createdAt": "2026-11-28T14:44:03.468Z",
-      "movedAt": "2026-11-28T14:44:03.468Z"
-    },
-    {
       "id": "agents-sesiones-por-turnos-con-claude-code-y-codex",
       "title": "Agents: sesiones por turnos con Claude Code y Codex",
       "status": "pending",
@@ -70,11 +63,18 @@
     {
       "id": "accounts-uso-de-cada-cuenta-y-tokens-por-modelo",
       "title": "Accounts: uso de cada cuenta y tokens por modelo",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T14:44:03.229Z",
-      "movedAt": "2026-11-28T16:09:25.741Z"
+      "movedAt": "2026-11-28T16:14:53.824Z"
+    },
+    {
+      "id": "accounts-reparto-y-enfriamientos",
+      "title": "Accounts: reparto y enfriamientos",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T14:44:03.468Z",
+      "movedAt": "2026-11-28T16:14:54.111Z"
     }
   ],
   "createdAt": "2026-11-28T14:43:58.435Z",
-  "updatedAt": "2026-11-28T16:09:25.741Z"
+  "updatedAt": "2026-11-28T16:14:54.111Z"
 }
