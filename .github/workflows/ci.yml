@@ -32,8 +32,8 @@ jobs:
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
 
-  test:
-    name: Build and test (${{ matrix.os }})
+  checks:
+    name: Checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -53,3 +53,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm arch:check
       - run: pnpm test
+
+  # Stable name required by the branch protection of main; passes only if every matrix job passed.
+  test:
+    name: Build and test
+    if: always()
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = "success"
