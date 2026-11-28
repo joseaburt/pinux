@@ -23,12 +23,14 @@ export function stripBillingEnv(base: Readonly<Record<string, string | undefined
   return { env, removed };
 }
 
+/** True when a file or folder exists. Never throws. */
 export const pathExists = (path: string): Promise<boolean> =>
   stat(path).then(
     () => true,
     () => false,
   );
 
+/** True when `path` is a folder. Never throws. */
 export const isDirectory = (path: string): Promise<boolean> =>
   stat(path).then(
     (info) => info.isDirectory(),

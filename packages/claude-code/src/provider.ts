@@ -13,11 +13,13 @@ import {
 
 import { identityFileFor } from "./files.js";
 
+/** Id of the Claude Code provider. */
 export const CLAUDE_CODE = "claude-code";
 
 /** Folders in `~` that start with `.claude` but are not a config folder (backups, other tools). */
 const NOT_A_CONFIG_DIR = /^\.claude(\.backup|-mem$|-server-commander$|\.json)/;
 
+/** Options of the Claude Code account provider. */
 export interface ClaudeCodeOptions {
   /** The user's home. Default: `os.homedir()`. Tests point it at a temp folder. */
   home?: string;
@@ -41,6 +43,7 @@ async function readIdentity(configDir: string, home: string): Promise<AccountIde
   }
 }
 
+/** The `AccountProvider` of Claude Code: identity, sign-in command, environment and discovery. */
 export function createClaudeAccountProvider(options: ClaudeCodeOptions = {}): AccountProvider {
   const home = options.home ?? homedir();
   const defaultDir = join(home, ".claude");

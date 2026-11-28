@@ -11,6 +11,7 @@ import {
 import { AgentsService } from "./service.js";
 import { createStateSessionStore } from "./session-store.js";
 
+/** Options of the Agents module. */
 export interface AgentsModuleOptions {
   /** Remember sessions in the StateStore so they can be listed and resumed. Default: true. */
   rememberSessions?: boolean;

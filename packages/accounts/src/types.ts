@@ -3,6 +3,7 @@ import { z } from "zod";
 /** Id of a provider Plug (`claude-code`, `codex`…). */
 export type ProviderId = string;
 
+/** Schema of a stored account. */
 export const AccountSchema = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/),
   provider: z.string().min(1),
@@ -25,8 +26,10 @@ export interface AccountIdentity {
   note?: string;
 }
 
+/** A problem found by `health`. */
 export type AccountProblem = "no-directory" | "no-login" | "not-writable" | "duplicate-identity";
 
+/** Whether an account is signed in, who it is, and what is wrong with it. */
 export interface AccountHealth {
   loggedIn: boolean;
   identity?: AccountIdentity;
@@ -48,6 +51,7 @@ export interface DiscoveredAccount {
   identity?: AccountIdentity;
 }
 
+/** The environment for a child process of an account. */
 export interface ProcessEnv {
   env: Record<string, string | undefined>;
   /** Names (never values) of the variables removed because they would bill an API key. */
@@ -64,6 +68,7 @@ export interface UsageWindow {
   expired: boolean;
 }
 
+/** The quota windows of an account as its CLI recorded them, or why there is no reading. */
 export type AccountUsage =
   | {
       status: "ok";
@@ -90,6 +95,7 @@ export type UsageReading =
     }
   | { status: "unavailable"; reason: string };
 
+/** Sessions stored in an account's folder and the last time one was touched. */
 export interface AccountActivity {
   /** Number of sessions stored in the account's folder. */
   sessions: number;
@@ -104,6 +110,7 @@ export const TokenCountsSchema = z.object({
   cacheRead: z.number().int().min(0),
   cacheWrite: z.number().int().min(0),
 });
+/** Tokens spent with one model. */
 export type TokenCounts = z.infer<typeof TokenCountsSchema>;
 
 /** Tokens per model name. */
@@ -113,6 +120,7 @@ export type TokenUsage = Record<string, TokenCounts>;
 export type PoolAccountState =
   "ready" | "warning" | "cooling" | "paused" | "disabled" | "logged-out";
 
+/** What the pool says about one account. */
 export interface PoolAccountStatus {
   id: string;
   provider: ProviderId;
@@ -125,6 +133,7 @@ export interface PoolAccountStatus {
   lastUsedAt: string | null;
 }
 
+/** What `acquire` asks for. */
 export interface AcquireQuery {
   provider: ProviderId;
   /** Only this account, whether the distribution wants it or not. It is never replaced by another. */
@@ -140,6 +149,7 @@ export interface Lease {
   env: Record<string, string | undefined>;
 }
 
+/** What a caller reports when an account hit a limit, a billing problem or lost its session. */
 export interface LimitReport {
   /** `limit`: usage limit. `account`: unpaid or no credit. `auth`: signed out. */
   kind: "limit" | "account" | "auth";

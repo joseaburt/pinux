@@ -11,8 +11,10 @@ import {
   type ProcessEnv,
 } from "@pinux/accounts";
 
+/** Id of the Codex provider. */
 export const CODEX = "codex";
 
+/** Options of the Codex account provider. */
 export interface CodexOptions {
   /** The user's home. Default: `os.homedir()`. Tests point it at a temp folder. */
   home?: string;

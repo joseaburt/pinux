@@ -8,6 +8,7 @@ export interface StateDefinition<T> {
   readonly schema: z.ZodType<T>;
 }
 
+/** Describes a piece of stored state: its version and its shape. */
 export function defineState<T>(version: number, schema: z.ZodType<T>): StateDefinition<T> {
   if (!Number.isInteger(version) || version < 1) {
     throw new RangeError(`State version must be a positive integer, got ${String(version)}.`);

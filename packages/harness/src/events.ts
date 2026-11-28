@@ -16,14 +16,18 @@ export interface EventMap {
   "harness.module.stopped": { module: string };
 }
 
+/** The name of an event. */
 export type EventName = Extract<keyof EventMap, string>;
 
+/** Any event of the harness, with its name, payload and time. */
 export type HarnessEvent = {
   [K in EventName]: { readonly name: K; readonly payload: EventMap[K]; readonly at: string };
 }[EventName];
 
+/** Call it to stop listening. */
 export type Unsubscribe = () => void;
 
+/** Typed events. `harness.events` is one. */
 export interface EventBus {
   /** Subscribes to one event. Handlers run synchronously, in subscription order. */
   on<K extends EventName>(
@@ -53,11 +57,13 @@ function compile(pattern: string): (name: string) => boolean {
   return (name) => name === pattern;
 }
 
+/** Options of the event bus. */
 export interface EventBusOptions {
   /** Called when a handler throws or rejects. Default: a Node warning. A handler never breaks the emitter. */
   onHandlerError?: (error: unknown, event: HarnessEvent) => void;
 }
 
+/** Creates an event bus. The harness makes its own; use this one in tests or on its own. */
 export function createEventBus(options: EventBusOptions = {}): EventBus {
   const subscribers = new Set<{ match: (name: string) => boolean; handler: AnyHandler }>();
   const byExact = new Map<string, Map<unknown, Unsubscribe>>();

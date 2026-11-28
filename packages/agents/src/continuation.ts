@@ -5,6 +5,7 @@ export interface TurnProgress {
   tools: { name: string; input: unknown; done: boolean }[];
 }
 
+/** True when part of a turn already reached the person. */
 export const hasProgress = (progress: TurnProgress): boolean =>
   progress.text.trim() !== "" || progress.tools.length > 0;
 

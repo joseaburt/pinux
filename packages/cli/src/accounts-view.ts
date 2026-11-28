@@ -21,6 +21,7 @@ export interface AccountRow {
   configDir: string;
 }
 
+/** Loads what `pinux accounts` shows, one row per account. */
 export async function loadRows(
   services: Services,
   options: { showEmail: boolean },
@@ -106,5 +107,6 @@ export function windowText(
   return `${String(Math.round(window.percent))}%${left === "-" ? "" : ` ${left}`}`;
 }
 
+/** How old the usage reading of an account is (`51m ago`). */
 export const ageOf = (row: AccountRow, now: Date): string =>
   row.usage.status === "ok" ? ago(row.usage.fetchedAt, now) : "-";

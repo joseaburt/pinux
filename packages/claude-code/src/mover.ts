@@ -40,6 +40,7 @@ export function forkClaudeContent(lines: readonly string[], oldId: string, newId
   return `${lines.map((line) => line.split(needle).join(replacement)).join("\n")}\n`;
 }
 
+/** Options of the Claude Code session mover. */
 export interface ClaudeMoverOptions {
   newId?: () => string;
 }

@@ -5,6 +5,7 @@ import { CliError, EXIT } from "./errors.js";
 import { styler } from "./format.js";
 import type { Io } from "./io.js";
 
+/** Options of `pinux chat`. */
 export interface ChatOptions {
   provider?: string;
   model?: string;
@@ -25,6 +26,7 @@ export function toolLine(name: string, input: unknown): string {
   return `· ${name}${text ? `: ${text.length > 60 ? `${text.slice(0, 59)}…` : text}` : ""}`;
 }
 
+/** The line printed when a conversation moves to another account. */
 export const RELAY_NOTICE = (from: string, to: string): string =>
   `Switched account: ${from} → ${to}. This reply may be slower and use more tokens.`;
 

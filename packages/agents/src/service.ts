@@ -33,6 +33,7 @@ import type {
   TurnResult,
 } from "./types.js";
 
+/** What the Agents service needs. The Agents module builds it for you. */
 export interface AgentsServiceOptions {
   accounts: Accounts;
   pool: AccountPool;

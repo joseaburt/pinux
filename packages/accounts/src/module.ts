@@ -4,6 +4,7 @@ import { AccountRegistry } from "./registry.js";
 import { AccountPoolPort, AccountProviderPort, AccountsPort, UsageReaderPort } from "./ports.js";
 import { AccountSelectorPort } from "./selector.js";
 
+/** Options of the Accounts module. */
 export interface AccountsModuleOptions {
   /** Environment used to build login commands and child-process environments. Default: `process.env`. */
   env?: Record<string, string | undefined>;

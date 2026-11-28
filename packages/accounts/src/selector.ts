@@ -17,6 +17,7 @@ export interface AccountSelector {
   pick(candidates: readonly SelectorCandidate[]): SelectorCandidate | null;
 }
 
+/** Out Port: replace the default distribution strategy by adding a Plug that provides it. */
 export const AccountSelectorPort = outPort<AccountSelector>("accounts.AccountSelector");
 
 /**

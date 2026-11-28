@@ -4,6 +4,7 @@ import type { ClassifiedFailure, FailureEvidence } from "./ports.js";
 
 const short = (text: string): string => maskSecrets(text.replace(/\s+/g, " ").trim()).slice(0, 200);
 
+/** Provider-specific rules for `createFailureClassifier`. */
 export interface ClassifierRules {
   /** The text says the account has no valid session. */
   isAuth(text: string): boolean;
