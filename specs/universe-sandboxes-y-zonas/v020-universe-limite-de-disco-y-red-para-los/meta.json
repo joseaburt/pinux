@@ -5,13 +5,6 @@
   "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
   "fases": [
     {
-      "id": "aislamiento-del-proceso-disco",
-      "title": "Aislamiento del proceso: disco",
-      "status": "pending",
-      "createdAt": "2026-11-28T20:39:57.111Z",
-      "movedAt": "2026-11-28T20:39:57.111Z"
-    },
-    {
       "id": "aislamiento-de-red-dominios-permitidos",
       "title": "Aislamiento de red: dominios permitidos",
       "status": "pending",
@@ -59,8 +52,15 @@
       "status": "revision",
       "createdAt": "2026-11-28T20:39:56.485Z",
       "movedAt": "2026-11-28T21:35:16.192Z"
+    },
+    {
+      "id": "aislamiento-del-proceso-disco",
+      "title": "Aislamiento del proceso: disco",
+      "status": "revision",
+      "createdAt": "2026-11-28T20:39:57.111Z",
+      "movedAt": "2026-11-28T22:06:25.806Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-28T21:35:16.192Z"
+  "updatedAt": "2026-11-28T22:06:25.806Z"
 }

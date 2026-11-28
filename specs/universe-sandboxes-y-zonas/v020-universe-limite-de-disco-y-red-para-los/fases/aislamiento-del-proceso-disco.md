@@ -52,12 +52,12 @@ Desde TypeScript: `confinement.wrap(...)` y el proceso hijo no puede leer ni esc
 
 ## Tareas
 
-- [ ] Crear el paquete `@pinux/universe-srt` con la plantilla del repo y Sandbox Runtime con versión exacta
-- [ ] Traducción del modelo a la configuración de Sandbox Runtime (disco; red cerrada)
-- [ ] `available()` con el diagnóstico por sistema y falla cerrado en `wrap`
-- [ ] Detección de violaciones según el ADR, emitiendo `universe.violation`
-- [ ] Suite de contrato de `Confinement` en `@pinux/testkit` con la batería de ataque (siete grupos)
-- [ ] Job de CI en Ubuntu con `bubblewrap` y `socat`, y el ajuste de AppArmor si hace falta
-- [ ] Flechas nuevas en `.dependency-cruiser.cjs` y `pnpm audit` limpio
-- [ ] README del paquete: qué garantiza, qué no, requisitos por sistema
-- [ ] *Changeset* y commit, PR e integración; mover la fase a `revision`
+- [x] Crear el paquete `@pinux/universe-srt` con la plantilla del repo y Sandbox Runtime con versión exacta
+- [x] Traducción del modelo a la configuración de Sandbox Runtime (disco; red cerrada)
+- [x] `available()` con el diagnóstico por sistema y falla cerrado en `wrap`
+- [x] Detección de violaciones según el ADR, emitiendo `universe.violation`
+- [x] Suite de contrato de `Confinement` en `@pinux/testkit` con la batería de ataque (siete grupos)
+- [x] Job de CI en Ubuntu con `bubblewrap` y `socat`, y el ajuste de AppArmor si hace falta
+- [x] Flechas nuevas en `.dependency-cruiser.cjs` y `pnpm audit` limpio
+- [x] README del paquete: qué garantiza, qué no, requisitos por sistema
+- [x] *Changeset* y commit, PR e integración; mover la fase a `revision`

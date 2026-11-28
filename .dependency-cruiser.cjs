@@ -4,7 +4,7 @@
  *   cli -> agents -> accounts -> harness, cli -> accounts, plugs -> agents | accounts | harness.
  *   universe -> harness only (v0.2.0 plan, "Arquitectura de la versión"); agents and the plugs may use it, never the reverse.
  */
-const PLUGS = "claude-code|codex";
+const PLUGS = "claude-code|codex|universe-srt";
 const MODULES = "accounts|agents|universe";
 
 module.exports = {

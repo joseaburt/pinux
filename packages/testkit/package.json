@@ -26,6 +26,7 @@
     "@pinux/accounts": "workspace:*",
     "@pinux/agents": "workspace:*",
     "@pinux/harness": "workspace:*",
+    "@pinux/universe": "workspace:*",
     "vitest": "^5.1.2"
   }
 }

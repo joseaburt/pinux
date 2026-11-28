@@ -43,7 +43,7 @@ export interface Confinement {
   wrap(
     spec: SpawnSpec,
     universe: Universe,
-    options?: { needs?: ConfinementNeeds; commandId?: string },
+    options?: { needs?: ConfinementNeeds },
   ): Promise<ConfinedSpawn>;
 }
 

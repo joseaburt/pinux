@@ -1,6 +1,6 @@
 # ADR 0003: Where the Universe boundary goes
 
-- Status: proposed (one question waits on the maintainer: see "Open question")
+- Status: accepted (the sign-in limit below was accepted by the maintainer on 2026-11-28)
 - Date: 2026-11-28
 - Evidence: [measurements of 2026-11-28](../evals/universe-boundary-2026-11-28.md)
 
@@ -68,17 +68,21 @@ The plan expected both at once: `srt` outside and the CLI's sandbox inside as a 
    - macOS needs nothing;
    - Linux needs `bubblewrap`, `socat` and `ripgrep`. On Ubuntu 24.04 or later it also needs the `sysctl` above, and the message says that it lifts the restriction for every program until reboot.
 
-## Open question (waits on the maintainer)
+## Accepted limit: the agent can reach the sign-in of the account it runs on
 
-**The agent can reach the sign-in of the account it runs on.** The CLI process needs its credentials, so its children inherit
-the access:
+The CLI process needs its credentials, so its children inherit the access:
 
 - on macOS, every Claude Code account in the login Keychain (7 of 7 on the test machine) was reachable with `security`, and Claude Code's own sandbox does not stop it either;
 - Codex's `auth.json` was readable;
 - Seatbelt cannot close the Keychain without signing `claude` out, and blocking `/usr/bin/security` does not stop it.
 
-The plan said account folders are "always protected". That cannot hold for the active account with a whole-process boundary.
-The options and the recommendation are in the fase file. This ADR moves to `accepted` once the maintainer decides.
+The maintainer accepted this limit, to be documented in plain words, with these mitigations:
+
+1. **The network only leads to the session's provider** (plus what the person opens). A stolen sign-in has nowhere to go.
+2. **Other accounts' folders are protected** wherever the system allows it (files on Linux and for Codex; not the macOS Keychain).
+3. **Claude Code gets permission rules** so its built-in tools do not read account folders.
+4. **`pinux` warns when a broad domain is opened** (for example `github.com`), because a broad domain is a way out.
+5. **Full isolation needs a container or a virtual machine.** It is outside 0.2.0 and the documentation says so.
 
 ## Consequences
 
