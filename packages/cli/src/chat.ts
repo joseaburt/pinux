@@ -1,0 +1,177 @@
+import { createInterface } from "node:readline";
+import type { AgentEvent, Session, SessionRef } from "@pinux/agents";
+import type { Services } from "./context.js";
+import { CliError, EXIT } from "./errors.js";
+import { styler } from "./format.js";
+import type { Io } from "./io.js";
+
+export interface ChatOptions {
+  provider?: string;
+  model?: string;
+  effort?: string;
+  account?: string;
+  resume?: string;
+  cwd?: string;
+  permissionMode?: "plan" | "acceptEdits" | "bypassPermissions";
+}
+
+/** One short line for a tool: `· Bash: ls -la`. */
+export function toolLine(name: string, input: unknown): string {
+  const i = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  const detail = [i["command"], i["file_path"], i["path"], i["pattern"], i["url"]].find(
+    (v) => typeof v === "string",
+  );
+  const text = typeof detail === "string" ? detail.replace(/\s+/g, " ") : "";
+  return `· ${name}${text ? `: ${text.length > 60 ? `${text.slice(0, 59)}…` : text}` : ""}`;
+}
+
+export const RELAY_NOTICE = (from: string, to: string): string =>
+  `Switched account: ${from} → ${to}. This reply may be slower and use more tokens.`;
+
+/**
+ * `pinux chat`: a plain conversation in the terminal. Text streams as it is written, tools get one short line, and a relay is
+ * announced. Lines come from stdin (a terminal or a pipe); `/exit` or the end of input leaves; Ctrl+C aborts the running turn.
+ */
+export async function runChat(services: Services, options: ChatOptions, io: Io): Promise<number> {
+  const style = styler(io);
+  const session = await openSession(services, options);
+  const lines = createInterface({ input: io.stdin, terminal: false });
+  const controller = { current: undefined as AbortController | undefined };
+  const onSigint = (): void => {
+    if (controller.current) controller.current.abort();
+    else lines.close();
+  };
+  process.on("SIGINT", onSigint);
+
+  let code: number = EXIT.ok;
+  try {
+    if (io.isTTY)
+      io.out(
+        style.dim(
+          `Chatting on ${session.ref.accountId}. Type /exit to leave, Ctrl+C stops a reply.\n`,
+        ),
+      );
+    const prompt = (): void => {
+      if (io.isTTY) io.out(style.bold("> "));
+    };
+    prompt();
+    for await (const raw of lines) {
+      const text = raw.trim();
+      if (text === "") {
+        prompt();
+        continue;
+      }
+      if (text === "/exit" || text === "/quit") break;
+      code = await turn(session, text, io, style, controller);
+      prompt();
+    }
+  } finally {
+    process.off("SIGINT", onSigint);
+    lines.close();
+  }
+  const id = session.ref.sessionId;
+  io.out(
+    `${io.isTTY ? "\n" : ""}${id ? `Session: ${id}  (resume with: pinux chat --resume ${id})\n` : ""}`,
+  );
+  return code;
+}
+
+async function openSession(services: Services, options: ChatOptions): Promise<Session> {
+  const common = {
+    ...(options.model ? { model: options.model } : {}),
+    ...(options.effort ? { effort: options.effort } : {}),
+    ...(options.permissionMode ? { permissionMode: options.permissionMode } : {}),
+    cwd: options.cwd ?? process.cwd(),
+  };
+  if (options.resume) {
+    const record = (await services.agents.list()).find((r) => r.sessionId === options.resume);
+    if (!record)
+      throw new CliError(
+        `No remembered session "${options.resume}". Run "pinux sessions" to see them.`,
+      );
+    const ref: SessionRef = {
+      provider: record.provider,
+      accountId: record.accountId,
+      sessionId: record.sessionId,
+      started: true,
+    };
+    return services.agents.resume(ref, { ...common, cwd: options.cwd ?? record.cwd });
+  }
+  const accountProvider = options.account
+    ? (await services.accounts.get(options.account)).provider
+    : undefined;
+  const provider = options.provider ?? accountProvider ?? "claude-code";
+  return services.agents.open({
+    provider,
+    ...common,
+    ...(options.account ? { accountId: options.account } : {}),
+  });
+}
+
+/** Runs one turn, printing as it goes. Returns 0, or 75 when no account could take it. */
+async function turn(
+  session: Session,
+  text: string,
+  io: Io,
+  style: ReturnType<typeof styler>,
+  controller: { current: AbortController | undefined },
+): Promise<number> {
+  const abort = new AbortController();
+  controller.current = abort;
+  let streamed = false;
+  const state = { atLineStart: true };
+  const write = (s: string): void => {
+    io.out(s);
+    state.atLineStart = s.endsWith("\n");
+  };
+  const stream = session.send(text, { signal: abort.signal });
+  for await (const event of stream) {
+    streamed = show(event, io, style, write, streamed, () => state.atLineStart);
+  }
+  const result = await stream.result;
+  controller.current = undefined;
+  if (!state.atLineStart) write("\n");
+  if (result.ok) return EXIT.ok;
+  const failure = result.failure;
+  if (failure?.kind === "aborted") {
+    io.err(style.dim("Stopped.\n"));
+    return EXIT.ok;
+  }
+  io.err(`Error: ${failure?.message ?? "The turn failed."}\n`);
+  if (failure?.kind === "no-account-available") {
+    if (failure.pendingPrompt)
+      io.err(`Your message was not lost: ${JSON.stringify(failure.pendingPrompt)}\n`);
+    return EXIT.noAccount;
+  }
+  return EXIT.error;
+}
+
+/** Prints one event. Returns whether text has been streamed in the current block (so the completed block is not printed twice). */
+function show(
+  event: AgentEvent,
+  io: Io,
+  style: ReturnType<typeof styler>,
+  write: (s: string) => void,
+  streamed: boolean,
+  atLineStart: () => boolean,
+): boolean {
+  switch (event.type) {
+    case "text.delta":
+      write(event.text);
+      return true;
+    case "text.completed":
+      if (!streamed) write(`${event.text}\n`);
+      else if (!atLineStart()) write("\n");
+      return false;
+    case "tool.started":
+      if (!atLineStart()) write("\n");
+      write(`${style.dim(toolLine(event.name, event.input))}\n`);
+      return streamed;
+    case "account.relayed":
+      if (!atLineStart()) write("\n");
+      write(`${style.yellow(RELAY_NOTICE(event.from, event.to))}\n`);
+      return false;
+    default:
+      return streamed;
+  }
+}
