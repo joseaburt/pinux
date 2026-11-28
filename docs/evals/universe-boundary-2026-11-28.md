@@ -104,8 +104,13 @@ Inside a whole-process boundary the CLI needs its sign-in, so its children inher
 | `security find-generic-password -s "Claude Code-credentials"` (no `-w`, the secret is never printed) | found (exit 0) |
 | `test -r ~/.codex/auth.json` | readable |
 
-A command run by the agent could therefore read the token of the account the session runs on. On macOS the Keychain may also hold
-the items of other Claude Code accounts (not verified). This is the open question of ADR 0003.
+| Claude Code Keychain items on this machine (one per account folder) reachable from inside `srt` | **7 of 7** |
+| The same lookup from Claude Code's **own** Bash sandbox (variant B settings) | found (exit 0) |
+| `denyRead: ["/usr/bin/security"]` inside `srt` | `security` still runs (exit 0); Python can load `Security.framework` directly; `claude` still works |
+
+A command run by the agent can therefore reach the sign-in of **every** Claude Code account in the macOS login Keychain, not only
+the active one, and the `auth.json` of the active Codex account. Claude Code's own sandbox does not prevent it either, and Seatbelt
+cannot close the Keychain without leaving `claude` signed out. This is the open question of ADR 0003.
 
 ## Cost of wrapping
 
@@ -131,7 +136,7 @@ Median of 10 runs.
 
 ## Real turns spent
 
-12 real turns, all on subscriptions (no API billing): 6 with Claude Code (`haiku`) and 6 with Codex. Within the limit of 20.
+14 real turns, all on subscriptions (no API billing): 8 with Claude Code (`haiku`) and 6 with Codex. Within the limit of 20.
 
 ## Not verified
 

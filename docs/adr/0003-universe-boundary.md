@@ -73,8 +73,9 @@ The plan expected both at once: `srt` outside and the CLI's sandbox inside as a 
 **The agent can reach the sign-in of the account it runs on.** The CLI process needs its credentials, so its children inherit
 the access:
 
-- Claude Code's Keychain item was reachable with `security`;
-- Codex's `auth.json` was readable.
+- on macOS, every Claude Code account in the login Keychain (7 of 7 on the test machine) was reachable with `security`, and Claude Code's own sandbox does not stop it either;
+- Codex's `auth.json` was readable;
+- Seatbelt cannot close the Keychain without signing `claude` out, and blocking `/usr/bin/security` does not stop it.
 
 The plan said account folders are "always protected". That cannot hold for the active account with a whole-process boundary.
 The options and the recommendation are in the fase file. This ADR moves to `accepted` once the maintainer decides.
