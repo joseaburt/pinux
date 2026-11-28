@@ -70,12 +70,12 @@ await pool.pause('claude-code-a', new Date('2026-11-28T18:00'));
 
 ## Tareas
 
-- [ ] Port in `AccountPool` y Port out `AccountSelector`, con el selector LRU de serie
-- [ ] Estado del pool (`lastUsedAt`, último uso visto, enfriamientos y pausas) en el `StateStore`
-- [ ] `acquire` serializado dentro del proceso y entre procesos, con `pin` y `exclude`
-- [ ] `reportLimit` con `parseResetTime` y los plazos por defecto según el tipo
-- [ ] `pause` y `resume`, con caducidad automática
-- [ ] `status()` y los eventos del pool
-- [ ] Portar `parseResetTime` y `detectQuota` con todas las muestras reales como tests de contrato
-- [ ] Tests con reloj falso y de concurrencia (en el mismo proceso y entre dos procesos)
-- [ ] Changeset, documentación mínima, PR e integración
+- [x] Port in `AccountPool` y Port out `AccountSelector`, con el selector LRU de serie
+- [x] Estado del pool (`lastUsedAt`, último uso visto, enfriamientos y pausas) en el `StateStore`
+- [x] `acquire` serializado dentro del proceso y entre procesos, con `pin` y `exclude`
+- [x] `reportLimit` con `parseResetTime` y los plazos por defecto según el tipo
+- [x] `pause` y `resume`, con caducidad automática
+- [x] `status()` y los eventos del pool
+- [x] Portar `parseResetTime` y `detectQuota` con todas las muestras reales como tests de contrato
+- [x] Tests con reloj falso y de concurrencia (en el mismo proceso y entre dos procesos)
+- [x] Changeset, documentación mínima, PR e integración
