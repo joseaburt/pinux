@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { homedir } from "node:os";
 import { SandboxManager } from "@anthropic-ai/sandbox-runtime";
 import {
@@ -36,6 +38,14 @@ export interface SrtConfinement extends Confinement {
 }
 
 const NO_NEEDS: ConfinementNeeds = { read: [], write: [] };
+
+/**
+ * The folder of Sandbox Runtime itself. On Linux its `apply-seccomp` helper runs inside the boundary, so the boundary
+ * must let it read its own files: when the project lives under a closed folder (a runner's /home), it would not start.
+ */
+function runtimeFolder(): string {
+  return dirname(dirname(createRequire(import.meta.url).resolve("@anthropic-ai/sandbox-runtime")));
+}
 
 function installHint(error: string): string {
   if (/apparmor/i.test(error)) {
@@ -115,10 +125,15 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
       await start();
       // Unguessable: the proxy decides which domains a process may call from this id.
       const id = randomBytes(16).toString("base64url");
-      const policy = filesystemPolicy(universe, wrapOptions.needs ?? NO_NEEDS, {
-        home,
-        platform: process.platform,
-      });
+      const needs = wrapOptions.needs ?? NO_NEEDS;
+      const policy = filesystemPolicy(
+        universe,
+        { ...needs, read: [...needs.read, runtimeFolder()] },
+        {
+          home,
+          platform: process.platform,
+        },
+      );
       SandboxManager.registerCommandNetworkLists(id, {
         allowedDomains: universe.allowedDomains.map((d) => d.pattern),
       });
