@@ -1,7 +1,20 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/harness/tsconfig.build.json" },
-    { "path": "packages/testkit/tsconfig.build.json" }
+    {
+      "path": "packages/harness/tsconfig.build.json"
+    },
+    {
+      "path": "packages/accounts/tsconfig.build.json"
+    },
+    {
+      "path": "packages/claude-code/tsconfig.build.json"
+    },
+    {
+      "path": "packages/codex/tsconfig.build.json"
+    },
+    {
+      "path": "packages/testkit/tsconfig.build.json"
+    }
   ]
 }

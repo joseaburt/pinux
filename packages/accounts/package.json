@@ -1,0 +1,40 @@
+{
+  "name": "@pinux/accounts",
+  "version": "0.0.0",
+  "description": "Accounts module for pinux: register, enable, order and inspect AI provider accounts.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joseaburt/pinux.git",
+    "directory": "packages/accounts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -b tsconfig.build.json && vitest run --coverage"
+  },
+  "dependencies": {
+    "@pinux/harness": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
