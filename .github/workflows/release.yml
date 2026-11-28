@@ -1,0 +1,49 @@
+name: Release
+
+# Publishing is a human decision: it happens when a GitHub release is published (the draft is created by the release PR).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: The tag must match the version
+        run: |
+          version="$(node -p "require('./packages/cli/package.json').version")"
+          test "v${version}" = "${{ github.event.release.tag_name }}"
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm arch:check
+      - run: pnpm test
+      - name: Check the packages before publishing
+        run: |
+          for package in harness accounts agents claude-code codex cli; do
+            pnpm exec publint "packages/${package}"
+            pnpm exec attw --pack "packages/${package}" --profile esm-only
+          done
+      # The first publication of a new package cannot use trusted publishing (it needs the package to exist),
+      # so a token is used. After 0.1.0, trusted publishing (OIDC) can replace NPM_TOKEN.
+      - name: Publish with provenance
+        run: pnpm -r publish --access public --provenance --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
