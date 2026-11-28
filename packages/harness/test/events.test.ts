@@ -82,7 +82,7 @@ describe("event bus", () => {
     const bus = createEventBus();
     const warnings: string[] = [];
     const original = process.emitWarning.bind(process);
-    process.emitWarning = ((w: string) => warnings.push(w));
+    process.emitWarning = (w: string) => warnings.push(w);
     try {
       bus.on("demo.other", () => {
         throw new Error("plain string");
