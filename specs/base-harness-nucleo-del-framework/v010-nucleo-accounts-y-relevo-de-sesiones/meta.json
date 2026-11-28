@@ -5,13 +5,6 @@
   "title": "v0.1.0 — Núcleo, Accounts y relevo de sesiones",
   "fases": [
     {
-      "id": "documentacion-y-ejemplos",
-      "title": "Documentación y ejemplos",
-      "status": "pending",
-      "createdAt": "2026-11-28T14:44:04.616Z",
-      "movedAt": "2026-11-28T14:44:04.616Z"
-    },
-    {
       "id": "cierre-de-la-010-release-npm-y-build-in-public",
       "title": "Cierre de la 0.1.0: release, npm y build in public",
       "status": "pending",
@@ -70,11 +63,18 @@
     {
       "id": "cli-pinux",
       "title": "CLI pinux",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T14:44:04.234Z",
-      "movedAt": "2026-11-28T16:52:18.381Z"
+      "movedAt": "2026-11-28T17:03:12.270Z"
+    },
+    {
+      "id": "documentacion-y-ejemplos",
+      "title": "Documentación y ejemplos",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T14:44:04.616Z",
+      "movedAt": "2026-11-28T17:03:12.585Z"
     }
   ],
   "createdAt": "2026-11-28T14:43:58.435Z",
-  "updatedAt": "2026-11-28T16:52:18.382Z"
+  "updatedAt": "2026-11-28T17:03:12.586Z"
 }

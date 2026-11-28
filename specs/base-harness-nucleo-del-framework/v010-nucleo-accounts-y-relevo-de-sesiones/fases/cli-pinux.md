@@ -84,4 +84,4 @@ $ pinux accounts
 - [x] Salida legible a 80 columnas, respeto de `NO_COLOR` y de la ausencia de TTY, `--json` estable
 - [x] e2e con `PINUX_HOME` temporal y los CLI falsos en el `PATH`
 - [x] Prueba real en esta máquina (dos cuentas, pausa con relevo y `--resume`) y cierre de los procesos abiertos
-- [ ] Changeset, README del paquete, PR e integración
+- [x] Changeset, README del paquete, PR e integración
