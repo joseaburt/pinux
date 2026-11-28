@@ -70,11 +70,11 @@
     {
       "id": "cierre-de-la-010-release-npm-y-build-in-public",
       "title": "Cierre de la 0.1.0: release, npm y build in public",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T14:44:04.891Z",
-      "movedAt": "2026-11-28T17:10:55.892Z"
+      "movedAt": "2026-11-28T17:19:18.688Z"
     }
   ],
   "createdAt": "2026-11-28T14:43:58.435Z",
-  "updatedAt": "2026-11-28T17:10:55.892Z"
+  "updatedAt": "2026-11-28T17:19:18.688Z"
 }

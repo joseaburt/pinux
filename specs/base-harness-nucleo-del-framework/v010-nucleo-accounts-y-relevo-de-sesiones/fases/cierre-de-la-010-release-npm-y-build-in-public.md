@@ -75,10 +75,10 @@ Después de que la persona publique: `npm i -g @pinux/cli` y `pinux --version` d
 - [x] CHANGELOG de la raíz con la sección 0.1.0 (Keep a Changelog)
 - [x] `release.yml`: publicación con *provenance* y acceso público, validada en seco
 - [x] Instalar los `.tgz` en una carpeta temporal y comprobar el *quickstart* y `pinux --version`
-- [ ] Borrador de las notas de la release en GitHub (`v0.1.0`, `--draft`)
+- [x] Borrador de las notas de la release en GitHub (`v0.1.0`, `--draft`)
 - [x] `docs/build-in-public-0.1.0.md`: historia, cifras reales, material (GIF enmascarado, diagramas) y borradores del post y del hilo
 - [x] `QA.md` en el formato de `specs/AGENTS.md`, seguida al pie de la letra y corregida
-- [ ] Commit, PR e integración; mover la fase a `revision`
+- [x] Commit, PR e integración; mover la fase a `revision`
 
 ## Al terminar
 
