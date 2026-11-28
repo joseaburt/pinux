@@ -42,9 +42,10 @@ flowchart LR
   - *Capa 1, el harness comprueba las rutas:* normaliza la ruta, resuelve los enlaces simbólicos, y rechaza lo que sale del universo o cae en una zona con nivel «ninguno». Sirve para la API (`SDK`) y para dar un error claro antes de lanzar nada.
   - *Capa 2, el sistema operativo aísla el proceso:* un Port `Confinement` (*out*) con un Plug por defecto. Lo que valga, vale aunque el agente se salte la capa 1 con un subproceso.
 - **U2. Se reutiliza, no se reescribe.** El Plug por defecto de la capa 2 usa [Sandbox Runtime de Anthropic](https://github.com/anthropic-experimental/sandbox-runtime), una librería de código abierto que aísla cualquier proceso en macOS (Seatbelt) y Linux (bubblewrap). Está en *beta research preview*: por eso va detrás de un Port y se puede sustituir. Se estudia su arquitectura para construir la nuestra, no se integra su producto entero.
-- **U3. Cada Plug de CLI traduce las zonas al aislamiento propio de su CLI,** como defensa añadida.
-  - Claude Code: reglas de lectura y escritura de su sandbox (que cubre los comandos de terminal) **y** reglas de permiso para sus herramientas internas de lectura y edición, que el sandbox no cubre.
-  - Codex: `sandbox_mode` (`read-only` o `workspace-write`) más las carpetas de escritura adicionales. Codex ya protege `.git` y `.codex` aunque estén dentro.
+- **U3. La segunda capa son las reglas de permisos de cada CLI, no su sandbox** (corregido con la medida del ADR 0003).
+  - Dentro de Sandbox Runtime, el sandbox propio de la CLI no puede arrancar (no se pueden anidar), así que va apagado.
+  - Claude Code recibe reglas `permissions.deny` para `Read`, `Edit` y `Write` fuera del universo y en las rutas protegidas: el modelo ve una negativa clara antes de que el sistema tenga que bloquearlo.
+  - Codex no tiene reglas que funcionen sin su sandbox: solo tiene la capa del sistema, y la documentación lo dice.
   - Ningún modo de la CLI se amplía nunca por encima de lo que dice el universo.
 - **U4. Rutas protegidas siempre,** incluso si el universo es `~`: `.ssh`, `.aws`, `.gnupg`, las carpetas de sesión y de credenciales de Claude Code y Codex, y la carpeta donde el harness guarda su estado. No se pueden abrir con una zona. Para abrirlas hay que usar un modo explícito, con nombre claro y aviso, que la documentación desaconseja.
 - **U5. Falla cerrado.** Si el sistema no puede aislar (falta `bubblewrap` en Linux, el sistema no soporta el aislamiento…), Universe se niega a lanzar y explica qué instalar. No baja el nivel en silencio.
