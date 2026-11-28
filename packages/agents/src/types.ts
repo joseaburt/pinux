@@ -1,0 +1,85 @@
+import type { TokenCounts, TokenUsage } from "@pinux/accounts";
+
+/** What the CLI is allowed to do. Passed to the CLI as it is: the harness adds no limit of its own in 0.1. */
+export type PermissionMode = "plan" | "acceptEdits" | "bypassPermissions";
+
+export interface OpenOptions {
+  provider: string;
+  /** Model name as the CLI takes it (`haiku`, `gpt-5`…). Default: the CLI's own. */
+  model?: string;
+  /** Reasoning effort as the CLI takes it. */
+  effort?: string;
+  cwd: string;
+  permissionMode?: PermissionMode;
+  /** Added to the CLI's system prompt on the first turn (Claude Code only). */
+  systemPrompt?: string;
+  /** Use this account. Without it the pool picks one. A pinned account is never replaced by another. */
+  accountId?: string;
+}
+
+/** Enough to find a session again. Serializable. */
+export interface SessionRef {
+  provider: string;
+  accountId: string;
+  /** The CLI's session id. `null` until the first turn of a Codex session (Codex assigns it). */
+  sessionId: string | null;
+  /** True once a turn ran: the next one resumes instead of starting. */
+  started: boolean;
+}
+
+export type FailureKind =
+  "quota-limit" | "quota-account" | "auth" | "transient" | "aborted" | "unknown";
+
+export interface TurnFailure {
+  kind: FailureKind;
+  message: string;
+  /** ISO time the account's limit resets, when the message said it. */
+  resetsAt?: string;
+}
+
+export type AgentEvent =
+  | { type: "turn.started"; at: string; accountId: string; sessionId: string | null }
+  /** A fragment of the answer as it is written. Use `text.completed` or `result.text` for the whole text. */
+  | { type: "text.delta"; at: string; text: string }
+  | { type: "text.completed"; at: string; text: string }
+  | { type: "tool.started"; at: string; id: string; name: string; input: unknown }
+  | {
+      type: "tool.completed";
+      at: string;
+      id: string;
+      name: string | null;
+      output: string;
+      isError: boolean;
+    }
+  /** Tokens this turn spent with one model (never the session total). */
+  | { type: "usage"; at: string; model: string; tokens: TokenCounts }
+  | { type: "turn.completed"; at: string; text: string; durationMs: number }
+  | ({ type: "turn.failed"; at: string } & TurnFailure);
+
+export type AgentEventOf<T extends AgentEvent["type"]> = Extract<AgentEvent, { type: T }>;
+
+export interface TurnResult {
+  ok: boolean;
+  /** The answer of the agent. Empty when the turn failed before any text. */
+  text: string;
+  /** Tokens this turn spent, per model. */
+  usage: TokenUsage;
+  durationMs: number;
+  failure?: TurnFailure;
+  /** The account that ran the turn. */
+  accountId: string;
+}
+
+/** What gets remembered about a session so it can be listed and resumed. */
+export interface SessionRecord {
+  provider: string;
+  accountId: string;
+  sessionId: string;
+  cwd: string;
+  title: string;
+  model?: string | undefined;
+  effort?: string | undefined;
+  permissionMode?: PermissionMode | undefined;
+  createdAt: string;
+  updatedAt: string;
+}
