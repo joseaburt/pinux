@@ -1,5 +1,6 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
+import jsdoc from "eslint-plugin-jsdoc";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -49,5 +50,30 @@ export default tseslint.config(
     },
   },
   { files: ["**/*.cjs"], languageOptions: { globals: { module: "writable" } } },
+  {
+    // Every public declaration of a published package carries a TSDoc comment.
+    files: ["packages/*/src/**/*.ts"],
+    ignores: ["packages/testkit/**"],
+    plugins: { jsdoc },
+    rules: {
+      "jsdoc/require-jsdoc": [
+        "error",
+        {
+          publicOnly: true,
+          require: {
+            FunctionDeclaration: true,
+            ClassDeclaration: true,
+            ArrowFunctionExpression: false,
+            MethodDefinition: false,
+          },
+          contexts: [
+            "TSInterfaceDeclaration",
+            "TSTypeAliasDeclaration",
+            "ExportNamedDeclaration > VariableDeclaration",
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );
