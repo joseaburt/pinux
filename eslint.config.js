@@ -38,6 +38,7 @@ export default tseslint.config(
         setTimeout: "readonly",
         setInterval: "readonly",
         AbortController: "readonly",
+        URL: "readonly",
       },
     },
   },
