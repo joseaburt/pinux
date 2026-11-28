@@ -17,7 +17,12 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [code
 - **Activity:** sessions are the `rollout-*.jsonl` files.
 - **Discovery:** `~/.codex*` folders that have a `sessions/` directory.
 
-Requires the `codex` CLI. The agent runtime (sessions) arrives in a later phase of v0.1.0.
+- **Agent runtime:** `codex exec --json` (and `codex exec resume <id>` after the first turn). The session id is the
+  `thread_id` Codex reports. The sandbox is the most restrictive one that matches the permission mode (default
+  read-only). A "model not supported for a ChatGPT account" message is a configuration error, not a signed-out
+  account. Set `PINUX_CODEX_BIN` or pass `codex({ bin })` to choose the program.
+
+Requires the `codex` CLI.
 
 ## License
 
