@@ -1,0 +1,50 @@
+{
+  "name": "@pinux/cli",
+  "version": "0.0.0",
+  "description": "The pinux command: manage your AI subscriptions, see their usage and chat with Claude Code or Codex, switching accounts by itself.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joseaburt/pinux.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -b tsconfig.build.json && vitest run --coverage"
+  },
+  "dependencies": {
+    "@pinux/accounts": "workspace:*",
+    "@pinux/agents": "workspace:*",
+    "@pinux/claude-code": "workspace:*",
+    "@pinux/codex": "workspace:*",
+    "@pinux/harness": "workspace:*",
+    "commander": "^15.1.0"
+  },
+  "bin": {
+    "pinux": "./dist/bin.js"
+  },
+  "devDependencies": {
+    "@pinux/testkit": "workspace:*"
+  }
+}
