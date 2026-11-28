@@ -1,7 +1,8 @@
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { SandboxManager } from "@anthropic-ai/sandbox-runtime";
 import {
   UniverseError,
@@ -30,6 +31,12 @@ export interface SrtConfinementOptions {
   home?: string;
   /** Only for tests: pretend the system cannot confine. */
   dependencyCheck?: () => DependencyReport;
+  /**
+   * Start a real, empty process inside the boundary once, to be sure it starts. Default: true.
+   * The package check cannot see a kernel that refuses the namespaces (Ubuntu 26.04 does, even with both AppArmor
+   * restrictions lifted), and a boundary that does not start must say so instead of failing every process later.
+   */
+  probe?: boolean;
 }
 
 /** The Plug, with `dispose` to stop the proxies when the harness stops. */
@@ -79,7 +86,7 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
     return started;
   };
 
-  const status = (): ConfinementStatus => {
+  const dependencies = (): ConfinementStatus => {
     if (!["darwin", "linux"].includes(process.platform) || !SandboxManager.isSupportedPlatform()) {
       return {
         available: false,
@@ -100,9 +107,80 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
     };
   };
 
+  /** Runs an empty command inside a boundary and says what the system answered when it could not. */
+  const probeOnce = async (): Promise<ConfinementStatus> => {
+    await start();
+    const id = randomBytes(16).toString("base64url");
+    SandboxManager.registerCommandNetworkLists(id, { allowedDomains: [] });
+    try {
+      const { argv } = await SandboxManager.wrapWithSandboxArgv(
+        commandLine(":", []),
+        "/bin/sh",
+        {
+          filesystem: {
+            allowRead: [runtimeFolder()],
+            denyRead: [],
+            allowWrite: [],
+            denyWrite: [],
+          },
+        },
+        undefined,
+        tmpdir(),
+        { commandId: id },
+      );
+      const [command, ...args] = argv;
+      if (command === undefined) throw new Error("the sandbox returned no command");
+      const { code, stderr } = await new Promise<{ code: number | null; stderr: string }>(
+        (resolve, reject) => {
+          const child = spawn(command, args, {
+            cwd: tmpdir(),
+            stdio: ["ignore", "ignore", "pipe"],
+          });
+          let text = "";
+          child.stderr.on("data", (d: Buffer) => (text += d.toString()));
+          child.on("error", reject);
+          child.on("close", (exit) => {
+            resolve({ code: exit, stderr: text });
+          });
+        },
+      );
+      if (code === 0) return { available: true };
+      const said = stderr.trim().split("\n").at(-1) ?? "";
+      return {
+        available: false,
+        missing: [
+          {
+            what: `the sandbox does not start on this system${said ? ` (${said.slice(0, 200)})` : ""}`,
+            install: installHint(said),
+          },
+        ],
+      };
+    } catch (error) {
+      return {
+        available: false,
+        missing: [
+          {
+            what: `the sandbox does not start on this system (${(error as Error).message.slice(0, 200)})`,
+            install: installHint(""),
+          },
+        ],
+      };
+    } finally {
+      SandboxManager.unregisterCommandNetworkLists(id);
+    }
+  };
+
+  let probed: Promise<ConfinementStatus> | undefined;
+  const status = (): Promise<ConfinementStatus> => {
+    const deps = dependencies();
+    if (!deps.available || options.probe === false) return Promise.resolve(deps);
+    probed ??= probeOnce();
+    return probed;
+  };
+
   return {
     id: SRT,
-    available: () => Promise.resolve(status()),
+    available: status,
 
     async wrap(
       spec: SpawnSpec,
@@ -115,7 +193,7 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
           "this universe has no boundary on purpose, so there is nothing to wrap",
         );
       }
-      const current = status();
+      const current = await status();
       if (!current.available) {
         const list = current.missing.map((m) => `${m.what}: ${m.install}`).join("; ");
         throw new UniverseError("CONFINEMENT_UNAVAILABLE", `cannot enforce the universe: ${list}`, {

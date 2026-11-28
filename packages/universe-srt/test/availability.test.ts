@@ -40,6 +40,14 @@ describe("available", () => {
     }
   });
 
+  it("starts a real empty process in the boundary before saying yes", async () => {
+    const confinement = createSrtConfinement();
+    const status = await confinement.available();
+    if (process.env["PINUX_ALLOW_NO_CONFINEMENT"] === "1" && !status.available) return;
+    expect(status).toEqual({ available: true });
+    await confinement.dispose();
+  });
+
   it("is available on a system with everything", async () => {
     const status = await createSrtConfinement({
       dependencyCheck: () => ({ errors: [] }),
