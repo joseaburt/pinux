@@ -54,19 +54,27 @@ Nada todavía en la CLI. En el repo: `docs/adr/0003-universe-boundary.md` con la
 
 ## Tareas
 
-- [ ] Abrir la rama `docs/universe-spec-and-plan` y subir la spec y este plan en el primer commit
-- [ ] Leer entera la documentación de las tres referencias y anotar la versión y la fecha de cada una
-- [ ] Instalar Codex (`npm i -g @openai/codex`) y comprobar si hay una cuenta con sesión iniciada; si no, anotarlo como no verificado
-- [ ] Script de prueba con las variantes y el prompt del canario
-- [ ] Medir en macOS las variantes de Claude Code (y de Codex si hay cuenta)
-- [ ] Medir Sandbox Runtime en Linux en un job de CI de Ubuntu: `bubblewrap`, `socat` y la restricción de AppArmor en 24.04
-- [ ] Registrar los dominios que necesita cada CLI con el proxy en modo registro
-- [ ] Medir el coste de arranque (mediana de 10 turnos con y sin envoltorio)
-- [ ] Probar cómo se detecta una violación en cada vía (salida de la herramienta, registro de macOS, proxy)
-- [ ] Escribir `docs/adr/0003-universe-boundary.md` y `docs/evals/universe-boundary-<fecha>.md`
-- [ ] Si la medida contradice alguna decisión del plan (A5 a A11), corregir el README del plan y anotarlo en el ADR
+- [x] Abrir la rama `docs/universe-spec-and-plan` y subir la spec y este plan en el primer commit
+- [x] Leer entera la documentación de las tres referencias y anotar la versión y la fecha de cada una
+- [x] Instalar Codex (`npm i -g @openai/codex`) y comprobar si hay una cuenta con sesión iniciada; si no, anotarlo como no verificado
+- [x] Script de prueba con las variantes y el prompt del canario
+- [x] Medir en macOS las variantes de Claude Code (y de Codex si hay cuenta)
+- [x] Medir Sandbox Runtime en Linux en un job de CI de Ubuntu: `bubblewrap`, `socat` y la restricción de AppArmor en 24.04
+- [x] Registrar los dominios que necesita cada CLI con el proxy en modo registro
+- [x] Medir el coste de arranque (mediana de 10 turnos con y sin envoltorio)
+- [x] Probar cómo se detecta una violación en cada vía (salida de la herramienta, registro de macOS, proxy)
+- [x] Escribir `docs/adr/0003-universe-boundary.md` y `docs/evals/universe-boundary-<fecha>.md`
+- [x] Si la medida contradice alguna decisión del plan (A5 a A11), corregir el README del plan y anotarlo en el ADR
 - [ ] Commit, PR e integración; mover la fase a `revision`
 
 ## Al terminar
 
 Si la prueba demuestra que alguna decisión de producto del plan no se puede cumplir (por ejemplo, que no hay forma de impedir que el agente lea las credenciales de su propia CLI), eso sí se para y se pregunta a la persona con opciones medidas.
+
+## Human in the loop
+
+- [ ] El agente puede llegar a las sesiones de tus CLI aunque esté dentro del universo: ¿aceptamos ese límite, documentado y con mitigaciones, o cambiamos de enfoque?
+  - Lo medido: en macOS, un comando del agente alcanzó las 7 sesiones de Claude Code guardadas en tu llavero, no solo la de la cuenta activa, y también el archivo de sesión de Codex. El sandbox propio de Claude Code tampoco lo impide, y el sistema no permite cerrar el llavero sin dejar a `claude` sin su sesión. En Linux las sesiones son archivos: las de las otras cuentas sí se pueden bloquear; la de la cuenta activa, no.
+  - Por qué hace falta: cambia lo que prometemos en público sobre seguridad (la spec decía «las carpetas de las cuentas, protegidas siempre») y es caro de deshacer una vez publicado.
+  - Cuando respondas: cierro el ADR 0003, ajusto la spec y el plan (A5 y el modelo de amenazas) y sigo con la fase 2.
+  - Recomiendo: aceptar el límite y decirlo claro, con estas mitigaciones: la red solo deja salir hacia el proveedor de la sesión, así que una sesión robada no tiene adónde ir salvo a los dominios que tú abras; en Linux y con Codex se bloquean las carpetas de las otras cuentas; Claude Code recibe reglas para que sus herramientas internas no las lean; y `pinux` avisa cuando abres un dominio amplio (por ejemplo `github.com`). Un aislamiento completo exige un contenedor o una máquina virtual, que queda fuera de esta versión.
