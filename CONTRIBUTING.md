@@ -16,9 +16,10 @@ pnpm test
 1. Open or pick an issue (look for `good first issue`).
 2. Branch from `main`: `type/short-name`, e.g. `feat/account-rotation`.
 3. Make small, atomic commits: one logical change each, compiling and passing its tests.
-4. Open a pull request using the template. Keep it small and link the issue.
+4. Open a pull request using the template (draft if unfinished). Keep it small and link the issue.
+5. Once CI is green, the PR is merged with **rebase-merge**, so your atomic commits land as they are. The branch is deleted afterwards.
 
-`main` is protected: it needs a green CI and keeps a linear history.
+Nobody pushes to `main` directly, maintainers included. It needs a green CI and keeps a linear history.
 
 ## Commit messages
 
@@ -45,6 +46,10 @@ Versioning follows [SemVer](https://semver.org/). A change that affects users ne
 ```bash
 pnpm changeset
 ```
+
+## Documentation and diagrams
+
+Keep docs short and task-oriented. Diagrams are written in [Mermaid](https://mermaid.js.org/) (fenced `mermaid` blocks), one idea per diagram. If one grows too big, split it into several with a one-line caption each.
 
 ## Language
 
