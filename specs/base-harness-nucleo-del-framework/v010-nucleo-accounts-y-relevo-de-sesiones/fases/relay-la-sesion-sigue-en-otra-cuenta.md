@@ -91,14 +91,14 @@ for await (const e of session.send('Sigue con el informe')) {
 
 ## Tareas
 
-- [ ] Port out `SessionMover` y su suite de contrato en `@pinux/testkit`
-- [ ] `SessionMover` de Claude Code: localizar y copiar la sesión con su carpeta auxiliar, prefijo, avance, bifurcación y permisos
-- [ ] `SessionMover` de Codex: lo mismo con las *rollouts*
-- [ ] Cerrojo de una instancia viva por sesión
-- [ ] Relevo en `Agents`: antes del turno (pausa o enfriamiento) y a mitad (cuota), con `account.relayed`
-- [ ] Mensaje de continuación portado, con la regla de no repetir herramientas
-- [ ] `NoAccountAvailableError`, con `earliestResetAt` y `pendingPrompt`; sin relevo con la cuenta fijada; tope de relevos por turno
-- [ ] Tests con los CLI falsos y tests de `SessionMover` con archivos reales
-- [ ] Eval `relay-continuation` (6 casos, corrector determinista), ejecutada con su informe en `docs/evals/`
-- [ ] Prueba real con dos cuentas mediante pausa, y medición del coste del relevo
+- [x] Port out `SessionMover` y su suite de contrato en `@pinux/testkit`
+- [x] `SessionMover` de Claude Code: localizar y copiar la sesión con su carpeta auxiliar, prefijo, avance, bifurcación y permisos
+- [x] `SessionMover` de Codex: lo mismo con las *rollouts*
+- [x] Cerrojo de una instancia viva por sesión
+- [x] Relevo en `Agents`: antes del turno (pausa o enfriamiento) y a mitad (cuota), con `account.relayed`
+- [x] Mensaje de continuación portado, con la regla de no repetir herramientas
+- [x] `NoAccountAvailableError`, con `earliestResetAt` y `pendingPrompt`; sin relevo con la cuenta fijada; tope de relevos por turno
+- [x] Tests con los CLI falsos y tests de `SessionMover` con archivos reales
+- [x] Eval `relay-continuation` (6 casos, corrector determinista), ejecutada con su informe en `docs/evals/`
+- [x] Prueba real con dos cuentas mediante pausa, y medición del coste del relevo
 - [ ] Changeset, documentación mínima, PR e integración

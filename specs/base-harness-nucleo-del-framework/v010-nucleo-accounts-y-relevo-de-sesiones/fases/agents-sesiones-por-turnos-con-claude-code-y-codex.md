@@ -87,4 +87,4 @@ console.log((await turn.result).text); // remembers the first turn: same session
 - [x] Registro opcional de sesiones y `agents.resume(ref)`
 - [x] Tests (contrato, clasificadores, tokens, centinela)
 - [x] Script `pnpm smoke:real` y la prueba real acotada, con el coste anotado
-- [ ] Changeset, documentación mínima, PR e integración
+- [x] Changeset, documentación mínima, PR e integración
