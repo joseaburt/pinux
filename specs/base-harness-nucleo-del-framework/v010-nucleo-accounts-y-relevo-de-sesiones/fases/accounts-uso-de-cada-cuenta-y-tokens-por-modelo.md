@@ -66,11 +66,11 @@ await accounts.tokenUsage('claude-code-trabajo');
 
 ## Tareas
 
-- [ ] Port out `UsageReader` y su suite de contrato en `@pinux/testkit`
-- [ ] Plug de Claude Code: `usage` (con la comprobación de `accountUuid`) y `activity`
-- [ ] Plug de Codex: `usage` desde las *rollouts* y `activity`
-- [ ] Muestras reales anonimizadas como tests de contrato, con la versión del CLI
-- [ ] Port in: `usage`, `activity`, `tokenUsage`, `setTokenUsage` y `recordTokenUsage`, persistidos en el `StateStore`
-- [ ] Tests de borde y de concurrencia
-- [ ] Prueba real de solo lectura en esta máquina, comparada con `agent-kanban` y con `/status`
-- [ ] Changeset, documentación mínima en los README, PR e integración
+- [x] Port out `UsageReader` y su suite de contrato en `@pinux/testkit`
+- [x] Plug de Claude Code: `usage` (con la comprobación de `accountUuid`) y `activity`
+- [x] Plug de Codex: `usage` desde las *rollouts* y `activity`
+- [x] Muestras reales anonimizadas como tests de contrato, con la versión del CLI
+- [x] Port in: `usage`, `activity`, `tokenUsage`, `setTokenUsage` y `recordTokenUsage`, persistidos en el `StateStore`
+- [x] Tests de borde y de concurrencia
+- [x] Prueba real de solo lectura en esta máquina, comparada con `agent-kanban` y con `/status`
+- [x] Changeset, documentación mínima en los README, PR e integración

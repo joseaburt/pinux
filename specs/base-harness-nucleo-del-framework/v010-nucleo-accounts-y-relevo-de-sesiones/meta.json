@@ -5,13 +5,6 @@
   "title": "v0.1.0 — Núcleo, Accounts y relevo de sesiones",
   "fases": [
     {
-      "id": "accounts-uso-de-cada-cuenta-y-tokens-por-modelo",
-      "title": "Accounts: uso de cada cuenta y tokens por modelo",
-      "status": "pending",
-      "createdAt": "2026-11-28T14:44:03.229Z",
-      "movedAt": "2026-11-28T14:44:03.229Z"
-    },
-    {
       "id": "accounts-reparto-y-enfriamientos",
       "title": "Accounts: reparto y enfriamientos",
       "status": "pending",
@@ -70,11 +63,18 @@
     {
       "id": "accounts-registro-de-cuentas-e-identidad",
       "title": "Accounts: registro de cuentas e identidad",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T14:44:02.961Z",
-      "movedAt": "2026-11-28T15:34:15.607Z"
+      "movedAt": "2026-11-28T16:09:22.235Z"
+    },
+    {
+      "id": "accounts-uso-de-cada-cuenta-y-tokens-por-modelo",
+      "title": "Accounts: uso de cada cuenta y tokens por modelo",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T14:44:03.229Z",
+      "movedAt": "2026-11-28T16:09:25.741Z"
     }
   ],
   "createdAt": "2026-11-28T14:43:58.435Z",
-  "updatedAt": "2026-11-28T15:34:15.607Z"
+  "updatedAt": "2026-11-28T16:09:25.741Z"
 }
