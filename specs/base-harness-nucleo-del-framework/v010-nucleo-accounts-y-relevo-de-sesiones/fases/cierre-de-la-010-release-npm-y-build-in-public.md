@@ -69,21 +69,32 @@ Después de que la persona publique: `npm i -g @pinux/cli` y `pinux --version` d
 
 ## Tareas
 
-- [ ] Verificación del plan completo en una copia limpia (todos los comandos de calidad y la CI en verde)
-- [ ] `pnpm pack --dry-run`, `publint` y `attw` en todos los paquetes; corregir el contenido publicado si hace falta
-- [ ] Changesets aplicados: versión 0.1.0 en todos los `@pinux/*` y CHANGELOG por paquete
-- [ ] CHANGELOG de la raíz con la sección 0.1.0 (Keep a Changelog)
-- [ ] `release.yml`: publicación con *provenance* y acceso público, validada en seco
-- [ ] Instalar los `.tgz` en una carpeta temporal y comprobar el *quickstart* y `pinux --version`
+- [x] Verificación del plan completo en una copia limpia (todos los comandos de calidad y la CI en verde)
+- [x] `pnpm pack --dry-run`, `publint` y `attw` en todos los paquetes; corregir el contenido publicado si hace falta
+- [x] Changesets aplicados: versión 0.1.0 en todos los `@pinux/*` y CHANGELOG por paquete
+- [x] CHANGELOG de la raíz con la sección 0.1.0 (Keep a Changelog)
+- [x] `release.yml`: publicación con *provenance* y acceso público, validada en seco
+- [x] Instalar los `.tgz` en una carpeta temporal y comprobar el *quickstart* y `pinux --version`
 - [ ] Borrador de las notas de la release en GitHub (`v0.1.0`, `--draft`)
-- [ ] `docs/build-in-public-0.1.0.md`: historia, cifras reales, material (GIF enmascarado, diagramas) y borradores del post y del hilo
-- [ ] `QA.md` en el formato de `specs/AGENTS.md`, seguida al pie de la letra y corregida
+- [x] `docs/build-in-public-0.1.0.md`: historia, cifras reales, material (GIF enmascarado, diagramas) y borradores del post y del hilo
+- [x] `QA.md` en el formato de `specs/AGENTS.md`, seguida al pie de la letra y corregida
 - [ ] Commit, PR e integración; mover la fase a `revision`
 
 ## Al terminar
 
-Lo que solo puede hacer la persona. Si al llegar aquí sigue pendiente, se escribe como `## Human in the loop`:
+Lo que solo puede hacer la persona está en la sección siguiente (`## Human in the loop`).
 
-- Crear la organización **`pinux`** en npmjs.com y dar acceso de publicación: configurar *trusted publishing* para este repo, o guardar un token como secreto `NPM_TOKEN` en GitHub, según lo que decida la fase.
-- Publicar la release `v0.1.0`: convertir el borrador en release, lo que lanza la publicación en npm.
-- Publicar en redes los borradores de *build in public*.
+## Human in the loop
+
+- [ ] ¿Creas la organización `pinux` en npmjs.com y guardas un token de publicación como secreto `NPM_TOKEN` del repo en GitHub?
+  - Por qué hace falta: son credenciales y cuentas que solo tienes tú; el agente no puede ni debe crearlas.
+  - Cuando respondas: dejo el flujo `release.yml` listo para usar ese secreto (ya está escrito) y no hay nada más que hacer por mi parte.
+  - Recomiendo: crear la organización y un token de publicación (*granular*, solo para el scope `@pinux`). Tras la 0.1.0, cambiar a *trusted publishing* (OIDC), que ya no necesita token.
+- [ ] ¿Publicas la release `v0.1.0` en GitHub (el borrador ya está creado)?
+  - Por qué hace falta: publicarla lanza la publicación en npm de seis paquetes, algo irreversible y fuera de esta máquina.
+  - Cuando respondas: el flujo comprueba que la etiqueta coincide con la versión, pasa todas las comprobaciones y publica con *provenance*.
+  - Recomiendo: publicarla solo cuando el secreto `NPM_TOKEN` esté guardado y hayas probado la guía «Prueba manual» de este plan.
+- [ ] ¿Grabas el GIF de `pinux chat` con un relevo y publicas los borradores de `docs/build-in-public-0.1.0.md`?
+  - Por qué hace falta: en esta máquina no hay grabador de terminal (`vhs`), y los posts los publicas tú, nunca un agente.
+  - Cuando respondas: si algo del borrador no te encaja, lo corrijo.
+  - Recomiendo: grabarlo con `vhs specs/base-harness-nucleo-del-framework/docs/assets/demo.tape` (hay que cambiar las dos carpetas de ejemplo por las tuyas) y mirar el GIF entero antes de subirlo.

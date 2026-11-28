@@ -5,13 +5,6 @@
   "title": "v0.1.0 — Núcleo, Accounts y relevo de sesiones",
   "fases": [
     {
-      "id": "cierre-de-la-010-release-npm-y-build-in-public",
-      "title": "Cierre de la 0.1.0: release, npm y build in public",
-      "status": "pending",
-      "createdAt": "2026-11-28T14:44:04.891Z",
-      "movedAt": "2026-11-28T14:44:04.891Z"
-    },
-    {
       "id": "nucleo-harness-modulos-ports-y-plugs",
       "title": "Núcleo: Harness, módulos, Ports y Plugs",
       "status": "revision",
@@ -70,11 +63,18 @@
     {
       "id": "documentacion-y-ejemplos",
       "title": "Documentación y ejemplos",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T14:44:04.616Z",
-      "movedAt": "2026-11-28T17:03:12.585Z"
+      "movedAt": "2026-11-28T17:10:55.622Z"
+    },
+    {
+      "id": "cierre-de-la-010-release-npm-y-build-in-public",
+      "title": "Cierre de la 0.1.0: release, npm y build in public",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T14:44:04.891Z",
+      "movedAt": "2026-11-28T17:10:55.892Z"
     }
   ],
   "createdAt": "2026-11-28T14:43:58.435Z",
-  "updatedAt": "2026-11-28T17:03:12.586Z"
+  "updatedAt": "2026-11-28T17:10:55.892Z"
 }
