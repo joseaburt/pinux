@@ -1,0 +1,9 @@
+# Agent Kanban: el agente tiene que hablar con la app en 127.0.0.1 (su API local) para gestionar specs, planes
+# y fases. Sin red, el sandbox de Codex bloquea esas llamadas. Codex solo carga este archivo si confias en el proyecto.
+[sandbox_workspace_write]
+network_access = true
+
+# Agent Kanban: el servidor MCP de Cloudflare (desplegar y gestionar en Cloudflare). La primera vez pide login:
+# `codex mcp login cloudflare`. Para apagarlo en este repo, deja la tabla y anade `enabled = false`.
+[mcp_servers.cloudflare]
+url = "https://mcp.cloudflare.com/mcp"
