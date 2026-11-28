@@ -92,7 +92,11 @@ describe("accounts with the real Claude Code and Codex plugs", () => {
         await accounts.health(id),
         await accounts.loginCommand(id),
         await accounts.processEnv(id),
+        await accounts.usage(id),
+        await accounts.activity(id),
       );
+      await accounts.recordTokenUsage(id, "some-model", { input: 1, output: 2 });
+      outputs.push(await accounts.tokenUsage(id));
     }
     outputs.push(await accounts.discover());
     await accounts.disable("codex-work");
