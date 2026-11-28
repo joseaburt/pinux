@@ -32,7 +32,7 @@ await confinement.dispose(); // when the harness stops
 | --- | --- |
 | **Write** | Only the universe's root (when `read-write`), its `read-write` zones and what the CLI says it `needs.write`. Protected paths and `read` or `none` zones stay closed even inside them. |
 | **Read** | The person's home, other homes, mounted volumes and temporary folders are closed; the universe, its zones and `needs.read` are opened again. System folders stay readable, because a process cannot start without them. `none` zones and secrets inside the root stay closed. |
-| **Network** | Closed, except the universe's domains, which go through a proxy that checks the host name. |
+| **Network** | Closed, except the universe's domains. Traffic goes through a proxy on this machine that checks the **host name** of every connection; everything else (a direct connection to an IP address, a tool that ignores the proxy variables, a name lookup) cannot leave. An empty list means no network. |
 | **Process tree** | The shell, a nested `node` and any grandchild are inside the boundary too. |
 | **Command line** | Words are quoted for the shell Sandbox Runtime starts inside the boundary, so nothing in them can be read as syntax. The environment is the caller's: nothing is inherited from this process. |
 
@@ -52,6 +52,17 @@ If the system cannot enforce the boundary, `wrap` throws `CONFINEMENT_UNAVAILABL
   The second command lifts the restriction for **every** program on the machine until the next reboot. Loading the bubblewrap
   AppArmor profile alone is not enough for Sandbox Runtime (measured on GitHub's `ubuntu-24.04`).
 - **Windows:** not supported.
+
+## The network, in detail
+
+- `example.org` allows that host on every port; `*.example.org` allows its subdomains but **not** `example.org` itself, and never
+  a look-alike such as `badexample.org` or `example.org.evil.test`.
+- A blocked HTTP request gets `403 Connection blocked by network allowlist`; a blocked HTTPS one fails to open its tunnel with
+  `403`. Both are reported by `finish()` as `network` violations with `via: "proxy"`.
+- The proxy decides by the host name the client asks for and does not read encrypted traffic. A broad domain such as
+  `github.com` can therefore be a way out (domain fronting, or an account you control on that service). Allow only what a
+  session needs.
+- A process that does not use the proxy variables (plain `ssh`, most database drivers) cannot reach even an allowed host.
 
 ## Known limits
 
