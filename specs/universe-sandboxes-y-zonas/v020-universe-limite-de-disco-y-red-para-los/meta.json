@@ -5,13 +5,6 @@
   "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
   "fases": [
     {
-      "id": "modelo-de-universe-y-comprobacion-de-rutas",
-      "title": "Modelo de Universe y comprobación de rutas",
-      "status": "pending",
-      "createdAt": "2026-11-28T20:39:56.485Z",
-      "movedAt": "2026-11-28T20:39:56.485Z"
-    },
-    {
       "id": "aislamiento-del-proceso-disco",
       "title": "Aislamiento del proceso: disco",
       "status": "pending",
@@ -59,8 +52,15 @@
       "status": "revision",
       "createdAt": "2026-11-28T20:39:55.637Z",
       "movedAt": "2026-11-28T21:20:43.504Z"
+    },
+    {
+      "id": "modelo-de-universe-y-comprobacion-de-rutas",
+      "title": "Modelo de Universe y comprobación de rutas",
+      "status": "revision",
+      "createdAt": "2026-11-28T20:39:56.485Z",
+      "movedAt": "2026-11-28T21:35:16.192Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-28T21:20:43.504Z"
+  "updatedAt": "2026-11-28T21:35:16.192Z"
 }

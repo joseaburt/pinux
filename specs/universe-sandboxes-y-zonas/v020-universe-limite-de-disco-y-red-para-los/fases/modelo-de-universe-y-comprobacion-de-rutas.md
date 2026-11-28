@@ -63,4 +63,4 @@ Desde TypeScript: `universes.resolve({ cwd })` devuelve el universo de la carpet
 - [x] Batería de rutas hostiles
 - [x] Flechas nuevas en `.dependency-cruiser.cjs`
 - [x] README del paquete con un ejemplo que compila
-- [ ] *Changeset* (minor) y commit, PR e integración; mover la fase a `revision`
+- [x] *Changeset* (minor) y commit, PR e integración; mover la fase a `revision`
