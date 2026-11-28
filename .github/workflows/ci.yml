@@ -61,13 +61,37 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm arch:check
+      # ubuntu-latest is Ubuntu 26.04 now, where the Linux sandbox does not start even with both restrictions lifted
+      # (see the "Confinement (Ubuntu 24.04)" job, which runs the contract strictly). The contract is skipped loudly there.
       - run: pnpm test
+        env:
+          PINUX_ALLOW_NO_CONFINEMENT: ${{ runner.os == 'Linux' && '1' || '' }}
+
+  # The boundary of @pinux/universe-srt must work on a real Linux: this job runs its contract with nothing skipped.
+  confinement:
+    name: Confinement (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install what the Linux sandbox needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap socat ripgrep
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter @pinux/universe-srt test
 
   # Stable name required by the branch protection of main; passes only if every matrix job passed.
   test:
     name: Build and test
     if: always()
-    needs: checks
+    needs: [checks, confinement]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.checks.result }}" = "success"
+      - run: test "${{ needs.checks.result }}" = "success" && test "${{ needs.confinement.result }}" = "success"
