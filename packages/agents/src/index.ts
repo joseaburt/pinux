@@ -5,17 +5,32 @@ export { AgentsService, type AgentsServiceOptions } from "./service.js";
 export {
   AgentRuntimePort,
   AgentsPort,
+  SessionMoverPort,
   type AgentRuntime,
   type Agents,
   type ClassifiedFailure,
   type FailureEvidence,
+  type MoveResult,
+  type MoveStatus,
   type RuntimeEvent,
   type Session,
+  type SessionMover,
   type SessionStore,
   type Turn,
   type TurnInput,
 } from "./ports.js";
 export { AgentsError, isAgentsError, type AgentsErrorCode } from "./errors.js";
+export { continuationMessage, hasProgress, type TurnProgress } from "./continuation.js";
+export {
+  compareLines,
+  completeLines,
+  isSafeSessionId,
+  publishFile,
+  sha256,
+  transferSession,
+  type Relation,
+  type TransferInput,
+} from "./session-files.js";
 export { createStateSessionStore } from "./session-store.js";
 export { createFailureClassifier, type ClassifierRules } from "./classify.js";
 export {
