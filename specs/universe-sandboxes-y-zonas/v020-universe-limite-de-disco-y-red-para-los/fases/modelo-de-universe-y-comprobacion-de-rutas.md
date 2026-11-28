@@ -53,14 +53,14 @@ Desde TypeScript: `universes.resolve({ cwd })` devuelve el universo de la carpet
 
 ## Tareas
 
-- [ ] Crear el paquete `@pinux/universe` con la plantilla de la 0.1 (tsconfig, build, README, vitest, `publint` y `attw`)
-- [ ] Modelo: `Universe`, `Zone`, niveles, rutas protegidas, rutas solo lectura del proyecto y universo sin limitar explícito
-- [ ] Esquema de `.pinux/universe.json` y su validación con errores que dicen ruta y motivo
-- [ ] `Universes.resolve` con la precedencia y las reglas del archivo del proyecto (A3)
-- [ ] `Universes.check` con resolución de enlaces a través de un Port de rutas, y su Plug de Node
-- [ ] Errores tipados y eventos del módulo
-- [ ] Contrato del Port `Confinement` según el ADR 0003
-- [ ] Batería de rutas hostiles
-- [ ] Flechas nuevas en `.dependency-cruiser.cjs`
-- [ ] README del paquete con un ejemplo que compila
-- [ ] *Changeset* (minor) y commit, PR e integración; mover la fase a `revision`
+- [x] Crear el paquete `@pinux/universe` con la plantilla de la 0.1 (tsconfig, build, README, vitest, `publint` y `attw`)
+- [x] Modelo: `Universe`, `Zone`, niveles, rutas protegidas, rutas solo lectura del proyecto y universo sin limitar explícito
+- [x] Esquema de `.pinux/universe.json` y su validación con errores que dicen ruta y motivo
+- [x] `Universes.resolve` con la precedencia y las reglas del archivo del proyecto (A3)
+- [x] `Universes.check` con resolución de enlaces a través de un Port de rutas, y su Plug de Node
+- [x] Errores tipados y eventos del módulo
+- [x] Contrato del Port `Confinement` según el ADR 0003
+- [x] Batería de rutas hostiles
+- [x] Flechas nuevas en `.dependency-cruiser.cjs`
+- [x] README del paquete con un ejemplo que compila
+- [x] *Changeset* (minor) y commit, PR e integración; mover la fase a `revision`

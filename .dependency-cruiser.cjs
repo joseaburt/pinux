@@ -2,9 +2,10 @@
  * Architecture rules for the pinux packages (see the v0.1.0 plan, "Arquitectura de la versión").
  * Allowed imports between packages:
  *   cli -> agents -> accounts -> harness, cli -> accounts, plugs -> agents | accounts | harness.
+ *   universe -> harness only (v0.2.0 plan, "Arquitectura de la versión"); agents and the plugs may use it, never the reverse.
  */
 const PLUGS = "claude-code|codex";
-const MODULES = "accounts|agents";
+const MODULES = "accounts|agents|universe";
 
 module.exports = {
   forbidden: [
@@ -43,6 +44,14 @@ module.exports = {
       comment: "Agents uses Accounts, not the other way round.",
       from: { path: "^packages/accounts/src" },
       to: { path: "^packages/agents/" },
+    },
+    {
+      name: "universe-depends-only-on-harness",
+      severity: "error",
+      comment:
+        "Universe is a base module: it knows the core and nothing else, so anyone can use it alone.",
+      from: { path: "^packages/universe/src" },
+      to: { path: "^packages/(?!universe/|harness/)[^/]+/" },
     },
     {
       name: "plugs-are-independent",
