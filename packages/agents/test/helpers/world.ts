@@ -1,0 +1,127 @@
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  AccountPoolPort,
+  AccountProviderPort,
+  AccountsPort,
+  UsageReaderPort,
+  accountsModule,
+  type AccountProvider,
+  type UsageReader,
+} from "@pinux/accounts";
+import { bind, definePlug, Harness } from "@pinux/harness";
+import {
+  AgentRuntimePort,
+  AgentsPort,
+  agentsModule,
+  createFailureClassifier,
+  type AgentRuntime,
+  type RuntimeEvent,
+  type TurnInput,
+} from "../../src/index.js";
+
+export const tempDir = (prefix: string): Promise<string> => mkdtemp(join(tmpdir(), prefix));
+
+/** A provider whose accounts count as signed in when their folder has a `session` file. */
+export function fakeProvider(id = "fake"): AccountProvider {
+  return {
+    id,
+    defaultConfigDir: () => "/nonexistent-home/.fake",
+    isConfigDir: () => Promise.resolve(true),
+    identity: () => Promise.resolve(undefined),
+    isLoggedIn: async (dir) =>
+      (await import("node:fs/promises")).stat(join(dir, "session")).then(
+        () => true,
+        () => false,
+      ),
+    loginCommand: () => ({ command: id, args: [], env: {} }),
+    processEnv: (dir, base = {}) => ({ env: { ...base, FAKE_DIR: dir }, removed: [] }),
+    discover: () => Promise.resolve([]),
+  };
+}
+
+export const fakeReader = (id = "fake"): UsageReader => ({
+  id,
+  read: () => Promise.resolve({ status: "unavailable", reason: "no usage in tests" }),
+  activity: () => Promise.resolve({ sessions: 0, lastActivityAt: null }),
+});
+
+export type ScriptedTurn = RuntimeEvent[] | ((input: TurnInput) => AsyncIterable<RuntimeEvent>);
+
+/** A runtime that plays the scripted turns in order and records what it was asked. No process, no model. */
+export class ScriptedRuntime implements AgentRuntime {
+  readonly id: string;
+  readonly calls: TurnInput[] = [];
+  readonly turns: ScriptedTurn[] = [];
+  readonly newSessionId: () => string | undefined;
+  readonly classify = createFailureClassifier({
+    isAuth: (t) => /not logged in/i.test(t),
+    isTransient: (t) => /overloaded/i.test(t),
+  });
+
+  constructor(id = "fake", options: { sessionId?: string | undefined } = {}) {
+    this.id = id;
+    this.newSessionId = () => options.sessionId;
+  }
+
+  async *runTurn(input: TurnInput): AsyncGenerator<RuntimeEvent> {
+    this.calls.push(input);
+    const turn = this.turns.shift() ?? ok("default answer");
+    if (typeof turn === "function") yield* turn(input);
+    else yield* turn;
+  }
+}
+
+export const ok = (text: string, extra: RuntimeEvent[] = []): RuntimeEvent[] => [
+  { type: "session", sessionId: "S1" },
+  { type: "text.delta", text },
+  { type: "text.completed", text },
+  ...extra,
+  { type: "done", ok: true, text, exitCode: 0, signal: null, stderr: "" },
+];
+
+export const failing = (message: string, exitCode = 1): RuntimeEvent[] => [
+  { type: "session", sessionId: "S1" },
+  { type: "failure", message },
+  { type: "done", ok: false, exitCode, signal: null, stderr: "" },
+];
+
+export async function world(
+  options: {
+    runtime?: ScriptedRuntime;
+    home?: string;
+    accounts?: string[];
+    remember?: boolean;
+  } = {},
+) {
+  const home = options.home ?? (await tempDir("pinux-agents-"));
+  const userHome = await tempDir("pinux-agents-user-");
+  const runtime = options.runtime ?? new ScriptedRuntime();
+  const plug = definePlug({
+    name: runtime.id,
+    provides: [
+      bind(AccountProviderPort, fakeProvider(runtime.id)),
+      bind(UsageReaderPort, fakeReader(runtime.id)),
+      bind(AgentRuntimePort, runtime),
+    ],
+  });
+  const harness = await Harness.create({
+    home,
+    modules: [
+      accountsModule({ env: {} }),
+      agentsModule({ rememberSessions: options.remember ?? true }),
+    ],
+    plugs: [plug],
+  });
+  const accounts = harness.get(AccountsPort);
+  const pool = harness.get(AccountPoolPort);
+  const agents = harness.get(AgentsPort);
+  for (const label of options.accounts ?? ["a"]) {
+    const dir = join(userHome, label);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "session"), "");
+    await accounts.add({ provider: runtime.id, label, configDir: dir });
+  }
+  return { harness, accounts, pool, agents, runtime, home, userHome, cwd: userHome };
+}

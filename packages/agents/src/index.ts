@@ -1,0 +1,38 @@
+import "./events.js";
+
+export { agentsModule, type AgentsModuleOptions } from "./module.js";
+export { AgentsService, type AgentsServiceOptions } from "./service.js";
+export {
+  AgentRuntimePort,
+  AgentsPort,
+  type AgentRuntime,
+  type Agents,
+  type ClassifiedFailure,
+  type FailureEvidence,
+  type RuntimeEvent,
+  type Session,
+  type SessionStore,
+  type Turn,
+  type TurnInput,
+} from "./ports.js";
+export { AgentsError, isAgentsError, type AgentsErrorCode } from "./errors.js";
+export { createStateSessionStore } from "./session-store.js";
+export { createFailureClassifier, type ClassifierRules } from "./classify.js";
+export {
+  findExecutable,
+  spawnLines,
+  withBinOnPath,
+  type SpawnLinesOptions,
+  type SpawnedLines,
+} from "./process.js";
+export type {
+  AgentEvent,
+  AgentEventOf,
+  FailureKind,
+  OpenOptions,
+  PermissionMode,
+  SessionRecord,
+  SessionRef,
+  TurnFailure,
+  TurnResult,
+} from "./types.js";
