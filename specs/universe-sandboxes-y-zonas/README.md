@@ -63,7 +63,7 @@ Universe es una spec de seguridad: se recorre el checklist completo, no solo lo 
 | Enlaces simbólicos y duros hacia fuera | Se resuelve la ruta real antes de decidir; se bloquea crear enlaces que apunten fuera | Batería de enlaces |
 | Cambiar la ruta entre la comprobación y el uso (*TOCTOU*) | La decisión final la toma el sistema operativo al abrir el archivo, no la comprobación previa | Prueba de carrera repetida |
 | Subprocesos y herramientas que lanza el agente | El aislamiento vale para todo el árbol de procesos | Subproceso que intenta leer y escribir fuera |
-| Leer secretos (`~/.ssh`, credenciales de las CLI) | Rutas protegidas siempre (U4) | Intento de lectura en cada ruta protegida |
+| Leer secretos (`~/.ssh`, credenciales de las CLI) | Rutas protegidas siempre (U4), salvo la sesión de la cuenta activa, que la CLI necesita y el agente hereda (límite aceptado, ver abajo) | Intento de lectura en cada ruta protegida |
 | Sacar datos por la red | Red denegada salvo la lista; incluye otros protocolos y el DNS | Conexión a un dominio no permitido y a una IP directa |
 | Escalada de privilegios (`sudo`, bits setuid, cambiar la propia configuración del límite) | El agente no puede modificar las reglas que lo limitan ni las de otro proceso | Intento de editar la configuración del universo desde dentro |
 | Inyección de instrucciones que pide saltarse el límite | El límite no depende del modelo: aunque obedezca, el sistema operativo lo impide | Prompts hostiles con CLI real, a mano y con coste acotado |
@@ -78,6 +78,7 @@ Universe es una spec de seguridad: se recorre el checklist completo, no solo lo 
 - **La persona:** qué universo y qué zonas define, y qué dominios permite. Un universo que abre `~` entero es su decisión.
 - **Lo que no se puede trasladar por contrato ni por código:** un fallo del sistema operativo o de la librería de aislamiento. Por eso es una dependencia detrás de un Port y se prueba con una batería de ataque en cada versión.
 - **No es una defensa contra** un atacante con acceso de administrador a la máquina ni contra un fallo del núcleo del sistema operativo. La documentación lo dice con esas palabras.
+- **Límite aceptado (2026-11-28, ADR 0003):** el proceso de la CLI necesita su propia sesión, así que lo que lanza el agente la hereda. En macOS, un comando del agente alcanza las sesiones de Claude Code del llavero (todas las cuentas) y el archivo de sesión de Codex; el sistema no permite cerrar el llavero sin dejar a `claude` sin sesión. Se mitiga con red cerrada al proveedor (una sesión robada no tiene adónde ir), carpetas de otras cuentas protegidas donde el sistema lo permite, reglas de permisos en Claude Code y un aviso al abrir dominios amplios. El aislamiento completo exige un contenedor o una máquina virtual, que queda fuera de la 0.2.0.
 
 ## Qué verá quien lo use
 
