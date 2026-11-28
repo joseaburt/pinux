@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HarnessError, isHarnessError } from "../src/errors.js";
+import { HarnessError, PinuxError, isHarnessError } from "../src/errors.js";
 
 describe("HarnessError", () => {
   it("carries a stable code, details and cause, and masks secrets in the message", () => {
@@ -21,5 +21,14 @@ describe("HarnessError", () => {
     expect(isHarnessError(error, "MISSING_PLUG")).toBe(true);
     expect(isHarnessError(error, "MODULE_CYCLE")).toBe(false);
     expect(isHarnessError(new Error("x"))).toBe(false);
+  });
+
+  it("lets other packages define their own error classes with their own codes", () => {
+    class DemoError extends PinuxError<"DEMO_FAILED"> {}
+    const error = new DemoError("DEMO_FAILED", "nope");
+    expect(error.name).toBe("DemoError");
+    expect(error.code).toBe("DEMO_FAILED");
+    expect(error).toBeInstanceOf(Error);
+    expect(isHarnessError(error)).toBe(false);
   });
 });

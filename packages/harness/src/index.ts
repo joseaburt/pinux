@@ -22,7 +22,7 @@ export {
   type HarnessEvent,
   type Unsubscribe,
 } from "./events.js";
-export { HarnessError, isHarnessError, type HarnessErrorCode } from "./errors.js";
+export { HarnessError, PinuxError, isHarnessError, type HarnessErrorCode } from "./errors.js";
 export {
   defineState,
   parseStateKey,
