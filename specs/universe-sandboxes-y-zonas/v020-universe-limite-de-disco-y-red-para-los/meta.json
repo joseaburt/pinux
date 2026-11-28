@@ -56,11 +56,11 @@
     {
       "id": "prueba-con-las-cli-reales-donde-va-el-limite",
       "title": "Prueba con las CLI reales: dónde va el límite",
-      "status": "in-progress",
+      "status": "revision",
       "createdAt": "2026-11-28T20:39:55.637Z",
-      "movedAt": "2026-11-28T20:46:26.259Z"
+      "movedAt": "2026-11-28T21:20:43.504Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-28T20:46:26.259Z"
+  "updatedAt": "2026-11-28T21:20:43.504Z"
 }
