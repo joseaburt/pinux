@@ -1,0 +1,43 @@
+{
+  "name": "@pinux/claude-code",
+  "version": "0.0.0",
+  "description": "Claude Code plug for pinux: account provider (and, later, agent runtime) for the claude CLI.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joseaburt/pinux.git",
+    "directory": "packages/claude-code"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -b tsconfig.build.json && vitest run --coverage"
+  },
+  "dependencies": {
+    "@pinux/accounts": "workspace:*",
+    "@pinux/harness": "workspace:*"
+  },
+  "devDependencies": {
+    "@pinux/testkit": "workspace:*"
+  }
+}

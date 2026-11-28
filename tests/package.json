@@ -1,0 +1,21 @@
+{
+  "name": "@pinux/integration-tests",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tests that use several pinux packages together, with real folders and fake CLIs.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pinux/accounts": "workspace:*",
+    "@pinux/claude-code": "workspace:*",
+    "@pinux/codex": "workspace:*",
+    "@pinux/harness": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
