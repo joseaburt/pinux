@@ -8,7 +8,7 @@
 // FAKE_<KIND>_LOG (FAKE_CLAUDE_LOG, FAKE_CODEX_LOG) is a file where each invocation appends { args, prompt, cwd, env } as one JSON line.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
-export async function runFake({ kind, defaultSteps, sessionFromArgs }) {
+export async function runFake({ kind, defaultSteps, sessionFromArgs, persist }) {
   const prefix = `FAKE_${kind.toUpperCase()}`;
   const LOG = process.env[`${prefix}_LOG`];
   const SCRIPT = process.env[`${prefix}_SCRIPT`];
@@ -52,8 +52,10 @@ export async function runFake({ kind, defaultSteps, sessionFromArgs }) {
     );
   }
 
-  let steps = defaultSteps;
-  if (SCRIPT && existsSync(SCRIPT)) {
+  // Like the real CLI: the session lives in the account folder, and resuming a session that is not there fails.
+  const missing = persist?.({ args, session, prompt });
+  let steps = missing ?? defaultSteps;
+  if (!missing && SCRIPT && existsSync(SCRIPT)) {
     const script = JSON.parse(readFileSync(SCRIPT, "utf8"));
     const next = script.turns?.shift();
     writeFileSync(SCRIPT, JSON.stringify(script));

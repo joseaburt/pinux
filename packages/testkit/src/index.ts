@@ -4,6 +4,7 @@ export {
 } from "./account-provider-contract.js";
 export { usageReaderContract, type UsageReaderFixture } from "./usage-reader-contract.js";
 export { agentRuntimeContract, type AgentRuntimeFixture } from "./agent-runtime-contract.js";
+export { sessionMoverContract, type SessionMoverFixture } from "./session-mover-contract.js";
 export {
   FAKE_CLAUDE_BIN,
   FAKE_CODEX_BIN,
