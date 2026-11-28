@@ -2,6 +2,7 @@ export { Harness, type HarnessOptions } from "./harness.js";
 export { defineModule, type Module, type ModuleContext, type ModuleInstance } from "./module.js";
 export { definePlug, type Plug } from "./plug.js";
 export {
+  any,
   bind,
   inPort,
   many,

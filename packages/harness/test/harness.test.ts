@@ -4,7 +4,7 @@ import type { HarnessEvent } from "../src/events.js";
 import { Harness } from "../src/harness.js";
 import { defineModule } from "../src/module.js";
 import { definePlug } from "../src/plug.js";
-import { bind, inPort, many, one, outPort } from "../src/ports.js";
+import { any, bind, inPort, many, one, optional, outPort } from "../src/ports.js";
 import { StateStorePort } from "../src/state.js";
 import {
   GreeterPort,
@@ -116,6 +116,33 @@ describe("Harness: validation before anything runs", () => {
     });
     await create({ modules: [module], plugs: [voicePlug("en"), voicePlug("es")] });
     expect(names).toEqual(["en", "es"]);
+  });
+
+  it("accepts zero, one or several Plugs for an `any` port, and rejects several for an `optional` one", async () => {
+    const counts: number[] = [];
+    const reader = (requirement: ReturnType<typeof any>, name: string) =>
+      defineModule({
+        name,
+        requires: [requirement],
+        provides: [],
+        setup: (ctx) => {
+          counts.push(ctx.plugs(VoicePort).length);
+          return { provides: [] };
+        },
+      });
+    await create({ modules: [reader(any(VoicePort), "a")], plugs: [] });
+    await create({
+      modules: [reader(any(VoicePort), "b")],
+      plugs: [voicePlug("en"), voicePlug("es")],
+    });
+    expect(counts).toEqual([0, 2]);
+    const error = await failure(
+      create({
+        modules: [reader(optional(VoicePort), "c")],
+        plugs: [voicePlug("en"), voicePlug("es")],
+      }),
+    );
+    expect(error.code).toBe("AMBIGUOUS_PLUG");
   });
 
   it("detects a dependency cycle and prints it", async () => {

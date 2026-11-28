@@ -31,13 +31,14 @@ export function bind<T>(port: Port<T>, value: T): Binding<T> {
 /** What a module needs from an out Port. */
 export interface Requirement {
   readonly port: Port<unknown>;
-  /** `one`: exactly one Plug; `many`: at least one; `optional`: zero or one. */
-  readonly cardinality: "one" | "many" | "optional";
+  /** `one`: exactly one Plug; `many`: at least one; `optional`: zero or one; `any`: zero or more. */
+  readonly cardinality: "one" | "many" | "optional" | "any";
 }
 
 export const one = (port: Port<unknown>): Requirement => ({ port, cardinality: "one" });
 export const many = (port: Port<unknown>): Requirement => ({ port, cardinality: "many" });
 export const optional = (port: Port<unknown>): Requirement => ({ port, cardinality: "optional" });
+export const any = (port: Port<unknown>): Requirement => ({ port, cardinality: "any" });
 
 /** An implementation of an out Port together with the name of the Plug that brings it. */
 export interface PlugBinding<T> {
