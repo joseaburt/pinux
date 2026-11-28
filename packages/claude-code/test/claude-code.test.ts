@@ -116,6 +116,6 @@ describe("claude-code plug", () => {
 
   it("is a Plug named claude-code", () => {
     expect(claudeCode({ home: "/h" }).name).toBe("claude-code");
-    expect(claudeCode().provides).toHaveLength(3);
+    expect(claudeCode().provides).toHaveLength(4);
   });
 });
