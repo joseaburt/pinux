@@ -197,7 +197,7 @@ function plan(modules: readonly Module[], plugs: readonly Plug[]): Module[] {
   for (const m of modules) {
     for (const req of m.requires ?? []) {
       const found = index.get(req.port.name) ?? [];
-      if (req.cardinality !== "optional" && found.length === 0) {
+      if ((req.cardinality === "one" || req.cardinality === "many") && found.length === 0) {
         problems.push(
           new HarnessError(
             "MISSING_PLUG",
@@ -205,7 +205,10 @@ function plan(modules: readonly Module[], plugs: readonly Plug[]): Module[] {
             { details: { module: m.name, port: req.port.name } },
           ),
         );
-      } else if (req.cardinality !== "many" && found.length > 1) {
+      } else if (
+        (req.cardinality === "one" || req.cardinality === "optional") &&
+        found.length > 1
+      ) {
         problems.push(
           new HarnessError(
             "AMBIGUOUS_PLUG",
