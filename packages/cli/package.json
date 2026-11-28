@@ -1,6 +1,6 @@
 {
   "name": "@pinux/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The pinux command: manage your AI subscriptions, see their usage and chat with Claude Code or Codex, switching accounts by itself.",
   "license": "MIT",
   "type": "module",
@@ -23,7 +23,9 @@
   "files": [
     "dist",
     "!dist/.tsbuildinfo",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public",
@@ -31,7 +33,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "tsc -b tsconfig.build.json && vitest run --coverage"
+    "test": "tsc -b tsconfig.build.json && vitest run --coverage",
+    "prepack": "node ../../scripts/copy-license.mjs"
   },
   "dependencies": {
     "@pinux/accounts": "workspace:*",
