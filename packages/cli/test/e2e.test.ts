@@ -386,11 +386,13 @@ describe("chat", () => {
     await claude.script([limit]);
     const chat = await pinux(["chat"], { input: "do not lose me\n" });
     expect(chat.code).toBe(75);
-    expect(chat.stderr).toContain("comes back at");
+    expect(chat.stderr).toMatch(/comes back at \d\d:\d\d\./);
     expect(chat.stderr).toContain('Your message was not lost: "do not lose me"');
     const open = await pinux(["chat"]);
     expect(open.code).toBe(75);
-    expect(open.stderr).toMatch(/Error: .*not available right now/);
+    expect(open.stderr).toMatch(
+      /Error: No claude-code account is available right now\. The first one comes back at \d\d:\d\d\./,
+    );
   });
 
   it("never switches a pinned account", async () => {

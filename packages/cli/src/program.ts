@@ -428,7 +428,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       // --help and --version are not errors; a wrong usage is code 2.
       return error.exitCode === 0 ? EXIT.ok : EXIT.usage;
     }
-    const { message, exitCode: code } = describeError(error);
+    const { message, exitCode: code } = describeError(error, io.now());
     io.err(`Error: ${message}\n`);
     return code;
   }

@@ -1,6 +1,7 @@
 import { isAccountsError } from "@pinux/accounts";
 import { isAgentsError } from "@pinux/agents";
 import { isHarnessError } from "@pinux/harness";
+import { localizeTimes } from "./format.js";
 
 /** Exit codes: 0 ok, 1 error, 2 wrong usage, 75 no account available (the same as `ak-claude`: "try again later"). */
 export const EXIT = { ok: 0, error: 1, usage: 2, noAccount: 75 } as const;
@@ -16,10 +17,13 @@ export class CliError extends Error {
 }
 
 /** The message and exit code for anything that can go wrong. Errors of pinux packages already say what to do. */
-export function describeError(error: unknown): { message: string; exitCode: number } {
+export function describeError(
+  error: unknown,
+  now: Date = new Date(),
+): { message: string; exitCode: number } {
   if (error instanceof CliError) return { message: error.message, exitCode: error.exitCode };
   if (isAgentsError(error, "NO_ACCOUNT_AVAILABLE"))
-    return { message: error.message, exitCode: EXIT.noAccount };
+    return { message: localizeTimes(error.message, now), exitCode: EXIT.noAccount };
   if (isAgentsError(error) || isAccountsError(error) || isHarnessError(error)) {
     return { message: error.message, exitCode: EXIT.error };
   }

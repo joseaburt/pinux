@@ -112,3 +112,8 @@ export function compactNumber(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
 }
+
+/** Replaces every ISO time in a message (`2026-11-28T22:59:00.000Z`) with the local clock time (`23:59`), as the rest of the CLI shows times. */
+export function localizeTimes(text: string, now: Date): string {
+  return text.replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, (iso) => clock(iso, now));
+}

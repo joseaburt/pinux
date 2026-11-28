@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 import type { AgentEvent, Session, SessionRef } from "@pinux/agents";
 import type { Services } from "./context.js";
 import { CliError, EXIT } from "./errors.js";
-import { styler } from "./format.js";
+import { localizeTimes, styler } from "./format.js";
 import type { Io } from "./io.js";
 
 /** Options of `pinux chat`. */
@@ -139,7 +139,7 @@ async function turn(
     io.err(style.dim("Stopped.\n"));
     return EXIT.ok;
   }
-  io.err(`Error: ${failure?.message ?? "The turn failed."}\n`);
+  io.err(`Error: ${localizeTimes(failure?.message ?? "The turn failed.", io.now())}\n`);
   if (failure?.kind === "no-account-available") {
     if (failure.pendingPrompt)
       io.err(`Your message was not lost: ${JSON.stringify(failure.pendingPrompt)}\n`);
