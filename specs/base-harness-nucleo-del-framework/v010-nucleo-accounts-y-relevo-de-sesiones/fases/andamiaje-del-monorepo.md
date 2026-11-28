@@ -56,4 +56,4 @@ Todavía nada desde fuera. Quien contribuya verá que `pnpm test` recorre todos 
 - [x] CI: añadir lint, typecheck, `arch:check` y cobertura; matriz con `ubuntu-latest` y `macos-latest`
 - [x] Actualizar `CONTRIBUTING.md` con los comandos nuevos
 - [x] Comprobar que las reglas muerden (import prohibido y umbral) y anotarlo en el PR
-- [ ] Abrir el PR, dejar la CI en verde e integrarlo con *rebase-merge*
+- [x] Abrir el PR, dejar la CI en verde e integrarlo con *rebase-merge*

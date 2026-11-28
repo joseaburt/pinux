@@ -86,15 +86,15 @@ Un desarrollador crea un `Harness` con un módulo y un Plug en unas 15 líneas. 
 
 ## Tareas
 
-- [ ] Evaluar awilix, InversifyJS y tsyringe; escribir el ADR 0002 y elegir (o justificar uno propio)
-- [ ] Fijar los nombres públicos (Harness, Module, Port, Plug…) en el README del paquete, con el glosario
-- [ ] Contrato de módulo: Ports in y out, dependencias, `start` y `stop`
-- [ ] `Harness.create/get/stop`, con validación de Plugs y ciclos y arranque topológico
-- [ ] Bus de eventos tipado (`on`, `off`, iterador asíncrono) con nombres en espacios (`accounts.*`, `agents.*`)
-- [ ] Jerarquía de errores con `code` estable y mensajes que dicen qué hacer
-- [ ] Configuración de la carpeta de datos (opción > `PINUX_HOME` > `~/.pinux`)
-- [ ] Port `StateStore` y Plug de archivos: atómico, con cerrojo entre procesos, permisos, versión y sin reparación automática
-- [ ] Portar `maskSecrets` (`agent-kanban`, `src/main/infra/sessions/secrets.ts`) al núcleo, para los textos de eventos y errores
-- [ ] Tests unitarios y de integración de todo lo anterior, incluida la concurrencia entre dos procesos
-- [ ] `examples/00-hello-module.ts`, que compila y se ejecuta en la CI
+- [x] Evaluar awilix, InversifyJS y tsyringe; escribir el ADR 0002 y elegir (o justificar uno propio)
+- [x] Fijar los nombres públicos (Harness, Module, Port, Plug…) en el README del paquete, con el glosario
+- [x] Contrato de módulo: Ports in y out, dependencias, `start` y `stop`
+- [x] `Harness.create/get/stop`, con validación de Plugs y ciclos y arranque topológico
+- [x] Bus de eventos tipado (`on`, `off`, iterador asíncrono) con nombres en espacios (`accounts.*`, `agents.*`)
+- [x] Jerarquía de errores con `code` estable y mensajes que dicen qué hacer
+- [x] Configuración de la carpeta de datos (opción > `PINUX_HOME` > `~/.pinux`)
+- [x] Port `StateStore` y Plug de archivos: atómico, con cerrojo entre procesos, permisos, versión y sin reparación automática
+- [x] Portar `maskSecrets` (`agent-kanban`, `src/main/infra/sessions/secrets.ts`) al núcleo, para los textos de eventos y errores
+- [x] Tests unitarios y de integración de todo lo anterior, incluida la concurrencia entre dos procesos
+- [x] `examples/00-hello-module.ts`, que compila y se ejecuta en la CI
 - [ ] Changeset de `@pinux/harness`, PR con la CI en verde e integración
