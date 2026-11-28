@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   EXIT,
   describeError,
+  exitOnBrokenPipe,
   CliError,
   parseUntil,
   renderAccounts,
@@ -463,6 +465,19 @@ describe("run: what the windows and the state look like", () => {
     out = "";
     expect(await pinux(["accounts"])).toBe(0);
     expect(out).toMatch(/claude-code-work +paused +-/);
+  });
+});
+
+describe("a closed pipe", () => {
+  it("leaves quietly on EPIPE (pinux accounts | head) and rethrows anything else", () => {
+    const stream = new EventEmitter();
+    const exits: number[] = [];
+    exitOnBrokenPipe(stream, (code) => exits.push(code));
+    stream.emit("error", Object.assign(new Error("write EPIPE"), { code: "EPIPE" }));
+    expect(exits).toEqual([0]);
+    expect(() => stream.emit("error", Object.assign(new Error("disk"), { code: "EIO" }))).toThrow(
+      "disk",
+    );
   });
 });
 
