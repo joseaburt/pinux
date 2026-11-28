@@ -1,6 +1,7 @@
 import { AccountProviderPort, UsageReaderPort } from "@pinux/accounts";
-import { AgentRuntimePort } from "@pinux/agents";
+import { AgentRuntimePort, SessionMoverPort } from "@pinux/agents";
 import { bind, definePlug, type Plug } from "@pinux/harness";
+import { createCodexSessionMover, forkCodexContent, type CodexMoverOptions } from "./mover.js";
 import { CODEX, createCodexAccountProvider, type CodexOptions } from "./provider.js";
 import {
   CodexStreamNormalizer,
@@ -19,8 +20,11 @@ export {
   codexSandbox,
   createCodexAccountProvider,
   createCodexRuntime,
+  createCodexSessionMover,
   createCodexUsageReader,
+  forkCodexContent,
   isCodexAuthMessage,
+  type CodexMoverOptions,
   type CodexOptions,
   type CodexRuntimeOptions,
 };
@@ -33,6 +37,7 @@ export function codex(options: CodexOptions & { bin?: string } = {}): Plug {
       bind(AccountProviderPort, createCodexAccountProvider(options)),
       bind(UsageReaderPort, createCodexUsageReader()),
       bind(AgentRuntimePort, createCodexRuntime(options)),
+      bind(SessionMoverPort, createCodexSessionMover()),
     ],
   });
 }
