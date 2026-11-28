@@ -1,0 +1,41 @@
+{
+  "name": "@pinux/agents",
+  "version": "0.0.0",
+  "description": "Agents module for pinux: sessions turn by turn with a CLI agent (Claude Code, Codex), on the account the pool picks.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joseaburt/pinux.git",
+    "directory": "packages/agents"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -b tsconfig.build.json && vitest run --coverage"
+  },
+  "dependencies": {
+    "@pinux/accounts": "workspace:*",
+    "@pinux/harness": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

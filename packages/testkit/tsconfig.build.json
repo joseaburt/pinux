@@ -13,6 +13,9 @@
     },
     {
       "path": "../accounts/tsconfig.build.json"
+    },
+    {
+      "path": "../agents/tsconfig.build.json"
     }
   ]
 }

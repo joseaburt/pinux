@@ -16,13 +16,15 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "fakes"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@pinux/accounts": "workspace:*",
+    "@pinux/agents": "workspace:*",
     "@pinux/harness": "workspace:*",
     "vitest": "^5.1.2"
   }

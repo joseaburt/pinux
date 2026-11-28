@@ -35,6 +35,7 @@
   },
   "dependencies": {
     "@pinux/accounts": "workspace:*",
+    "@pinux/agents": "workspace:*",
     "@pinux/harness": "workspace:*"
   },
   "devDependencies": {
