@@ -508,7 +508,7 @@ class SessionImpl implements Session {
       case "paused":
         return { reason: "paused" };
       case "cooling": {
-        // The pool keeps what the CLI said (raw): mask and shorten it before it reaches the caller.
+        // The pool keeps what the CLI said (already masked): flatten and shorten it before it reaches the caller.
         const said = row.cooldown?.message;
         return {
           reason: row.cooldown?.kind === "account" ? "billing" : "cooldown",

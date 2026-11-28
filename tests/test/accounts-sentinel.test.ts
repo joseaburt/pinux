@@ -1,7 +1,7 @@
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AccountsPort, accountsModule } from "@pinux/accounts";
+import { AccountPoolPort, AccountsPort, accountsModule } from "@pinux/accounts";
 import { claudeCode } from "@pinux/claude-code";
 import { codex } from "@pinux/codex";
 import { Harness, type HarnessEvent } from "@pinux/harness";
@@ -99,6 +99,18 @@ describe("accounts with the real Claude Code and Codex plugs", () => {
       outputs.push(await accounts.tokenUsage(id));
     }
     outputs.push(await accounts.discover());
+    // What a CLI says when it hits a limit is stored: a credential in it must be masked first.
+    const pool = harness.get(AccountPoolPort);
+    await pool.reportLimit("claude-code-work", {
+      kind: "limit",
+      message: `rate limited; OPENAI_API_KEY=${SENTINEL}`,
+    });
+    outputs.push(await pool.status(), await pool.resume("claude-code-work"));
+    await pool.reportLimit("claude-code-work", {
+      kind: "account",
+      message: `payment is past due; token: ${SENTINEL}`,
+    });
+    outputs.push(await pool.status());
     await accounts.disable("codex-work");
     await accounts.reorder("claude-code-fresh", 1);
     await harness.stop();

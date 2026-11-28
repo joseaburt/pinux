@@ -345,6 +345,43 @@ describe("resume lifts every hold", () => {
   });
 });
 
+describe("secrets in what the CLI said", () => {
+  const TOKEN = `sk-ant-api03-${"A".repeat(40)}`;
+  const poolFile = (): string => join(home, "state", "accounts", "pool.json");
+  beforeEach(async () => {
+    await addSignedIn("a");
+  });
+
+  it("masks them before storing the message, and never hands them out", async () => {
+    await pool.reportLimit("fake-a", { kind: "limit", message: `limit hit, token ${TOKEN}` });
+    expect(await readFile(poolFile(), "utf8")).not.toContain(TOKEN);
+    const status = (await pool.status())[0];
+    expect(status?.cooldown?.message).toBe("limit hit, token [REDACTED]");
+    expect(JSON.stringify(await pool.resume("fake-a"))).not.toContain(TOKEN);
+  });
+
+  it("masks a token that the 300-character cut would split", async () => {
+    await pool.reportLimit("fake-a", { kind: "limit", message: `${"x".repeat(280)} ${TOKEN}` });
+    const stored = await readFile(poolFile(), "utf8");
+    expect(stored).not.toContain("sk-ant-api03-AAAA");
+    expect(stored).toContain("[REDACTED]");
+  });
+
+  it("masks a message an earlier version stored raw", async () => {
+    await pool.reportLimit("fake-a", { kind: "limit", message: "placeholder" });
+    const stored = JSON.parse(await readFile(poolFile(), "utf8")) as {
+      data: { accounts: Record<string, { cooldown: { message: string } }> };
+    };
+    const entry = stored.data.accounts["fake-a"];
+    if (!entry) throw new Error("the cool-down was not stored");
+    entry.cooldown.message = `limit hit, token ${TOKEN}`;
+    await writeFile(poolFile(), JSON.stringify(stored));
+
+    expect(JSON.stringify(await pool.status())).not.toContain(TOKEN);
+    expect(JSON.stringify(await pool.resume("fake-a"))).not.toContain(TOKEN);
+  });
+});
+
 describe("remove and add start clean", () => {
   it("does not hand a cool-down, a pause or tokens to a new account with the same id", async () => {
     await addSignedIn("dos");

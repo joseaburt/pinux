@@ -1,4 +1,4 @@
-import type { EventBus, StateStore } from "@pinux/harness";
+import { maskSecrets, type EventBus, type StateStore } from "@pinux/harness";
 import { AccountsError } from "./errors.js";
 import { POOL_KEY, PoolState, type PoolEntry } from "./pool-state.js";
 import { parseResetTime } from "./quota.js";
@@ -126,7 +126,8 @@ export class AccountPoolService implements AccountPool {
           until: until.toISOString(),
           kind: report.kind === "account" ? "account" : "limit",
           at: now.toISOString(),
-          ...(report.message ? { message: report.message.slice(0, 300) } : {}),
+          // Masked before cutting: a token split by the cut would no longer look like one.
+          ...(report.message ? { message: maskSecrets(report.message).slice(0, 300) } : {}),
         };
       }
       accounts[accountId] = entry;
@@ -191,7 +192,11 @@ export class AccountPoolService implements AccountPool {
     }
     if (had.cooldown && live(had.cooldown.until)) {
       const { kind, until, message } = had.cooldown;
-      lifted.cooldown = { kind, until, ...(message !== undefined ? { message } : {}) };
+      lifted.cooldown = {
+        kind,
+        until,
+        ...(message !== undefined ? { message: maskSecrets(message) } : {}),
+      };
     }
     if (had.authUntil && live(had.authUntil)) lifted.auth = { until: had.authUntil };
     if (lifted.pause) this.#o.events.emit("accounts.resumed", { account: accountId });
@@ -336,10 +341,11 @@ export class AccountPoolService implements AccountPool {
     }
     if (entry?.cooldown && live(entry.cooldown.until)) {
       const { kind, until, message } = entry.cooldown;
+      // Masked again on the way out: a file written before messages were masked may still hold a secret.
       return {
         state: "cooling",
         until,
-        cooldown: { kind, ...(message !== undefined ? { message } : {}) },
+        cooldown: { kind, ...(message !== undefined ? { message: maskSecrets(message) } : {}) },
       };
     }
     const usage = await this.#o.accounts.usage(account.id);
