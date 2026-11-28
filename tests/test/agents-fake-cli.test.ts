@@ -44,6 +44,15 @@ async function start() {
   const codexDir = join(userHome, ".codex-work");
   await mkdir(join(codexDir, "sessions"), { recursive: true });
   await writeFile(join(codexDir, "auth.json"), JSON.stringify({ token: SENTINEL }));
+  const claudePlay = join(userHome, ".claude-play");
+  await mkdir(join(claudePlay, "projects"), { recursive: true });
+  await writeFile(
+    join(claudePlay, ".claude.json"),
+    JSON.stringify({ oauthAccount: { emailAddress: "bo@example.com" } }),
+  );
+  const codexPlay = join(userHome, ".codex-play");
+  await mkdir(join(codexPlay, "sessions"), { recursive: true });
+  await writeFile(join(codexPlay, "auth.json"), JSON.stringify({ token: SENTINEL }));
   const env = {
     PATH: process.env["PATH"],
     ANTHROPIC_API_KEY: SENTINEL,
@@ -63,11 +72,17 @@ async function start() {
   const accounts = harness.get(AccountsPort);
   await accounts.add({ provider: "claude-code", label: "work", configDir: claudeDir });
   await accounts.add({ provider: "codex", label: "work", configDir: codexDir });
+  await accounts.add({ provider: "claude-code", label: "play", configDir: claudePlay });
+  await accounts.add({ provider: "codex", label: "play", configDir: codexPlay });
   return {
     accounts,
     agents: harness.get(AgentsPort),
     pool: harness.get(AccountPoolPort),
     cwd: userHome,
+    claudeDir,
+    claudePlay,
+    codexDir,
+    codexPlay,
   };
 }
 
@@ -150,31 +165,6 @@ describe("Agents with Claude Code and Codex (fake CLIs)", () => {
     expect(calls[0]?.env.CODEX_HOME).toBe(join(userHome, ".codex-work"));
   });
 
-  it("recognizes a limit, sets the account aside and tells when it comes back", async () => {
-    const { agents, pool, cwd } = await start();
-    await claudeCli.script([
-      {
-        steps: [
-          {
-            emit: {
-              type: "result",
-              subtype: "success",
-              is_error: true,
-              result: "You've hit your limit · resets 11pm (Europe/Madrid)",
-            },
-          },
-          { exit: 1 },
-        ],
-      },
-    ]);
-    const session = await agents.open({ provider: "claude-code", cwd });
-    const result = await session.send("x").result;
-    expect(result.failure).toMatchObject({ kind: "quota-limit" });
-    expect((await pool.status()).find((s) => s.id === "claude-code-work")?.state).toBe("cooling");
-    const error = await agents.open({ provider: "claude-code", cwd }).catch((e: unknown) => e);
-    expect((error as Error).message).toContain("comes back at");
-  });
-
   it("never lets a credential reach an event, a result or a file the harness writes", async () => {
     const { agents, cwd } = await start();
     const busEvents: HarnessEvent[] = [];
@@ -234,4 +224,148 @@ describe("Agents with Claude Code and Codex (fake CLIs)", () => {
     expect((await turn.result).failure?.kind).toBe("aborted");
     expect((await session.send("again").result).ok).toBe(true);
   }, 30_000);
+
+  describe("relay: the session continues on another account", () => {
+    const LIMIT = "You've hit your limit · resets 11pm (Europe/Madrid)";
+    const claudeLimit = (text?: string): FakeTurn => ({
+      steps: [
+        { emit: { type: "system", subtype: "init", session_id: "$SESSION" } },
+        ...(text
+          ? [
+              {
+                emit: {
+                  type: "stream_event",
+                  event: { type: "content_block_start", index: 0, content_block: { type: "text" } },
+                },
+              },
+              {
+                emit: {
+                  type: "stream_event",
+                  event: {
+                    type: "content_block_delta",
+                    index: 0,
+                    delta: { type: "text_delta", text },
+                  },
+                },
+              },
+              {
+                emit: {
+                  type: "assistant",
+                  message: { id: "m", content: [{ type: "text", text }] },
+                },
+              },
+            ]
+          : []),
+        { emit: { type: "result", subtype: "success", is_error: true, result: LIMIT } },
+        { exit: 1 },
+      ],
+    });
+    const codexLimit = (text?: string): FakeTurn => ({
+      steps: [
+        { emit: { type: "thread.started", thread_id: "$SESSION" } },
+        ...(text
+          ? [{ emit: { type: "item.completed", item: { id: "i", type: "agent_message", text } } }]
+          : []),
+        { emit: { type: "error", message: LIMIT } },
+        { emit: { type: "turn.failed", error: { message: LIMIT } } },
+        { exit: 1 },
+      ],
+    });
+
+    it("Claude Code: a limit before any output moves the session and repeats the same text", async () => {
+      const { agents, pool, claudeDir, claudePlay, cwd } = await start();
+      await claudeCli.script([claudeTurn(10, 1), claudeLimit(), claudeTurn(30, 3)]);
+      const session = await agents.open({ provider: "claude-code", cwd });
+      await session.send("one").result;
+      const turn = session.send("two");
+      const seen: AgentEvent[] = [];
+      for await (const e of turn) seen.push(e);
+      const result = await turn.result;
+      expect(result).toMatchObject({ ok: true, accountId: "claude-code-play" });
+      expect(seen.find((e) => e.type === "account.relayed")).toMatchObject({
+        from: "claude-code-work",
+        to: "claude-code-play",
+        continuity: "session-moved",
+      });
+      const calls = await claudeCli.invocations();
+      expect(calls.map((c) => c.env.CLAUDE_CONFIG_DIR)).toEqual([claudeDir, claudeDir, claudePlay]);
+      expect(calls[2]?.args.includes("--resume")).toBe(true);
+      expect(calls.map((c) => c.prompt)).toEqual(["one", "two", "two"]);
+      expect(new Set(calls.map((c) => c.session)).size).toBe(1);
+      expect((await pool.status()).find((s) => s.id === "claude-code-work")?.state).toBe("cooling");
+    });
+
+    it("Claude Code: a limit halfway resumes with a continuation that carries what was said", async () => {
+      const { agents, cwd } = await start();
+      await claudeCli.script([claudeLimit("First half of the answer."), claudeTurn(5, 5)]);
+      const session = await agents.open({ provider: "claude-code", cwd });
+      const result = await session.send("write the report").result;
+      expect(result).toMatchObject({ ok: true, text: "First half of the answer.\nok" });
+      const calls = await claudeCli.invocations();
+      expect(calls[1]?.prompt).toContain("First half of the answer.");
+      expect(calls[1]?.prompt).toMatch(/Continue exactly where it stopped/);
+    });
+
+    it("Codex: a limit halfway moves the rollout and resumes the same thread", async () => {
+      const { agents, codexDir, codexPlay, cwd } = await start();
+      await codexCli.script([codexLimit("Half of it."), codexTurn(10, 2)]);
+      const session = await agents.open({ provider: "codex", cwd });
+      const seen: AgentEvent[] = [];
+      const turn = session.send("go");
+      for await (const e of turn) seen.push(e);
+      expect((await turn.result).ok).toBe(true);
+      expect(seen.find((e) => e.type === "account.relayed")).toMatchObject({
+        from: "codex-work",
+        to: "codex-play",
+        continuity: "session-moved",
+      });
+      const calls = await codexCli.invocations();
+      expect(calls.map((c) => c.env.CODEX_HOME)).toEqual([codexDir, codexPlay]);
+      expect(calls[1]?.args.includes("resume")).toBe(true);
+      expect(calls[1]?.prompt).toContain("Half of it.");
+      expect(session.ref.sessionId).toBe("01a00000-0000-4000-8000-00000000fa4e");
+    });
+
+    it("a paused account is replaced before the turn, and the next turn still remembers the session", async () => {
+      const { agents, pool, claudePlay, cwd } = await start();
+      const session = await agents.open({ provider: "claude-code", cwd });
+      await session.send("one").result;
+      await pool.pause("claude-code-work");
+      const seen: AgentEvent[] = [];
+      const turn = session.send("two");
+      for await (const e of turn) seen.push(e);
+      expect((await turn.result).ok).toBe(true);
+      expect(seen.find((e) => e.type === "account.relayed")).toMatchObject({ reason: "paused" });
+      const calls = await claudeCli.invocations();
+      expect(calls).toHaveLength(2); // the paused account never ran the second turn
+      expect(calls[1]?.env.CLAUDE_CONFIG_DIR).toBe(claudePlay);
+      expect(calls[1]?.args.includes("--resume")).toBe(true);
+    });
+
+    it("every account at its limit: the error says when the first one is back and the text is not lost", async () => {
+      const { agents, cwd } = await start();
+      await claudeCli.script([claudeLimit(), claudeLimit()]);
+      const session = await agents.open({ provider: "claude-code", cwd });
+      const result = await session.send("do not lose me").result;
+      expect(result.failure).toMatchObject({
+        kind: "no-account-available",
+        pendingPrompt: "do not lose me",
+      });
+      expect(Date.parse(result.failure?.earliestResetAt ?? "")).toBeGreaterThan(Date.now());
+      expect((await claudeCli.invocations()).length).toBe(2);
+    });
+
+    it("a pinned account is never replaced", async () => {
+      const { agents, cwd } = await start();
+      await claudeCli.script([claudeLimit()]);
+      const session = await agents.open({
+        provider: "claude-code",
+        cwd,
+        accountId: "claude-code-work",
+      });
+      const result = await session.send("mine").result;
+      expect(result.failure).toMatchObject({ kind: "no-account-available", pendingPrompt: "mine" });
+      expect((await claudeCli.invocations()).length).toBe(1);
+    });
+  });
 });
