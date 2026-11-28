@@ -21,7 +21,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "changeset publish",
-    "prepare": "husky"
+    "prepare": "husky",
+    "smoke:real": "pnpm --filter @pinux/integration-tests smoke:real"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

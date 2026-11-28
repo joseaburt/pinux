@@ -8,6 +8,9 @@
       "path": "packages/accounts/tsconfig.build.json"
     },
     {
+      "path": "packages/agents/tsconfig.build.json"
+    },
+    {
       "path": "packages/claude-code/tsconfig.build.json"
     },
     {

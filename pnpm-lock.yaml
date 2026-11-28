@@ -236,11 +236,26 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/agents:
+    dependencies:
+      '@pinux/accounts':
+        specifier: workspace:*
+        version: link:../accounts
+      '@pinux/harness':
+        specifier: workspace:*
+        version: link:../harness
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/claude-code:
     dependencies:
       '@pinux/accounts':
         specifier: workspace:*
         version: link:../accounts
+      '@pinux/agents':
+        specifier: workspace:*
+        version: link:../agents
       '@pinux/harness':
         specifier: workspace:*
         version: link:../harness
@@ -254,6 +269,9 @@ importers:
       '@pinux/accounts':
         specifier: workspace:*
         version: link:../accounts
+      '@pinux/agents':
+        specifier: workspace:*
+        version: link:../agents
       '@pinux/harness':
         specifier: workspace:*
         version: link:../harness
@@ -286,6 +304,9 @@ importers:
       '@pinux/accounts':
         specifier: workspace:*
         version: link:../accounts
+      '@pinux/agents':
+        specifier: workspace:*
+        version: link:../agents
       '@pinux/harness':
         specifier: workspace:*
         version: link:../harness
@@ -298,6 +319,9 @@ importers:
       '@pinux/accounts':
         specifier: workspace:*
         version: link:../packages/accounts
+      '@pinux/agents':
+        specifier: workspace:*
+        version: link:../packages/agents
       '@pinux/claude-code':
         specifier: workspace:*
         version: link:../packages/claude-code
@@ -307,6 +331,9 @@ importers:
       '@pinux/harness':
         specifier: workspace:*
         version: link:../packages/harness
+      '@pinux/testkit':
+        specifier: workspace:*
+        version: link:../packages/testkit
     devDependencies:
       vitest:
         specifier: ^5.1.2
