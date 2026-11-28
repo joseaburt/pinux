@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bind, definePlug, Harness } from "@pinux/harness";
+import { bind, definePlug, Harness, type Plug } from "@pinux/harness";
 import {
   accountsModule,
   AccountProviderPort,
@@ -83,7 +83,7 @@ export async function makeAccountDir(root: string, name: string, email?: string)
 export async function startHarness(
   home: string,
   providers: AccountProvider[] = [fakeProvider()],
-  options: { now?: () => Date } = {},
+  options: { now?: () => Date; plugs?: Plug[] } = {},
 ) {
   const plugs = providers.map((p) =>
     definePlug({
@@ -91,6 +91,11 @@ export async function startHarness(
       provides: [bind(AccountProviderPort, p), bind(UsageReaderPort, fakeReader(p.id))],
     }),
   );
-  const harness = await Harness.create({ home, modules: [accountsModule(options)], plugs });
+  const { plugs: extra = [], ...moduleOptions } = options;
+  const harness = await Harness.create({
+    home,
+    modules: [accountsModule(moduleOptions)],
+    plugs: [...plugs, ...extra],
+  });
   return { harness, accounts: harness.get(AccountsPort) };
 }
