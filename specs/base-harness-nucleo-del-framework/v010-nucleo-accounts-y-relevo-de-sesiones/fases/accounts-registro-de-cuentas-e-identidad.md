@@ -71,13 +71,13 @@ await accounts.health('claude-code-trabajo');
 
 ## Tareas
 
-- [ ] Paquetes `@pinux/accounts`, `@pinux/claude-code` y `@pinux/codex` desde la plantilla
-- [ ] Modelo `Account` y registro persistido en el `StateStore`, con esquema y versión
-- [ ] Port in `Accounts`: `add`, `remove`, `list`, `get`, `enable`, `disable`, `reorder` y `health`, con sus errores tipados (duplicada, no encontrada, carpeta no válida)
-- [ ] Port out `AccountProvider` y su suite de contrato en `@pinux/testkit`
-- [ ] Plug de Claude Code: carpeta por defecto, identidad (solo los campos visibles), login, entorno y descubrimiento
-- [ ] Plug de Codex: carpeta por defecto, sesión detectada sin abrir `auth.json`, login (`codex login`), entorno y descubrimiento
-- [ ] Alta de una cuenta nueva: crea la carpeta `0700` y devuelve el comando de login
-- [ ] Test del centinela y tests de entorno
-- [ ] Prueba real de solo lectura en esta máquina, con el resultado anotado en el PR sin datos personales
-- [ ] Changesets, README de los tres paquetes (lo mínimo; la fase 9 lo completa), PR e integración
+- [x] Paquetes `@pinux/accounts`, `@pinux/claude-code` y `@pinux/codex` desde la plantilla
+- [x] Modelo `Account` y registro persistido en el `StateStore`, con esquema y versión
+- [x] Port in `Accounts`: `add`, `remove`, `list`, `get`, `enable`, `disable`, `reorder` y `health`, con sus errores tipados (duplicada, no encontrada, carpeta no válida)
+- [x] Port out `AccountProvider` y su suite de contrato en `@pinux/testkit`
+- [x] Plug de Claude Code: carpeta por defecto, identidad (solo los campos visibles), login, entorno y descubrimiento
+- [x] Plug de Codex: carpeta por defecto, sesión detectada sin abrir `auth.json`, login (`codex login`), entorno y descubrimiento
+- [x] Alta de una cuenta nueva: crea la carpeta `0700` y devuelve el comando de login
+- [x] Test del centinela y tests de entorno
+- [x] Prueba real de solo lectura en esta máquina, con el resultado anotado en el PR sin datos personales
+- [x] Changesets, README de los tres paquetes (lo mínimo; la fase 9 lo completa), PR e integración
