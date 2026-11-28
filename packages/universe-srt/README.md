@@ -1,0 +1,78 @@
+# @pinux/universe-srt
+
+The second layer of [`@pinux/universe`](../universe): the operating system enforces a universe on a process and everything it
+starts. It is a `Confinement` Plug built on
+[Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime) (Seatbelt on macOS, bubblewrap on Linux).
+
+> **Beta dependency.** Sandbox Runtime is a research preview and its configuration may change. This package pins it to an exact
+> version and keeps it behind the `Confinement` Port, so it can be replaced without touching the rest. It is not a defence
+> against an administrator of the machine or a bug in the operating system kernel.
+
+```ts
+import { createSrtConfinement } from "@pinux/universe-srt";
+
+const confinement = createSrtConfinement();
+
+const status = await confinement.available();
+if (!status.available) console.error(status.missing); // what to install, one line each
+
+const confined = await confinement.wrap(
+  { command: "my-cli", args: ["--flag"], cwd: universe.root, env: { PATH: process.env.PATH } },
+  universe, // from `Universes.resolve`
+  { needs: { read: ["/opt/my-cli"], write: ["/home/ana/.my-cli"] } },
+);
+// Start `confined.spec` with `spawn` (no shell). It cannot read, write or call more than the universe allows.
+const violations = await confined.finish(); // what the boundary stopped
+await confinement.dispose(); // when the harness stops
+```
+
+## What it enforces
+
+| | Rule |
+| --- | --- |
+| **Write** | Only the universe's root (when `read-write`), its `read-write` zones and what the CLI says it `needs.write`. Protected paths and `read` or `none` zones stay closed even inside them. |
+| **Read** | The person's home, other homes, mounted volumes and temporary folders are closed; the universe, its zones and `needs.read` are opened again. System folders stay readable, because a process cannot start without them. `none` zones and secrets inside the root stay closed. |
+| **Network** | Closed, except the universe's domains, which go through a proxy that checks the host name. |
+| **Process tree** | The shell, a nested `node` and any grandchild are inside the boundary too. |
+| **Command line** | Words are quoted for the shell Sandbox Runtime starts inside the boundary, so nothing in them can be read as syntax. The environment is the caller's: nothing is inherited from this process. |
+
+If the system cannot enforce the boundary, `wrap` throws `CONFINEMENT_UNAVAILABLE` and never returns a process that is not wrapped.
+
+## Requirements
+
+- **macOS:** nothing to install.
+- **Linux:** `bubblewrap`, `socat` and `ripgrep`. On Ubuntu 24.04 and later, user namespaces are restricted by AppArmor and the
+  sandbox does not start until you lift it:
+
+  ```bash
+  sudo apt install bubblewrap socat ripgrep
+  sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+  ```
+
+  The second command lifts the restriction for **every** program on the machine until the next reboot. Loading the bubblewrap
+  AppArmor profile alone is not enough for Sandbox Runtime (measured on GitHub's `ubuntu-24.04`).
+- **Windows:** not supported.
+
+## Known limits
+
+These are measured, not guessed: see [ADR 0003](../../docs/adr/0003-universe-boundary.md) and the
+[measurements](../../docs/evals/universe-boundary-2026-11-28.md).
+
+- **The CLI's own sign-in is within reach.** The process needs its credentials to start, so what it starts inherits that
+  access. The network only leads where the universe allows, which is what keeps a stolen sign-in from going anywhere.
+- **Hard links.** The boundary decides by path. A hard link that someone else put inside the universe is a second name of
+  the file and reads like any other file. The process cannot create one to something it cannot read.
+- **Two sandboxes do not nest.** The CLI's own sandbox does not start inside this one, so a Plug turns it off inside a universe.
+- **Linux builds some denies once.** What a session creates later (a `git init`, for example) is not covered by the operating
+  system. `@pinux/agents` checks the protected paths again after each turn.
+- **macOS and Apple's TLS stack.** Tools that verify certificates through the system (`/usr/bin/curl`, Go programs such as `gh`)
+  cannot verify TLS for an allowed host. Opening that path would be an exfiltration route, so it stays closed. Node and Claude
+  Code bring their own roots and work.
+- **Ports that ignore the proxy.** Plain `ssh` and most database drivers cannot reach an allowed host, because they do not use
+  the proxy variables.
+
+## Writing another Plug
+
+Run `confinementContract` from `@pinux/testkit` against it. It is a battery of real attacks on real processes: reading and writing
+outside, secrets, the project's own limits, links, a path swapped while it is opened, shells and grandchildren, a local server,
+odd arguments and the environment. A Plug that confines nothing fails 13 of its 20 tests.
