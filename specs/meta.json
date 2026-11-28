@@ -1,5 +1,7 @@
 {
   "schemaVersion": 1,
   "repoId": "pinux-c37b230b",
-  "specs": []
+  "specs": [
+    "base-harness-nucleo-del-framework"
+  ]
 }

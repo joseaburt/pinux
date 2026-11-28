@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "v010-nucleo-accounts-y-relevo-de-sesiones",
+  "specId": "base-harness-nucleo-del-framework",
+  "title": "v0.1.0 — Núcleo, Accounts y relevo de sesiones",
+  "fases": [
+    {
+      "id": "nucleo-harness-modulos-ports-y-plugs",
+      "title": "Núcleo: Harness, módulos, Ports y Plugs",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:02.730Z",
+      "movedAt": "2026-11-28T14:44:02.730Z"
+    },
+    {
+      "id": "accounts-registro-de-cuentas-e-identidad",
+      "title": "Accounts: registro de cuentas e identidad",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:02.961Z",
+      "movedAt": "2026-11-28T14:44:02.961Z"
+    },
+    {
+      "id": "accounts-uso-de-cada-cuenta-y-tokens-por-modelo",
+      "title": "Accounts: uso de cada cuenta y tokens por modelo",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:03.229Z",
+      "movedAt": "2026-11-28T14:44:03.229Z"
+    },
+    {
+      "id": "accounts-reparto-y-enfriamientos",
+      "title": "Accounts: reparto y enfriamientos",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:03.468Z",
+      "movedAt": "2026-11-28T14:44:03.468Z"
+    },
+    {
+      "id": "agents-sesiones-por-turnos-con-claude-code-y-codex",
+      "title": "Agents: sesiones por turnos con Claude Code y Codex",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:03.724Z",
+      "movedAt": "2026-11-28T14:44:03.724Z"
+    },
+    {
+      "id": "relay-la-sesion-sigue-en-otra-cuenta",
+      "title": "Relay: la sesión sigue en otra cuenta",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:03.974Z",
+      "movedAt": "2026-11-28T14:44:03.974Z"
+    },
+    {
+      "id": "cli-pinux",
+      "title": "CLI pinux",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:04.234Z",
+      "movedAt": "2026-11-28T14:44:04.234Z"
+    },
+    {
+      "id": "documentacion-y-ejemplos",
+      "title": "Documentación y ejemplos",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:04.616Z",
+      "movedAt": "2026-11-28T14:44:04.616Z"
+    },
+    {
+      "id": "cierre-de-la-010-release-npm-y-build-in-public",
+      "title": "Cierre de la 0.1.0: release, npm y build in public",
+      "status": "pending",
+      "createdAt": "2026-11-28T14:44:04.891Z",
+      "movedAt": "2026-11-28T14:44:04.891Z"
+    },
+    {
+      "id": "andamiaje-del-monorepo",
+      "title": "Andamiaje del monorepo",
+      "status": "in-progress",
+      "createdAt": "2026-11-28T14:44:02.510Z",
+      "movedAt": "2026-11-28T15:20:03.714Z"
+    }
+  ],
+  "createdAt": "2026-11-28T14:43:58.435Z",
+  "updatedAt": "2026-11-28T15:20:03.714Z"
+}
