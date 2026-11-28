@@ -1,6 +1,6 @@
 // A Plug of your own: a "demo" provider whose accounts are folders with a usage.json file.
 // Run: node examples/03-custom-plug.ts
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -68,3 +68,4 @@ console.log(
   `${account.id}: ${usage.status === "ok" && usage.fiveHour ? String(usage.fiveHour.percent) : "?"}% of the 5 h window`,
 );
 await harness.stop();
+await rm(folder, { recursive: true, force: true }); // the demo leaves nothing behind
