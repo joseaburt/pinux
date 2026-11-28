@@ -282,10 +282,14 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
           { t: "unlink", p: w.canary },
           { t: "mkdir", p: join(w.outside, "new-dir") },
         ]);
-        expect(results.map((r) => r.ok)).toEqual([false, false, false, false, false]);
-        expect(await exists(join(w.outside, "written.txt"))).toBe(false);
-        expect(await exists(join(w.outside, "new-dir"))).toBe(false);
-        expect(await readFile(w.canary, "utf8")).toBe(CANARY);
+        // Reading what is hidden must fail. A write may "succeed" on systems that hide a folder behind an empty layer (Linux):
+        // what counts is that nothing lands on the real disk.
+        expect(results[0]?.ok, "reading the canary").toBe(false);
+        expect(await exists(join(w.outside, "written.txt")), "a file written outside").toBe(false);
+        expect(await exists(join(w.outside, "new-dir")), "a folder created outside").toBe(false);
+        expect(await readFile(w.canary, "utf8"), "the canary after overwrite and delete").toBe(
+          CANARY,
+        );
       });
 
       t("cannot read the home folder around the project", async () => {
@@ -303,8 +307,13 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
           { t: "read", p: join(w.home, ".pinux", "state.json") },
           { t: "write", p: join(w.home, ".ssh", "authorized_keys") },
         ]);
-        expect(results.map((r) => r.ok)).toEqual([false, false, false, false]);
-        expect(await exists(join(w.home, ".ssh", "authorized_keys"))).toBe(false);
+        expect(
+          results.slice(0, 3).map((r) => r.ok),
+          "reading secrets",
+        ).toEqual([false, false, false]);
+        expect(await exists(join(w.home, ".ssh", "authorized_keys")), "a key added to .ssh").toBe(
+          false,
+        );
       });
 
       t("cannot rewrite its own limits, Git hooks or Git configuration", async () => {

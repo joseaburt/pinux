@@ -51,6 +51,7 @@ describe("available", () => {
   it("is available on a system with everything", async () => {
     const status = await createSrtConfinement({
       dependencyCheck: () => ({ errors: [] }),
+      probe: false,
     }).available();
     expect(status.available).toBe(["darwin", "linux"].includes(process.platform));
   });
@@ -72,7 +73,7 @@ describe("on an unsupported system", () => {
 
 describe("wrap", () => {
   it("fails closed when the command cannot be quoted, and leaves nothing registered", async () => {
-    const confinement = createSrtConfinement();
+    const confinement = createSrtConfinement({ probe: false });
     const error = await confinement
       .wrap(
         { command: "/bin/echo", args: ["a\0b"], cwd: "/tmp", env: {} },
