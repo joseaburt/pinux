@@ -15,6 +15,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   error quotes what the CLI said.
 - `@pinux/cli`: `accounts resume` says what it lifted (or that nothing held the account); `accounts` shows `cooling (billing)`.
 
+### Security
+
+- `@pinux/accounts`: the CLI message a cool-down keeps is masked before it is stored in `state/accounts/pool.json`, and again
+  when `status()` and `resume()` hand it out, so a token in what the CLI said no longer reaches the disk or the caller.
+
 ## [0.1.0] - 2026-11-28
 
 First release. The core of the framework, the Accounts module, sessions with the relay, the two provider Plugs and the `pinux`
