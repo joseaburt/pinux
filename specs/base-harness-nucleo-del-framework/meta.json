@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "base-harness-nucleo-del-framework",
+  "title": "Base Harness: núcleo del framework",
+  "status": "planned",
+  "plans": [
+    "v010-nucleo-accounts-y-relevo-de-sesiones"
+  ],
+  "createdAt": "2026-11-28T14:34:12.241Z",
+  "updatedAt": "2026-11-28T14:43:58.443Z"
+}
