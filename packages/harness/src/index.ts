@@ -1,5 +1,18 @@
-export { HarnessError, isHarnessError, type HarnessErrorCode } from "./errors.js";
-export { maskDeep, maskSecrets } from "./secrets.js";
+export { Harness, type HarnessOptions } from "./harness.js";
+export { defineModule, type Module, type ModuleContext, type ModuleInstance } from "./module.js";
+export { definePlug, type Plug } from "./plug.js";
+export {
+  bind,
+  inPort,
+  many,
+  one,
+  optional,
+  outPort,
+  type Binding,
+  type PlugBinding,
+  type Port,
+  type Requirement,
+} from "./ports.js";
 export {
   createEventBus,
   type EventBus,
@@ -9,6 +22,14 @@ export {
   type HarnessEvent,
   type Unsubscribe,
 } from "./events.js";
-export { defineState, parseStateKey, StateStorePort, type StateDefinition, type StateStore } from "./state.js";
+export { HarnessError, isHarnessError, type HarnessErrorCode } from "./errors.js";
+export {
+  defineState,
+  parseStateKey,
+  StateStorePort,
+  type StateDefinition,
+  type StateStore,
+} from "./state.js";
+export { maskDeep, maskSecrets } from "./secrets.js";
 export { createFileStateStore, type FileStateStoreOptions } from "./node/file-state-store.js";
 export { resolveHome, type HomeOptions } from "./node/home.js";
