@@ -84,6 +84,10 @@ some CLI text is) and pass `agentRuntimeContract` from `@pinux/testkit`. To make
 `SessionMover` (`has`, `move`) and pass `sessionMoverContract`; `transferSession` implements the copy/advance/fork rules. `spawnLines`, `findExecutable` and
 `createFailureClassifier` are exported to help.
 
+## More
+
+[Concepts](../../docs/concepts.md) · [Architecture](../../docs/architecture.md) · [Writing a Plug](../../docs/writing-a-plug.md)
+
 ## License
 
 MIT

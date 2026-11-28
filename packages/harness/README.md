@@ -85,6 +85,10 @@ The harness keeps its data in `PINUX_HOME`, or `~/.pinux` (the `home` option win
 
 Why the container is hand-written: [ADR 0002](../../docs/adr/0002-dependency-container.md).
 
+## More
+
+[Concepts](../../docs/concepts.md) · [Architecture](../../docs/architecture.md) · [Writing a Plug](../../docs/writing-a-plug.md)
+
 ## License
 
 MIT
