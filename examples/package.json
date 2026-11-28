@@ -1,0 +1,18 @@
+{
+  "name": "@pinux/examples",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runnable examples for the pinux packages. They are compiled and executed in CI.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pinux/harness": "workspace:*"
+  }
+}
