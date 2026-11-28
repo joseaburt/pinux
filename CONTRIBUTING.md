@@ -8,8 +8,22 @@ Requirements: Node.js 22+ and [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm install
-pnpm test
+pnpm build        # tsc -b: packages resolve each other through dist/
+pnpm test         # vitest with coverage; each package has its own threshold
 ```
+
+Before opening a pull request, the same checks CI runs (Ubuntu and macOS):
+
+| Command                             | What it checks                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm build`                        | Compiles every package (`tsc -b`)                                                      |
+| `pnpm lint`                         | ESLint (type-aware, strict)                                                            |
+| `pnpm format` / `pnpm format:check` | Prettier: fix / verify                                                                 |
+| `pnpm typecheck`                    | Types of sources and tests                                                             |
+| `pnpm arch:check`                   | Architecture rules (`dependency-cruiser`): no cycles, allowed imports between packages |
+| `pnpm test`                         | Unit and integration tests; fails below 90 % lines / 85 % branches per package         |
+
+The build tool is explained in [ADR 0001](./docs/adr/0001-build-tooling.md).
 
 ## Workflow
 
@@ -26,7 +40,7 @@ Nobody pushes to `main` directly, maintainers included. It needs a green CI and 
 We use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`.
 
 Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`.
-Use the imperative mood, at most 72 characters, and explain the *why* in the body. Breaking changes use `!` and a `BREAKING CHANGE:` footer.
+Use the imperative mood, at most 72 characters, and explain the _why_ in the body. Breaking changes use `!` and a `BREAKING CHANGE:` footer.
 
 ```
 feat(accounts): rotate to the next account when the limit is reached
