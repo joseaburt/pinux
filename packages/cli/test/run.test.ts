@@ -22,6 +22,7 @@ import {
   clock,
   compactNumber,
   fit,
+  localizeTimes,
   maskEmail,
   styler,
   table,
@@ -525,6 +526,14 @@ describe("helpers", () => {
     expect(styler({ isTTY: true, env: { NO_COLOR: "1" } }).green("x")).toBe("x");
     expect(styler({ isTTY: false, env: {} }).red("x")).toBe("x");
     expect(visible("\u001B[32mx\u001B[0m")).toBe("x");
+  });
+
+  it("shows the times inside a message as local clock times", () => {
+    const at = new Date(2026, 10, 28, 23, 59);
+    expect(
+      localizeTimes(`It comes back at ${at.toISOString()}. Bye.`, new Date(2026, 10, 28, 12, 0)),
+    ).toBe("It comes back at 23:59. Bye.");
+    expect(localizeTimes("no time here", at)).toBe("no time here");
   });
 
   it("parses --until as today or tomorrow", () => {

@@ -185,10 +185,13 @@ export class AgentsService implements Agents {
 
   async #noAccount(provider: string, pinned: string | undefined): Promise<AgentsError> {
     const first = await this.#o.pool.firstAvailableAt(provider);
-    const wanted = pinned === undefined ? `any ${provider} account` : `the account "${pinned}"`;
+    const what =
+      pinned === undefined
+        ? `No ${provider} account is available right now.`
+        : `The account "${pinned}" is not available right now.`;
     return new AgentsError(
       "NO_ACCOUNT_AVAILABLE",
-      `${wanted} is not available right now.${first ? ` The first one comes back at ${first}.` : " Register one, enable it or sign it in."}`,
+      `${what}${first ? ` The first one comes back at ${first}.` : " Register one, enable it or sign it in."}`,
       { details: { provider, ...(first ? { firstAvailableAt: first } : {}) } },
     );
   }
