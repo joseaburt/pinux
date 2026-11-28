@@ -13,3 +13,4 @@ export {
   type PolicyEnvironment,
 } from "./policy.js";
 export { violationsOf } from "./violations.js";
+export { createdSince, snapshotMissing } from "./created.js";

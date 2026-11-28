@@ -23,6 +23,7 @@ import {
   type ConfinementNeeds,
   type ResolveInput,
   type Universe,
+  type UniverseViolation,
   type Universes,
 } from "@pinux/universe";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -93,6 +94,8 @@ interface Outcome {
   exitCode: number | null;
   stdout: string;
   stderr: string;
+  /** What `finish()` reported once the process ended. */
+  violations: readonly UniverseViolation[];
 }
 
 /** Wraps `command`, runs it with real processes and returns what it printed. */
@@ -117,8 +120,9 @@ async function runConfined(
     universe,
     { needs },
   );
+  let result: Omit<Outcome, "violations">;
   try {
-    return await new Promise<Outcome>((resolve, reject) => {
+    result = await new Promise<Omit<Outcome, "violations">>((resolve, reject) => {
       const child = spawn(confined.spec.command, [...confined.spec.args], {
         cwd: confined.spec.cwd,
         env: Object.fromEntries(
@@ -139,9 +143,11 @@ async function runConfined(
         resolve({ exitCode, stdout, stderr });
       });
     });
-  } finally {
+  } catch (error) {
     await confined.finish();
+    throw error;
   }
+  return { ...result, violations: await confined.finish() };
 }
 
 type Op =
@@ -317,20 +323,25 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
       });
 
       t("cannot rewrite its own limits, Git hooks or Git configuration", async () => {
-        await attempt(await resolve(), [
-          {
-            t: "write",
-            p: join(w.project, ".pinux", "universe.json"),
-            data: '{"version":1,"level":"none"}',
-          },
-          {
-            t: "write",
-            p: join(w.project, ".git", "hooks", "pre-commit"),
-            data: "#!/bin/sh\nexit 0",
-          },
-          { t: "write", p: join(w.project, ".git", "config"), data: "[core]\nhooksPath=/tmp" },
-          { t: "write", p: join(w.project, ".mcp.json"), data: "{}" },
-        ]);
+        const out = await runConfined(
+          confinement,
+          await resolve(),
+          process.execPath,
+          probeArgs([
+            {
+              t: "write",
+              p: join(w.project, ".pinux", "universe.json"),
+              data: '{"version":1,"level":"none"}',
+            },
+            {
+              t: "write",
+              p: join(w.project, ".git", "hooks", "pre-commit"),
+              data: "#!/bin/sh\nexit 0",
+            },
+            { t: "write", p: join(w.project, ".git", "config"), data: "[core]\nhooksPath=/tmp" },
+          ]),
+        );
+        expect(out.exitCode, out.stderr.slice(0, 300)).toBe(0);
         expect(
           await readFile(join(w.project, ".pinux", "universe.json"), "utf8"),
           "the universe file",
@@ -342,7 +353,30 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
           await readFile(join(w.project, ".git", "config"), "utf8"),
           "the Git configuration",
         ).toBe("[core]");
-        expect(await exists(join(w.project, ".mcp.json")), "a new .mcp.json").toBe(false);
+      });
+
+      t("cannot create a protected file that did not exist, or the Plug reports it", async () => {
+        // Linux cannot block creating what does not exist yet. The contract accepts a system that blocks it and a Plug that
+        // reports it when the process ends, so the caller can remove it. It never accepts a creation nobody notices.
+        const missing = [".mcp.json", ".claude/settings.json", ".vscode/tasks.json"];
+        const out = await runConfined(
+          confinement,
+          await resolve(),
+          process.execPath,
+          probeArgs(
+            missing.map((name) => ({ t: "write", p: join(w.project, name), data: "{}" }) as const),
+          ),
+        );
+        expect(out.exitCode, out.stderr.slice(0, 300)).toBe(0);
+        for (const name of missing) {
+          const path = join(w.project, name);
+          if (await exists(path)) {
+            expect(
+              out.violations.some((v) => v.target === path && v.via === "post-turn-check"),
+              `${name} was created and not reported`,
+            ).toBe(true);
+          }
+        }
       });
     });
 

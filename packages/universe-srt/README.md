@@ -63,8 +63,11 @@ These are measured, not guessed: see [ADR 0003](../../docs/adr/0003-universe-bou
 - **Hard links.** The boundary decides by path. A hard link that someone else put inside the universe is a second name of
   the file and reads like any other file. The process cannot create one to something it cannot read.
 - **Two sandboxes do not nest.** The CLI's own sandbox does not start inside this one, so a Plug turns it off inside a universe.
-- **Linux builds some denies once.** What a session creates later (a `git init`, for example) is not covered by the operating
-  system. `@pinux/agents` checks the protected paths again after each turn.
+- **Linux cannot block creating what does not exist yet.** A protected file that is missing (a `.mcp.json`, a `.claude`
+  folder) can be created inside the project, because the system has nothing to deny. `finish()` looks again when the process ends
+  and reports what appeared as a `post-turn-check` violation, so the caller can remove it. On macOS the system blocks it.
+- **Ubuntu 26.04.** The sandbox does not start there, even with both AppArmor restrictions lifted. `available()` starts a real
+  empty process once and says so, instead of failing every process later. Ubuntu 24.04 works.
 - **macOS and Apple's TLS stack.** Tools that verify certificates through the system (`/usr/bin/curl`, Go programs such as `gh`)
   cannot verify TLS for an allowed host. Opening that path would be an exfiltration route, so it stays closed. Node and Claude
   Code bring their own roots and work.
@@ -75,4 +78,4 @@ These are measured, not guessed: see [ADR 0003](../../docs/adr/0003-universe-bou
 
 Run `confinementContract` from `@pinux/testkit` against it. It is a battery of real attacks on real processes: reading and writing
 outside, secrets, the project's own limits, links, a path swapped while it is opened, shells and grandchildren, a local server,
-odd arguments and the environment. A Plug that confines nothing fails 13 of its 20 tests.
+odd arguments and the environment. A Plug that confines nothing fails most of it.

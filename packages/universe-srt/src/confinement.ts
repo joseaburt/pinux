@@ -15,6 +15,7 @@ import {
   type UniverseViolation,
 } from "@pinux/universe";
 import { commandLine, filesystemPolicy } from "./policy.js";
+import { createdSince, snapshotMissing } from "./created.js";
 import { violationsOf } from "./violations.js";
 
 /** The id of this Plug. */
@@ -203,6 +204,7 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
       await start();
       // Unguessable: the proxy decides which domains a process may call from this id.
       const id = randomBytes(16).toString("base64url");
+      const missing = await snapshotMissing(universe);
       const needs = wrapOptions.needs ?? NO_NEEDS;
       const policy = filesystemPolicy(
         universe,
@@ -238,9 +240,12 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
       // The environment is the caller's. The one Sandbox Runtime hands back is this process's own, and must not leak in.
       return {
         spec: { command, args, cwd: spec.cwd, env: spec.env },
-        finish(): Promise<readonly UniverseViolation[]> {
+        async finish(): Promise<readonly UniverseViolation[]> {
           SandboxManager.unregisterCommandNetworkLists(id);
-          return Promise.resolve(violationsOf(SandboxManager.getSandboxViolationStore(), id));
+          return [
+            ...violationsOf(SandboxManager.getSandboxViolationStore(), id),
+            ...(await createdSince(missing)),
+          ];
         },
       };
     },
