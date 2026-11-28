@@ -44,16 +44,16 @@ Todavía nada desde fuera. Quien contribuya verá que `pnpm test` recorre todos 
 
 ## Tareas
 
-- [ ] Crear la rama `build/monorepo-scaffold` y hacer el primer commit con la spec y este plan (`docs(specs): add base-harness spec and v0.1.0 plan`)
-- [ ] `tsconfig.base.json` estricto (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `module`/`moduleResolution` `NodeNext`)
-- [ ] ADR 0001 sobre la herramienta de build, e implementarla
-- [ ] Paquete esqueleto `packages/harness` (`@pinux/harness`) con la plantilla completa, un README mínimo y un test de humo
-- [ ] Paquete privado `packages/testkit` (`@pinux/testkit`, `private: true`) vacío, preparado para las suites de contrato
-- [ ] vitest en todo el workspace, con cobertura v8 y su umbral (90 % de líneas y 85 % de ramas por paquete como punto de partida)
-- [ ] ESLint + Prettier, con los scripts `lint`, `format` y `typecheck` en la raíz
-- [ ] `dependency-cruiser` con las reglas del plan (sin ciclos; `harness` no importa ningún otro `@pinux`; los módulos no importan Plugs) y el script `arch:check`
-- [ ] Changesets: grupo `fixed` con `@pinux/*` (testkit ignorado)
-- [ ] CI: añadir lint, typecheck, `arch:check` y cobertura; matriz con `ubuntu-latest` y `macos-latest`
-- [ ] Actualizar `CONTRIBUTING.md` con los comandos nuevos
-- [ ] Comprobar que las reglas muerden (import prohibido y umbral) y anotarlo en el PR
+- [x] Crear la rama `build/monorepo-scaffold` y hacer el primer commit con la spec y este plan (`docs(specs): add base-harness spec and v0.1.0 plan`)
+- [x] `tsconfig.base.json` estricto (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `module`/`moduleResolution` `NodeNext`)
+- [x] ADR 0001 sobre la herramienta de build, e implementarla
+- [x] Paquete esqueleto `packages/harness` (`@pinux/harness`) con la plantilla completa, un README mínimo y un test de humo
+- [x] Paquete privado `packages/testkit` (`@pinux/testkit`, `private: true`) vacío, preparado para las suites de contrato
+- [x] vitest en todo el workspace, con cobertura v8 y su umbral (90 % de líneas y 85 % de ramas por paquete como punto de partida)
+- [x] ESLint + Prettier, con los scripts `lint`, `format` y `typecheck` en la raíz
+- [x] `dependency-cruiser` con las reglas del plan (sin ciclos; `harness` no importa ningún otro `@pinux`; los módulos no importan Plugs) y el script `arch:check`
+- [x] Changesets: grupo `fixed` con `@pinux/*` (testkit ignorado)
+- [x] CI: añadir lint, typecheck, `arch:check` y cobertura; matriz con `ubuntu-latest` y `macos-latest`
+- [x] Actualizar `CONTRIBUTING.md` con los comandos nuevos
+- [x] Comprobar que las reglas muerden (import prohibido y umbral) y anotarlo en el PR
 - [ ] Abrir el PR, dejar la CI en verde e integrarlo con *rebase-merge*
