@@ -8,7 +8,8 @@ export type AccountsErrorCode =
   | "INVALID_CONFIG_DIR"
   | "INVALID_POSITION"
   | "UNKNOWN_PROVIDER"
-  | "DUPLICATE_PROVIDER";
+  | "DUPLICATE_PROVIDER"
+  | "INVALID_TOKEN_USAGE";
 
 /** Errors of the Accounts module. `code` is stable and part of the public API. */
 export class AccountsError extends PinuxError<AccountsErrorCode> {}

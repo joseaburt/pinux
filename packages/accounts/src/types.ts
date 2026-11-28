@@ -53,3 +53,58 @@ export interface ProcessEnv {
   /** Names (never values) of the variables removed because they would bill an API key. */
   removed: string[];
 }
+
+/** One quota window (5 hours or 7 days) as the CLI recorded it. Never estimated. */
+export interface UsageWindow {
+  /** 0 to 100. */
+  percent: number;
+  /** ISO time when the window resets, if known. */
+  resetsAt: string | null;
+  /** True when `resetsAt` is already in the past: the percent is old and the real one is unknown. */
+  expired: boolean;
+}
+
+export type AccountUsage =
+  | {
+      status: "ok";
+      /** When the CLI recorded this reading. It only refreshes when the account works. */
+      fetchedAt: string;
+      fiveHour: UsageWindow | null;
+      sevenDay: UsageWindow | null;
+      source: ProviderId;
+    }
+  | {
+      status: "unavailable";
+      /** Why there is no reading (no file, other account's data, unknown format…). */
+      reason: string;
+      source: ProviderId;
+    };
+
+/** What a reader returns: windows as recorded, or why there is nothing. */
+export type UsageReading =
+  | {
+      status: "ok";
+      fetchedAt: string;
+      fiveHour: Omit<UsageWindow, "expired"> | null;
+      sevenDay: Omit<UsageWindow, "expired"> | null;
+    }
+  | { status: "unavailable"; reason: string };
+
+export interface AccountActivity {
+  /** Number of sessions stored in the account's folder. */
+  sessions: number;
+  /** ISO time of the most recent one, or null when there is none. */
+  lastActivityAt: string | null;
+}
+
+/** Tokens spent with one model. */
+export const TokenCountsSchema = z.object({
+  input: z.number().int().min(0),
+  output: z.number().int().min(0),
+  cacheRead: z.number().int().min(0),
+  cacheWrite: z.number().int().min(0),
+});
+export type TokenCounts = z.infer<typeof TokenCountsSchema>;
+
+/** Tokens per model name. */
+export type TokenUsage = Record<string, TokenCounts>;
