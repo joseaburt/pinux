@@ -11,6 +11,8 @@ import {
   type ProcessEnv,
 } from "@pinux/accounts";
 
+import { identityFileFor } from "./files.js";
+
 export const CLAUDE_CODE = "claude-code";
 
 /** Folders in `~` that start with `.claude` but are not a config folder (backups, other tools). */
@@ -19,16 +21,6 @@ const NOT_A_CONFIG_DIR = /^\.claude(\.backup|-mem$|-server-commander$|\.json)/;
 export interface ClaudeCodeOptions {
   /** The user's home. Default: `os.homedir()`. Tests point it at a temp folder. */
   home?: string;
-}
-
-/**
- * Where Claude Code keeps the identity: with `CLAUDE_CONFIG_DIR` the `.claude.json` file lives INSIDE the folder;
- * the default folder (`~/.claude`) keeps it outside, in `~/.claude.json`.
- */
-function identityFileFor(configDir: string, home: string): string {
-  return configDir === join(home, ".claude")
-    ? join(home, ".claude.json")
-    : join(configDir, ".claude.json");
 }
 
 /** Reads ONLY email, organization and plan. Never tokens and never the whole file. */

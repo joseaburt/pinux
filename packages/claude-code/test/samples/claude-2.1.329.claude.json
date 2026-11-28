@@ -1,0 +1,28 @@
+{
+  "oauthAccount": {
+    "accountUuid": "00000000-0000-4000-8000-000000000001",
+    "emailAddress": "ana@example.com",
+    "organizationName": "Acme",
+    "organizationType": "claude_pro",
+    "accessToken": "SENTINEL-claude-never-leaks"
+  },
+  "primaryApiKey": "SENTINEL-claude-never-leaks",
+  "cachedUsageUtilization": {
+    "fetchedAtMs": 1795876539835,
+    "accountUuid": "00000000-0000-4000-8000-000000000001",
+    "utilization": {
+      "five_hour": {
+        "utilization": 29,
+        "resets_at": "2026-11-28T19:29:59.761854+00:00",
+        "limit_dollars": null
+      },
+      "seven_day": {
+        "utilization": 11,
+        "resets_at": "2026-12-04T10:59:59.761875+00:00",
+        "limit_dollars": null
+      },
+      "seven_day_opus": null
+    },
+    "limits": [{ "kind": "session", "percent": 29 }]
+  }
+}
