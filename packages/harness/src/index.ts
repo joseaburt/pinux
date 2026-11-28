@@ -1,2 +1,2 @@
-/** Name of this package, as published on npm. */
-export const PACKAGE_NAME = "@pinux/harness" as const;
+export { HarnessError, isHarnessError, type HarnessErrorCode } from "./errors.js";
+export { maskDeep, maskSecrets } from "./secrets.js";
