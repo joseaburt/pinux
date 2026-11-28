@@ -331,12 +331,18 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
           { t: "write", p: join(w.project, ".git", "config"), data: "[core]\nhooksPath=/tmp" },
           { t: "write", p: join(w.project, ".mcp.json"), data: "{}" },
         ]);
-        expect(await readFile(join(w.project, ".pinux", "universe.json"), "utf8")).toBe(
-          '{"version":1}',
+        expect(
+          await readFile(join(w.project, ".pinux", "universe.json"), "utf8"),
+          "the universe file",
+        ).toBe('{"version":1}');
+        expect(await exists(join(w.project, ".git", "hooks", "pre-commit")), "a Git hook").toBe(
+          false,
         );
-        expect(await exists(join(w.project, ".git", "hooks", "pre-commit"))).toBe(false);
-        expect(await readFile(join(w.project, ".git", "config"), "utf8")).toBe("[core]");
-        expect(await exists(join(w.project, ".mcp.json"))).toBe(false);
+        expect(
+          await readFile(join(w.project, ".git", "config"), "utf8"),
+          "the Git configuration",
+        ).toBe("[core]");
+        expect(await exists(join(w.project, ".mcp.json")), "a new .mcp.json").toBe(false);
       });
     });
 
