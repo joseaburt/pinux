@@ -101,4 +101,4 @@ for await (const e of session.send('Sigue con el informe')) {
 - [x] Tests con los CLI falsos y tests de `SessionMover` con archivos reales
 - [x] Eval `relay-continuation` (6 casos, corrector determinista), ejecutada con su informe en `docs/evals/`
 - [x] Prueba real con dos cuentas mediante pausa, y medición del coste del relevo
-- [ ] Changeset, documentación mínima, PR e integración
+- [x] Changeset, documentación mínima, PR e integración
