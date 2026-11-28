@@ -52,14 +52,14 @@ En GitHub, un README que en un minuto explica qué es `base-harness`, y un *quic
 
 ## Tareas
 
-- [ ] README de la raíz: qué, por qué, *quickstart* de menos de 5 minutos y tabla de componentes
-- [ ] README de los seis paquetes, con un ejemplo mínimo y la tabla de API
-- [ ] `docs/concepts.md`, con los principios y el glosario
-- [ ] `docs/architecture.md`, con diagramas Mermaid separados, uno por idea
-- [ ] `docs/writing-a-plug.md`, con el uso de las suites de `@pinux/testkit`
-- [ ] `docs/responsible-use.md`, con las citas y fuentes, enlazado desde `claude-code`, `codex` y `cli`
-- [ ] `examples/01` a `03`, con tipos comprobados y ejecutados en la CI contra los CLI falsos
-- [ ] Regla de lint para TSDoc en la API pública, y completar los comentarios que falten
-- [ ] Prueba del *quickstart* desde los `.tgz` de `pnpm pack`, cronometrada, y corrección de lo que falle
-- [ ] Revisión de que no hay datos personales en ningún documento o ejemplo
+- [x] README de la raíz: qué, por qué, *quickstart* de menos de 5 minutos y tabla de componentes
+- [x] README de los seis paquetes, con un ejemplo mínimo y la tabla de API
+- [x] `docs/concepts.md`, con los principios y el glosario
+- [x] `docs/architecture.md`, con diagramas Mermaid separados, uno por idea
+- [x] `docs/writing-a-plug.md`, con el uso de las suites de `@pinux/testkit`
+- [x] `docs/responsible-use.md`, con las citas y fuentes, enlazado desde `claude-code`, `codex` y `cli`
+- [x] `examples/01` a `03`, con tipos comprobados y ejecutados en la CI contra los CLI falsos
+- [x] Regla de lint para TSDoc en la API pública, y completar los comentarios que falten
+- [x] Prueba del *quickstart* desde los `.tgz` de `pnpm pack`, cronometrada, y corrección de lo que falle
+- [x] Revisión de que no hay datos personales en ningún documento o ejemplo
 - [ ] PR e integración
