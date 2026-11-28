@@ -9,7 +9,8 @@ export type AccountsErrorCode =
   | "INVALID_POSITION"
   | "UNKNOWN_PROVIDER"
   | "DUPLICATE_PROVIDER"
-  | "INVALID_TOKEN_USAGE";
+  | "INVALID_TOKEN_USAGE"
+  | "INVALID_UNTIL";
 
 /** Errors of the Accounts module. `code` is stable and part of the public API. */
 export class AccountsError extends PinuxError<AccountsErrorCode> {}

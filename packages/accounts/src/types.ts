@@ -108,3 +108,43 @@ export type TokenCounts = z.infer<typeof TokenCountsSchema>;
 
 /** Tokens per model name. */
 export type TokenUsage = Record<string, TokenCounts>;
+
+/** What the pool says about one account. */
+export type PoolAccountState =
+  "ready" | "warning" | "cooling" | "paused" | "disabled" | "logged-out";
+
+export interface PoolAccountStatus {
+  id: string;
+  provider: ProviderId;
+  state: PoolAccountState;
+  /** When `cooling`, `paused` (with an end) or `logged-out` (after an auth failure) ends. */
+  until?: string;
+  /** When `warning`: the window that passed 75 % and how far it is. */
+  window?: "fiveHour" | "sevenDay";
+  percent?: number;
+  lastUsedAt: string | null;
+}
+
+export interface AcquireQuery {
+  provider: ProviderId;
+  /** Only this account, whether the distribution wants it or not. It is never replaced by another. */
+  pin?: string;
+  /** Accounts that must not be chosen (e.g. the one that just hit its limit). */
+  exclude?: readonly string[];
+}
+
+/** The account chosen and the environment for its child process (API-billing variables removed). */
+export interface Lease {
+  accountId: string;
+  provider: ProviderId;
+  env: Record<string, string | undefined>;
+}
+
+export interface LimitReport {
+  /** `limit`: usage limit. `account`: unpaid or no credit. `auth`: signed out. */
+  kind: "limit" | "account" | "auth";
+  /** The CLI's text. Used to read when the limit resets. Secrets are masked before it is stored. */
+  message?: string;
+  /** ISO time the limit resets, when already known. */
+  resetsAt?: string;
+}

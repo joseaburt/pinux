@@ -3,6 +3,10 @@ import type {
   Account,
   AccountActivity,
   AccountUsage,
+  AcquireQuery,
+  Lease,
+  LimitReport,
+  PoolAccountStatus,
   TokenCounts,
   TokenUsage,
   UsageReading,
@@ -78,6 +82,23 @@ export interface UsageReader {
   activity(configDir: string): Promise<AccountActivity>;
 }
 
+/** The brain that chooses which account to work with (in Port). */
+export interface AccountPool {
+  /** Picks the account for a new piece of work, or null when none is usable. Two simultaneous calls never get the same account while another is free. */
+  acquire(query: AcquireQuery): Promise<Lease | null>;
+  /** The account hit a limit, a billing problem or lost its session: set it aside until it resets. */
+  reportLimit(accountId: string, report: LimitReport): Promise<void>;
+  /** The account worked: clears its cool-down. */
+  reportSuccess(accountId: string): Promise<void>;
+  /** Sets an account aside by hand, until a time or until `resume`. */
+  pause(accountId: string, until?: Date): Promise<void>;
+  resume(accountId: string): Promise<void>;
+  status(): Promise<PoolAccountStatus[]>;
+  /** The earliest time an account of this provider becomes usable again, or null if one already is (or none will). */
+  firstAvailableAt(provider: ProviderId): Promise<string | null>;
+}
+
 export const AccountsPort = inPort<Accounts>("accounts.Accounts");
 export const AccountProviderPort = outPort<AccountProvider>("accounts.AccountProvider");
+export const AccountPoolPort = inPort<AccountPool>("accounts.AccountPool");
 export const UsageReaderPort = outPort<UsageReader>("accounts.UsageReader");
