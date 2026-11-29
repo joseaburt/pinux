@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAKE_CLAUDE_BIN, FAKE_CODEX_BIN, FakeCli, type FakeTurn } from "@pinux/testkit";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -326,9 +326,6 @@ describe("accounts", () => {
 
 describe("chat inside the boundary", () => {
   it("ends by itself and keeps what the agent cannot reach out of its answer", async () => {
-    const { dirname } = await import("node:path");
-    const { realpath, readFile } = await import("node:fs/promises");
-    const { FAKE_CLAUDE_BIN } = await import("@pinux/testkit");
     const work = await claudeDir("work");
     expect((await pinux(["accounts", "add", "claude-code", "work", "--dir", work])).code).toBe(0);
     const outside = join(root, "outside");
