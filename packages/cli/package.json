@@ -42,6 +42,8 @@
     "@pinux/claude-code": "workspace:*",
     "@pinux/codex": "workspace:*",
     "@pinux/harness": "workspace:*",
+    "@pinux/universe": "workspace:*",
+    "@pinux/universe-srt": "workspace:*",
     "commander": "^15.1.0"
   },
   "bin": {

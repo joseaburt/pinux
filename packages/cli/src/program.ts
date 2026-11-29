@@ -4,7 +4,7 @@ import { createInterface } from "node:readline";
 import { Command, CommanderError } from "commander";
 import type { LoginCommand, ResumeResult } from "@pinux/accounts";
 import { loadRows, ageOf, stateText, windowText, type AccountRow } from "./accounts-view.js";
-import { runChat, type ChatOptions } from "./chat.js";
+import { runChat, universeOf, type ChatOptions } from "./chat.js";
 import { openServices, type Services } from "./context.js";
 import { CliError, describeError, EXIT } from "./errors.js";
 import { ago, clock, compactNumber, maskEmail, styler, table, until } from "./format.js";
@@ -341,7 +341,32 @@ export function buildProgram(
       "--permission-mode <mode>",
       "plan, acceptEdits or bypassPermissions (default: the CLI's own)",
     )
+    .option(
+      "--universe <folder>",
+      "the folder the agent may see and touch (default: the working folder)",
+    )
+    .option(
+      "--zone <path:level>",
+      "open another folder: <path>:<none|read|read-write>. Repeat it for more",
+      (value: string, previous: string[]) => [...previous, value],
+      [] as string[],
+    )
+    .option(
+      "--allow-domain <domain>",
+      "let the agent call this domain, or *.domain for its subdomains. Repeat it for more",
+      (value: string, previous: string[]) => [...previous, value],
+      [] as string[],
+    )
+    .option(
+      "--dangerously-skip-universe",
+      "run with NO boundary: the agent can reach everything you can",
+    )
+    .option(
+      "--reason <text>",
+      "why you run with no boundary (needed by --dangerously-skip-universe)",
+    )
     .action(async (opts: ChatOptions & { permissionMode?: string }) => {
+      universeOf(opts); // a bad option is a usage error before anything opens
       const mode = opts.permissionMode;
       if (mode !== undefined && !["plan", "acceptEdits", "bypassPermissions"].includes(mode)) {
         throw new CliError(

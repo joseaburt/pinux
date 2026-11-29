@@ -1,4 +1,8 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { AgentRuntime, RuntimeEvent, TurnInput } from "@pinux/agents";
+import type { Confinement, SpawnSpec, Universe, UniverseViolation } from "@pinux/universe";
 import { describe, expect, it } from "vitest";
 import type { FakeCli, FakeTurn } from "./fake-cli.js";
 
@@ -209,6 +213,89 @@ export function agentRuntimeContract(
       const runtime = Object.create(f.runtime) as AgentRuntime;
       const events = await collect(runtime, baseInput(f, { cwd: "/definitely/not/a/folder" }));
       expect(doneOf(events).ok).toBe(false);
+    });
+
+    describe("inside a boundary", () => {
+      const universe: Universe = {
+        root: "/work",
+        level: "read-write",
+        zones: [],
+        allowedDomains: [],
+        protectedPaths: [],
+      };
+      const stopped: UniverseViolation = {
+        kind: "file",
+        access: "read",
+        target: "/secret",
+        rule: "outside",
+        via: "os",
+      };
+      /** A confinement that starts the process as it is and remembers what it was asked. */
+      const recording = (): Confinement & { wrapped: SpawnSpec[]; finished: number } => {
+        const wrapped: SpawnSpec[] = [];
+        const state = { finished: 0 };
+        return {
+          id: "recording",
+          wrapped,
+          get finished() {
+            return state.finished;
+          },
+          available: () => Promise.resolve({ available: true }),
+          wrap: (spec) => {
+            wrapped.push(spec);
+            return Promise.resolve({
+              spec,
+              finish: () => {
+                state.finished += 1;
+                return Promise.resolve([stopped]);
+              },
+            });
+          },
+        };
+      };
+
+      it("says what its CLI needs: its provider's domains, its account folder, and what read-only means", async () => {
+        const f = await setup();
+        const input = { configDir: "/account/folder", env: { PATH: process.env["PATH"] } };
+        const edit = await f.runtime.boundary({ ...input, permissionMode: "acceptEdits" });
+        expect(edit.domains.length).toBeGreaterThan(0);
+        expect(edit.domains.every((d) => /^[a-z0-9.-]+\.[a-z]+$/.test(d))).toBe(true);
+        expect(edit.needs.write).toContain("/account/folder");
+        expect(edit.readOnly).toBe(false);
+        const plan = await f.runtime.boundary({ ...input, permissionMode: "plan" });
+        expect(typeof plan.readOnly).toBe("boolean");
+      });
+
+      it("starts its CLI through the boundary and reports what the boundary stopped", async () => {
+        const f = await setup();
+        await f.cli.script([f.scripts.text("inside")]);
+        const confinement = recording();
+        // A real account folder: a CLI inside a boundary prepares files there.
+        const account = await mkdtemp(join(tmpdir(), "pinux-contract-account-"));
+        const input = baseInput(f, {
+          boundary: { confinement, universe, needs: { read: [], write: [] } },
+        });
+        const events = await collect(f.runtime, {
+          ...input,
+          env: { ...input.env, [f.configEnvVar]: account },
+        });
+        expect(confinement.wrapped).toHaveLength(1);
+        expect(confinement.wrapped[0]?.cwd).toBe(f.cwd);
+        expect(confinement.finished).toBe(1);
+        expect(events.filter((e) => e.type === "violation")).toEqual([
+          { type: "violation", violation: stopped },
+        ]);
+        expect(doneOf(events).ok).toBe(true);
+        // The boundary is the last thing to speak: nothing comes after the end of the turn.
+        expect(events.at(-1)?.type).toBe("done");
+      });
+
+      it("does not touch a boundary when it has none", async () => {
+        const f = await setup();
+        await f.cli.script([f.scripts.text("free")]);
+        const events = await collect(f.runtime, baseInput(f));
+        expect(events.some((e) => e.type === "violation")).toBe(false);
+      });
     });
   });
 }

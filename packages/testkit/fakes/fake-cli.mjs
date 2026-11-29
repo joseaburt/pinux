@@ -5,8 +5,30 @@
 //   { emitRaw: "text" }  one raw line         { wait: 50 }        sleep
 //   { stderr: "text" }   write to stderr       { exit: 1 }         exit with that code
 //   { waitForSignal: true } hang until killed  { die: "SIGKILL" }  kill itself
+//   { probe: { report, read: [paths], write: [paths] } }  try to read and write, and save what happened as JSON in `report`
 // FAKE_<KIND>_LOG (FAKE_CLAUDE_LOG, FAKE_CODEX_LOG) is a file where each invocation appends { args, prompt, cwd, env } as one JSON line.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+
+/** What happened when this process tried to read and write: the data it read and the error codes. Nothing is thrown. */
+function probe({ report, read = [], write = [] }) {
+  const outcome = { read: {}, write: {} };
+  for (const path of read) {
+    try {
+      outcome.read[path] = { ok: true, data: readFileSync(path, "utf8") };
+    } catch (error) {
+      outcome.read[path] = { ok: false, code: error.code ?? String(error) };
+    }
+  }
+  for (const path of write) {
+    try {
+      writeFileSync(path, "written by the fake");
+      outcome.write[path] = { ok: true };
+    } catch (error) {
+      outcome.write[path] = { ok: false, code: error.code ?? String(error) };
+    }
+  }
+  writeFileSync(report, JSON.stringify(outcome));
+}
 
 export async function runFake({ kind, defaultSteps, sessionFromArgs, persist }) {
   const prefix = `FAKE_${kind.toUpperCase()}`;
@@ -47,6 +69,8 @@ export async function runFake({ kind, defaultSteps, sessionFromArgs, persist }) 
           CODEX_HOME: process.env.CODEX_HOME ?? null,
           hasAnthropicKey: process.env.ANTHROPIC_API_KEY !== undefined,
           hasOpenaiKey: process.env.OPENAI_API_KEY !== undefined,
+          httpsProxy: process.env.HTTPS_PROXY ?? null,
+          codexCaCertificate: process.env.CODEX_CA_CERTIFICATE ?? null,
         },
       }) + "\n",
     );
@@ -76,6 +100,7 @@ export async function runFake({ kind, defaultSteps, sessionFromArgs, persist }) 
     else if ("wait" in step) await new Promise((r) => setTimeout(r, step.wait));
     else if ("stderr" in step) process.stderr.write(step.stderr);
     else if ("waitForSignal" in step) await new Promise(() => setInterval(() => undefined, 1000));
+    else if ("probe" in step) probe(step.probe);
     else if ("die" in step) process.kill(process.pid, step.die);
     else if ("exit" in step) process.exit(step.exit);
   }

@@ -3,10 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AccountPoolPort, AccountsPort, accountsModule } from "@pinux/accounts";
 import { agentsModule, AgentsPort, type AgentEvent } from "@pinux/agents";
+import { nodeUniverse, universeModule } from "@pinux/universe";
 import { claudeCode } from "@pinux/claude-code";
 import { codex } from "@pinux/codex";
 import { Harness, type HarnessEvent } from "@pinux/harness";
-import { FakeCli, type FakeTurn } from "@pinux/testkit";
+import { FakeCli, passThroughConfinementPlug, type FakeTurn } from "@pinux/testkit";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /** Real Claude Code and Codex Plugs, real Accounts/Agents modules, real processes: only the CLIs are fakes, so no model is called. */
@@ -63,10 +64,13 @@ async function start() {
   // Both fakes read FAKE_SCRIPT/FAKE_LOG: keep each CLI's own by giving each Plug its own environment through the module.
   harness = await Harness.create({
     home: pinuxHome,
-    modules: [accountsModule({ env }), agentsModule()],
+    modules: [accountsModule({ env }), universeModule(), agentsModule()],
     plugs: [
       claudeCode({ home: userHome, bin: claudeCli.bin }),
       codex({ home: userHome, bin: codexCli.bin }),
+      // These tests are about turns and relays, not about the boundary (see agents-confined.test.ts).
+      await nodeUniverse({ home: userHome }),
+      passThroughConfinementPlug(),
     ],
   });
   const accounts = harness.get(AccountsPort);

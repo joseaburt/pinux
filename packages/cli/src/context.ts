@@ -9,6 +9,8 @@ import { agentsModule, AgentsPort, type Agents } from "@pinux/agents";
 import { claudeCode } from "@pinux/claude-code";
 import { codex } from "@pinux/codex";
 import { Harness } from "@pinux/harness";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
 import type { Io } from "./io.js";
 
 /** What every command works with. */
@@ -27,8 +29,8 @@ export async function openServices(
   const harness = await Harness.create({
     ...(home ? { home } : {}),
     env: io.env,
-    modules: [accountsModule({ env: io.env }), agentsModule()],
-    plugs: [claudeCode(), codex()],
+    modules: [accountsModule({ env: io.env }), universeModule(), agentsModule()],
+    plugs: [claudeCode(), codex(), await nodeUniverse(), universeSrt()],
   });
   return {
     harness,

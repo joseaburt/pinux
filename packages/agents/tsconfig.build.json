@@ -13,6 +13,9 @@
     },
     {
       "path": "../accounts/tsconfig.build.json"
+    },
+    {
+      "path": "../universe/tsconfig.build.json"
     }
   ]
 }

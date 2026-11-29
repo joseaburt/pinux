@@ -226,3 +226,94 @@ describe("codex failures", () => {
     expect(events.map((e) => e.type)).toEqual(["failure", "done"]);
   });
 });
+
+describe("codex inside a universe", () => {
+  const boundary = {
+    confinement: {
+      id: "x",
+      available: () => Promise.resolve({ available: true as const }),
+      wrap: () => Promise.reject(new Error("not used")),
+    },
+    universe: {
+      root: "/w",
+      level: "read-write" as const,
+      zones: [],
+      allowedDomains: [],
+      protectedPaths: [],
+    },
+    needs: { read: [], write: [] },
+  };
+  const base = { env: {}, cwd: "/w", prompt: "p", sessionId: null, started: false };
+
+  it("turns its own sandbox off, because two sandboxes cannot nest", () => {
+    expect(buildCodexArgs({ ...base, boundary })).toEqual(
+      expect.arrayContaining(["-s", "danger-full-access"]),
+    );
+    expect(
+      buildCodexArgs({ ...base, boundary, started: true, sessionId: "T1" }).join(" "),
+    ).toContain('sandbox_mode="danger-full-access"');
+  });
+
+  it("keeps what its mode meant: read-only without a mode or in plan, not in acceptEdits", async () => {
+    const runtime = createCodexRuntime({ home: "/home/ana", bin: "/nonexistent/codex" });
+    const input = { configDir: "/home/ana/.codex-work", env: {} };
+    expect((await runtime.boundary(input)).readOnly).toBe(true);
+    expect((await runtime.boundary({ ...input, permissionMode: "plan" })).readOnly).toBe(true);
+    expect((await runtime.boundary({ ...input, permissionMode: "acceptEdits" })).readOnly).toBe(
+      false,
+    );
+  });
+
+  it("needs its home folder and the ChatGPT and sign-in domains", async () => {
+    const runtime = createCodexRuntime({ home: "/home/ana", bin: "/nonexistent/codex" });
+    const needs = await runtime.boundary({ configDir: "/home/ana/.codex-work", env: {} });
+    expect(needs.domains).toEqual(["chatgpt.com", "auth.openai.com"]);
+    expect(needs.needs.write).toEqual(["/home/ana/.codex-work"]);
+  });
+
+  it("starts through a few lines of shell that fix the proxy and the certificates, then becomes codex", async () => {
+    const cli = await FakeCli.create("codex");
+    await cli.script([scripts.text("inside")]);
+    const seen: {
+      command: string;
+      args: readonly string[];
+      env: Record<string, string | undefined>;
+    }[] = [];
+    const confinement = {
+      id: "r",
+      available: () => Promise.resolve({ available: true as const }),
+      wrap: (spec: {
+        command: string;
+        args: readonly string[];
+        cwd: string;
+        env: Record<string, string | undefined>;
+      }) => {
+        seen.push(spec);
+        // As Sandbox Runtime does: the proxy is set up for the process, here as `localhost`.
+        return Promise.resolve({
+          spec: { ...spec, env: { ...spec.env, HTTPS_PROXY: "http://localhost:9999" } },
+          finish: () => Promise.resolve([]),
+        });
+      },
+    };
+    const runtime = createCodexRuntime({ bin: cli.bin });
+    const events: { type: string }[] = [];
+    for await (const e of runtime.runTurn({
+      ...base,
+      env: { ...cli.env, PATH: process.env["PATH"], CODEX_HOME: "/h" },
+      cwd: await mkdtemp(join(tmpdir(), "pinux-codex-cwd-")),
+      boundary: { ...boundary, confinement },
+    }))
+      events.push(e);
+    expect(seen[0]?.command).toBe("/bin/sh");
+    expect(seen[0]?.args.slice(2, 4)).toEqual(["pinux-codex", cli.bin]);
+    expect(events.at(-1)).toMatchObject({ type: "done", ok: true });
+    const logged = (await cli.invocations()).at(-1);
+    expect(logged?.env.httpsProxy).toBe("http://127.0.0.1:9999");
+    expect(
+      logged?.env.codexCaCertificate === null ||
+        logged?.env.codexCaCertificate.endsWith(".pem") ||
+        logged?.env.codexCaCertificate.endsWith(".crt"),
+    ).toBe(true);
+  });
+});

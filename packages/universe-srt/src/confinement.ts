@@ -4,7 +4,9 @@ import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { homedir, tmpdir } from "node:os";
 import { SandboxManager } from "@anthropic-ai/sandbox-runtime";
+import { bind, definePlug, type Plug } from "@pinux/harness";
 import {
+  ConfinementPort,
   UniverseError,
   type ConfinedSpawn,
   type Confinement,
@@ -261,4 +263,15 @@ export function createSrtConfinement(options: SrtConfinementOptions = {}): SrtCo
       await SandboxManager.reset();
     },
   };
+}
+
+/**
+ * The Plug: puts Sandbox Runtime behind the `Confinement` Port. Add it next to `nodeUniverse()` and the Agents module runs every
+ * session inside its universe. The proxy it starts stops when the process ends.
+ */
+export function universeSrt(options: SrtConfinementOptions = {}): Plug {
+  return definePlug({
+    name: SRT,
+    provides: [bind(ConfinementPort, createSrtConfinement(options))],
+  });
 }

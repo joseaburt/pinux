@@ -1,7 +1,14 @@
 import type { TokenCounts, TokenUsage } from "@pinux/accounts";
+import type { ResolveInput, UniverseViolation } from "@pinux/universe";
 
 /** What the CLI is allowed to do. Passed to the CLI as it is: the harness adds no limit of its own in 0.1. */
 export type PermissionMode = "plan" | "acceptEdits" | "bypassPermissions";
+
+/**
+ * The universe of a session, as `Universes.resolve` takes it without what Agents knows: the working folder is `cwd`, the provider's
+ * domains come from its Plug and the other accounts' folders are protected. Without it the universe is the working folder.
+ */
+export type UniverseOptions = Omit<ResolveInput, "cwd" | "providerDomains" | "protect">;
 
 /** What `agents.open` takes. */
 export interface OpenOptions {
@@ -16,6 +23,12 @@ export interface OpenOptions {
   systemPrompt?: string;
   /** Use this account. Without it the pool picks one. A pinned account is never replaced by another. */
   accountId?: string;
+  /**
+   * What the agent may see, touch and call. Default: the working folder, read and write, and only the provider's own domains.
+   * It is remembered with the session and kept when the session moves to another account.
+   * `{ unrestricted: { reason } }` runs with no boundary, on purpose.
+   */
+  universe?: UniverseOptions;
 }
 
 /** Enough to find a session again. Serializable. */
@@ -77,6 +90,8 @@ export type AgentEvent =
       reason: "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
       continuity: "session-moved" | "forked" | "fresh-start";
     }
+  /** The boundary stopped something the agent tried. The turn goes on: the tool just failed. */
+  | ({ type: "universe.violation"; at: string } & UniverseViolation)
   | { type: "turn.completed"; at: string; text: string; durationMs: number }
   | ({ type: "turn.failed"; at: string } & TurnFailure);
 
@@ -92,6 +107,8 @@ export interface TurnResult {
   usage: TokenUsage;
   durationMs: number;
   failure?: TurnFailure;
+  /** What the boundary stopped during the turn. Absent when nothing was stopped or there was no boundary. */
+  violations?: UniverseViolation[];
   /** The account that ran the turn. */
   accountId: string;
 }
@@ -106,6 +123,8 @@ export interface SessionRecord {
   model?: string | undefined;
   effort?: string | undefined;
   permissionMode?: PermissionMode | undefined;
+  /** The universe options of the session, so `resume` keeps them. */
+  universe?: UniverseOptions | undefined;
   createdAt: string;
   updatedAt: string;
 }

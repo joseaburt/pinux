@@ -1,8 +1,15 @@
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { findExecutable, spawnLines, withBinOnPath } from "../src/index.js";
+import {
+  findExecutable,
+  installReadPaths,
+  spawnConfined,
+  spawnLines,
+  withBinOnPath,
+} from "../src/index.js";
+import type { Confinement, Universe } from "@pinux/universe";
 
 const roots: string[] = [];
 const temp = async (): Promise<string> => {
@@ -153,5 +160,113 @@ describe("findExecutable", () => {
   it("puts the program's folder first on PATH", () => {
     expect(withBinOnPath({ PATH: "/a:/b" }, "/x/y/tool")["PATH"]).toBe("/x/y:/a:/b");
     expect(withBinOnPath({}, "/x/y/tool")["PATH"]).toBe("/x/y");
+  });
+});
+
+describe("spawnConfined", () => {
+  const universe: Universe = {
+    root: "/p",
+    level: "read-write",
+    zones: [],
+    allowedDomains: [],
+    protectedPaths: [],
+  };
+
+  it("runs the process as it is when there is no boundary, and reports nothing", async () => {
+    const p = await spawnConfined(
+      {
+        command: process.execPath,
+        args: ["-e", "console.log('hi')"],
+        cwd: tmpdir(),
+        env: { PATH: process.env["PATH"] },
+      },
+      undefined,
+    );
+    expect(await read(p.lines)).toEqual(["hi"]);
+    await p.exit;
+    expect(await p.violations()).toEqual([]);
+  });
+
+  it("starts what the boundary hands back, with the needs and the universe, and returns what it stopped", async () => {
+    const seen: unknown[] = [];
+    const confinement: Confinement = {
+      id: "test",
+      available: () => Promise.resolve({ available: true }),
+      wrap: (spec, u, options) => {
+        seen.push({
+          command: spec.command,
+          args: spec.args,
+          universe: u.root,
+          needs: options?.needs,
+        });
+        return Promise.resolve({
+          // the "wrapped" process is a different program: it must be the one that runs
+          spec: { ...spec, command: process.execPath, args: ["-e", "console.log('wrapped')"] },
+          finish: () =>
+            Promise.resolve([
+              { kind: "network", target: "x.test:443", rule: "no", via: "proxy" } as const,
+            ]),
+        });
+      },
+    };
+    const p = await spawnConfined(
+      { command: "original", args: ["a b"], cwd: tmpdir(), env: { PATH: process.env["PATH"] } },
+      { confinement, universe, needs: { read: ["/r"], write: ["/w"] } },
+    );
+    expect(await read(p.lines)).toEqual(["wrapped"]);
+    await p.exit;
+    expect(await p.violations()).toEqual([
+      { kind: "network", target: "x.test:443", rule: "no", via: "proxy" },
+    ]);
+    expect(await p.violations()).toHaveLength(1);
+    expect(seen).toEqual([
+      {
+        command: "original",
+        args: ["a b"],
+        universe: "/p",
+        needs: { read: ["/r"], write: ["/w"] },
+      },
+    ]);
+  });
+
+  it("does not run anything when the boundary cannot be set up", async () => {
+    const confinement: Confinement = {
+      id: "broken",
+      available: () => Promise.resolve({ available: true }),
+      wrap: () => Promise.reject(new Error("cannot wrap")),
+    };
+    await expect(
+      spawnConfined(
+        { command: process.execPath, args: ["-e", "console.log('ran')"], cwd: tmpdir(), env: {} },
+        { confinement, universe, needs: { read: [], write: [] } },
+      ),
+    ).rejects.toThrow("cannot wrap");
+  });
+});
+
+describe("installReadPaths", () => {
+  it("gives the Node prefix of an npm package, the folder of the link and the folder it points to", async () => {
+    const root = await temp();
+    const real = join(root, "node", "lib", "node_modules", "cli", "bin");
+    await mkdir(real, { recursive: true });
+    await writeFile(join(real, "cli.js"), "");
+    await mkdir(join(root, "links"));
+    await symlink(join(real, "cli.js"), join(root, "links", "cli"));
+    const paths = await installReadPaths(join(root, "links", "cli"));
+    expect(paths).toContain(join(await (await import("node:fs/promises")).realpath(root), "node"));
+    expect(paths).toContain(join(root, "links"));
+    expect(paths.length).toBe(new Set(paths).size);
+  });
+
+  it("gives the folder of a program that is not an npm package", async () => {
+    const root = await temp();
+    await writeFile(join(root, "tool"), "");
+    expect(await installReadPaths(join(root, "tool"))).toContain(
+      await (await import("node:fs/promises")).realpath(root),
+    );
+  });
+
+  it("copes with a path that does not exist", async () => {
+    expect(await installReadPaths("/no/such/program")).toEqual(["/no/such"]);
   });
 });

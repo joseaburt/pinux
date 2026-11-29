@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import type { AgentEvent, Session, SessionRef } from "@pinux/agents";
+import type { AgentEvent, Session, SessionRef, UniverseOptions } from "@pinux/agents";
 import type { Services } from "./context.js";
 import { CliError, EXIT } from "./errors.js";
 import { localizeTimes, styler } from "./format.js";
@@ -14,6 +14,52 @@ export interface ChatOptions {
   resume?: string;
   cwd?: string;
   permissionMode?: "plan" | "acceptEdits" | "bypassPermissions";
+  /** Another universe folder than the working one. */
+  universe?: string;
+  /** Extra zones as `<path>:<none|read|read-write>`. */
+  zone?: string[];
+  /** Extra domains the agent may call. */
+  allowDomain?: string[];
+  /** Run with no boundary. Needs `reason`. */
+  dangerouslySkipUniverse?: boolean;
+  reason?: string;
+}
+
+const LEVELS = ["none", "read", "read-write"] as const;
+
+/** The universe the options ask for. Everything it does not say stays at the default: the working folder. */
+export function universeOf(options: ChatOptions): UniverseOptions | undefined {
+  if (options.dangerouslySkipUniverse === true) {
+    const reason = options.reason?.trim();
+    if (!reason) {
+      throw new CliError(
+        '--dangerously-skip-universe runs the agent with no boundary at all: say why with --reason "…".',
+        EXIT.usage,
+      );
+    }
+    return { unrestricted: { reason } };
+  }
+  const zones = (options.zone ?? []).map((text) => {
+    const at = text.lastIndexOf(":");
+    const level = text.slice(at + 1);
+    if (at <= 0 || !LEVELS.includes(level as (typeof LEVELS)[number])) {
+      throw new CliError(
+        `Bad --zone "${text}". Write it as <path>:<none|read|read-write>, for example ../shared:read.`,
+        EXIT.usage,
+      );
+    }
+    return { path: text.slice(0, at), level: level as (typeof LEVELS)[number] };
+  });
+  const allowDomains = options.allowDomain ?? [];
+  if (options.universe === undefined && zones.length === 0 && allowDomains.length === 0) {
+    return undefined;
+  }
+  return {
+    origin: "option",
+    ...(options.universe === undefined ? {} : { root: options.universe }),
+    ...(zones.length > 0 ? { zones } : {}),
+    ...(allowDomains.length > 0 ? { allowDomains } : {}),
+  };
 }
 
 /** One short line for a tool: `· Bash: ls -la`. */
@@ -78,12 +124,16 @@ export async function runChat(services: Services, options: ChatOptions, io: Io):
   return code;
 }
 
+const pickUniverse = (universe: UniverseOptions | undefined): { universe?: UniverseOptions } =>
+  universe ? { universe } : {};
+
 async function openSession(services: Services, options: ChatOptions): Promise<Session> {
   const common = {
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     ...(options.permissionMode ? { permissionMode: options.permissionMode } : {}),
     cwd: options.cwd ?? process.cwd(),
+    ...pickUniverse(universeOf(options)),
   };
   if (options.resume) {
     const record = (await services.agents.list()).find((r) => r.sessionId === options.resume);

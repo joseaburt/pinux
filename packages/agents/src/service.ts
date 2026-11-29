@@ -11,7 +11,16 @@ import {
   type EventBus,
   type StateStore,
 } from "@pinux/harness";
+import {
+  UniverseError,
+  type Confinement,
+  type Universe,
+  type UniverseViolation,
+  type Universes,
+} from "@pinux/universe";
+import { rm } from "node:fs/promises";
 import { z } from "zod";
+import { readOnlyUniverse, scrubEnv } from "./boundary.js";
 import { continuationMessage, hasProgress, type TurnProgress } from "./continuation.js";
 import { AgentsError } from "./errors.js";
 import type {
@@ -22,6 +31,7 @@ import type {
   SessionMover,
   SessionStore,
   Turn,
+  TurnBoundary,
 } from "./ports.js";
 import { TurnStream } from "./turn.js";
 import type {
@@ -31,6 +41,7 @@ import type {
   SessionRef,
   TurnFailure,
   TurnResult,
+  UniverseOptions,
 } from "./types.js";
 
 /** What the Agents service needs. The Agents module builds it for you. */
@@ -45,11 +56,19 @@ export interface AgentsServiceOptions {
   movers?: ReadonlyMap<string, SessionMover>;
   /** Holds the one-live-instance lock of each session. */
   state?: StateStore;
+  /** The universe of each session. */
+  universes: Universes;
+  /** Enforces the universe on the CLI. Without one, a session can only run with no boundary, on purpose. */
+  confinement?: Confinement;
+  /** The harness data folder: the agent never sees it. */
+  home: string;
   now?: () => Date;
 }
 
 type Settings = Pick<OpenOptions, "model" | "effort" | "permissionMode" | "systemPrompt"> & {
   cwd: string;
+  /** What the agent may see and touch. Default: the working folder. */
+  universe: UniverseOptions;
 };
 
 type RelayReason = "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
@@ -104,6 +123,7 @@ export class AgentsService implements Agents {
 
   async open(options: OpenOptions): Promise<Session> {
     const runtime = this.runtime(options.provider);
+    await this.#requireBoundary(options.universe);
     const lease = await this.#o.pool.acquire({
       provider: options.provider,
       ...(options.accountId === undefined ? {} : { pin: options.accountId }),
@@ -151,6 +171,8 @@ export class AgentsService implements Agents {
       );
     }
     const record = remembered?.record;
+    const universe = options.universe ?? record?.universe ?? {};
+    await this.#requireBoundary(universe);
     return new SessionImpl(this.#o, runtime, {
       accountId: ref.accountId,
       pinned: false,
@@ -158,6 +180,7 @@ export class AgentsService implements Agents {
       started: ref.started,
       settings: {
         cwd,
+        universe,
         ...pick("model", options.model ?? record?.model),
         ...pick("effort", options.effort ?? record?.effort),
         ...pick("permissionMode", options.permissionMode ?? record?.permissionMode),
@@ -171,6 +194,30 @@ export class AgentsService implements Agents {
 
   async list(): Promise<SessionRecord[]> {
     return (await this.#o.store?.list()) ?? [];
+  }
+
+  /** Fails before anything runs when there would be no boundary and the caller did not ask for none. */
+  async #requireBoundary(universe: UniverseOptions | undefined): Promise<void> {
+    if (universe?.unrestricted) return;
+    const { confinement } = this.#o;
+    if (!confinement) {
+      throw new UniverseError(
+        "CONFINEMENT_UNAVAILABLE",
+        "No Plug enforces the universe. Add one (`universeSrt()` from @pinux/universe-srt) to Harness.create({ plugs }), or open the session with `universe: { unrestricted: { reason } }` to run with no boundary on purpose.",
+        {
+          details: {
+            missing: [{ what: "a Confinement Plug", install: "npm install @pinux/universe-srt" }],
+          },
+        },
+      );
+    }
+    const status = await confinement.available();
+    if (!status.available) {
+      const list = status.missing.map((m) => `${m.what}: ${m.install}`).join("; ");
+      throw new UniverseError("CONFINEMENT_UNAVAILABLE", `Cannot enforce the universe: ${list}`, {
+        details: { missing: status.missing },
+      });
+    }
   }
 
   runtime(provider: string): AgentRuntime {
@@ -210,6 +257,7 @@ function pick<K extends string, V>(key: K, value: V | undefined): { [P in K]?: V
 function settingsOf(options: OpenOptions): Settings {
   return {
     cwd: options.cwd,
+    universe: options.universe ?? {},
     ...pick("model", options.model),
     ...pick("effort", options.effort),
     ...pick("permissionMode", options.permissionMode),
@@ -227,6 +275,9 @@ interface SessionState {
   cumulative: Record<string, TokenCounts>;
   createdAt: string;
   title: string;
+  /** The universe resolved for `universeFor`. It is built again when the session moves to another account. */
+  universe?: Universe;
+  universeFor?: string;
 }
 
 /** What one run of the CLI left behind. */
@@ -239,6 +290,7 @@ interface Attempt {
   failures: string[];
   sawSession: boolean;
   progress: TurnProgress;
+  violations: UniverseViolation[];
 }
 
 const LockState = defineState(1, z.object({ at: z.string() }));
@@ -366,7 +418,14 @@ class SessionImpl implements Session {
         const durationMs = Date.now() - startedAt;
         emit({ type: "turn.completed", at: at(), text: finalText, durationMs });
         o.events.emit("agents.turn.completed", { ...bus(), durationMs });
-        return { ok: true, text: finalText, usage, durationMs, accountId: this.#s.accountId };
+        return {
+          ok: true,
+          text: finalText,
+          usage,
+          durationMs,
+          accountId: this.#s.accountId,
+          ...(attempt.violations.length > 0 ? { violations: attempt.violations } : {}),
+        };
       }
 
       if (attempt.sawSession) this.#s.started = true;
@@ -407,7 +466,10 @@ class SessionImpl implements Session {
       session: this.#s.sessionId,
       kind: failure.kind,
     });
-    return this.#failedResult(failure, text, Date.now() - startedAt);
+    const result = this.#failedResult(failure, text, Date.now() - startedAt);
+    return attempt && attempt.violations.length > 0
+      ? { ...result, violations: attempt.violations }
+      : result;
   }
 
   /** Runs the CLI once on the current account and forwards what it says. */
@@ -424,10 +486,13 @@ class SessionImpl implements Session {
     let streaming = "";
     let done: Attempt["done"];
     let sawSession = false;
+    const violations: UniverseViolation[] = [];
     try {
-      const { env } = await this.#o.accounts.processEnv(this.#s.accountId);
+      const { env: accountEnv } = await this.#o.accounts.processEnv(this.#s.accountId);
+      const { boundary, env } = await this.#boundary(accountEnv);
       const input = {
         env,
+        ...(boundary ? { boundary } : {}),
         cwd: this.#s.settings.cwd,
         prompt,
         sessionId: this.#s.sessionId,
@@ -482,6 +547,9 @@ class SessionImpl implements Session {
           case "usage":
             usages.push(event);
             break;
+          case "violation":
+            await this.#violation(event.violation, violations, emit, at);
+            break;
           case "failure":
             failures.push(event.message);
             break;
@@ -498,7 +566,67 @@ class SessionImpl implements Session {
     const ok = done?.ok === true;
     // On a failure `done.text` is the CLI's own error message (it may hold anything): only what the agent said counts.
     const text = ok ? (done?.text ?? lastCompleted) : lastCompleted;
-    return { ok, text, usages, done, failures, sawSession, progress };
+    return { ok, text, usages, done, failures, sawSession, progress, violations };
+  }
+
+  /**
+   * The boundary of this attempt: the universe of this account, what its CLI needs, and a child environment without secrets.
+   * With `unrestricted` there is none, and the CLI runs as in 0.1 with what its own permission mode allows.
+   */
+  async #boundary(
+    accountEnv: Record<string, string | undefined>,
+  ): Promise<{ boundary?: TurnBoundary; env: Record<string, string | undefined> }> {
+    const { universes, confinement, accounts } = this.#o;
+    const { settings } = this.#s;
+    if (settings.universe.unrestricted) {
+      if (this.#s.universeFor !== this.#s.accountId) {
+        await universes.resolve({ ...settings.universe, cwd: settings.cwd });
+        this.#s.universeFor = this.#s.accountId;
+      }
+      return { env: accountEnv };
+    }
+    if (!confinement) {
+      throw new UniverseError("CONFINEMENT_UNAVAILABLE", "No Plug enforces the universe.");
+    }
+    const account = await accounts.get(this.#s.accountId);
+    const needs = await this.#runtime.boundary({
+      configDir: account.configDir,
+      env: accountEnv,
+      ...pick("permissionMode", settings.permissionMode),
+    });
+    if (this.#s.universe === undefined || this.#s.universeFor !== this.#s.accountId) {
+      // The folders of the other accounts are closed: the session needs its own account, not theirs.
+      const others = (await accounts.list())
+        .filter((a) => a.id !== this.#s.accountId)
+        .map((a) => a.configDir);
+      this.#s.universe = await universes.resolve({
+        ...settings.universe,
+        cwd: settings.cwd,
+        providerDomains: needs.domains,
+        protect: [this.#o.home, ...others],
+      });
+      this.#s.universeFor = this.#s.accountId;
+    }
+    const universe = needs.readOnly ? readOnlyUniverse(this.#s.universe) : this.#s.universe;
+    return {
+      boundary: { confinement, universe, needs: needs.needs },
+      env: scrubEnv(accountEnv),
+    };
+  }
+
+  /** Records what the boundary stopped. What the system could not block (a file created where it cannot deny) is removed. */
+  async #violation(
+    violation: UniverseViolation,
+    into: UniverseViolation[],
+    emit: (e: AgentEvent) => void,
+    at: () => string,
+  ): Promise<void> {
+    if (violation.via === "post-turn-check" && violation.kind === "file") {
+      await rm(violation.target, { recursive: true, force: true }).catch(() => undefined);
+    }
+    into.push(violation);
+    this.#o.universes.report(violation);
+    emit({ type: "universe.violation", at: at(), ...violation });
   }
 
   /** Why the current account cannot take a turn right now, if it cannot. */
@@ -674,6 +802,7 @@ class SessionImpl implements Session {
         ...pick("model", settings.model),
         ...pick("effort", settings.effort),
         ...pick("permissionMode", settings.permissionMode),
+        universe: settings.universe,
         createdAt: this.#s.createdAt,
         updatedAt: now,
       },

@@ -1,14 +1,18 @@
 import { homedir } from "node:os";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import {
   createFailureClassifier,
   findExecutable,
-  spawnLines,
+  installReadPaths,
+  spawnConfined,
   withBinOnPath,
   type AgentRuntime,
   type RuntimeEvent,
   type TurnInput,
 } from "@pinux/agents";
 import { randomUUID } from "node:crypto";
+import { identityFileFor } from "./files.js";
 import { CLAUDE_CODE } from "./provider.js";
 
 /** Options of the Claude Code runtime. */
@@ -19,6 +23,8 @@ export interface ClaudeRuntimeOptions {
 }
 
 const MAX_TOOL_OUTPUT = 20_000;
+/** Where, inside the account folder, the CLI keeps its temporary files when it runs inside a universe. */
+const TMP_FOLDER = "pinux-tmp";
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -35,6 +41,9 @@ export function buildClaudeArgs(input: TurnInput): string[] {
   if (input.model) args.push("--model", input.model);
   if (input.effort) args.push("--effort", input.effort);
   if (input.permissionMode) args.push("--permission-mode", input.permissionMode);
+  // Inside a universe the operating system is the boundary, and two sandboxes cannot nest: its own must be off, even when
+  // the person's settings turn it on, or every command would fail with `sandbox_apply: Operation not permitted`.
+  if (input.boundary) args.push("--settings", JSON.stringify({ sandbox: { enabled: false } }));
   // The CLI saves the system prompt with the session and does not change it when resuming.
   if (input.systemPrompt && !input.started) args.push("--append-system-prompt", input.systemPrompt);
   return args;
@@ -195,6 +204,34 @@ export function createClaudeRuntime(options: ClaudeRuntimeOptions = {}): AgentRu
     id: CLAUDE_CODE,
     newSessionId: () => randomUUID(),
     classify,
+    async boundary({ configDir, env }) {
+      const bin = await findExecutable("claude", {
+        override: options.bin ?? env["PINUX_CLAUDE_BIN"],
+        env,
+        home,
+      });
+      const mac = process.platform === "darwin";
+      return {
+        // The API, and the sign-in and its renewal.
+        domains: ["api.anthropic.com", "claude.ai", "platform.claude.com"],
+        needs: {
+          read: [
+            ...(bin ? await installReadPaths(bin) : []),
+            // macOS keeps the sign-in in the login keychain and reads the system preferences to find it.
+            ...(mac
+              ? [join(home, "Library", "Keychains"), join(home, "Library", "Preferences")]
+              : []),
+          ],
+          write: [
+            configDir,
+            identityFileFor(configDir, home),
+            join(configDir, TMP_FOLDER),
+            join(home, mac ? "Library/Caches" : ".cache", "claude-cli-nodejs"),
+          ],
+        },
+        readOnly: false,
+      };
+    },
     async *runTurn(input): AsyncGenerator<RuntimeEvent> {
       const bin = await findExecutable("claude", {
         override: options.bin ?? input.env["PINUX_CLAUDE_BIN"],
@@ -211,16 +248,38 @@ export function createClaudeRuntime(options: ClaudeRuntimeOptions = {}): AgentRu
         return;
       }
       const normalizer = new ClaudeStreamNormalizer();
-      const { lines, exit } = spawnLines({
-        command: bin,
-        args: buildClaudeArgs(input),
-        cwd: input.cwd,
-        env: withBinOnPath(input.env, bin),
-        input: input.prompt,
-        signal: input.signal,
-      });
+      // Its private temporary folder lives in the account folder, which the boundary lets it write.
+      const tmp = input.boundary
+        ? join(input.env["CLAUDE_CONFIG_DIR"] ?? join(home, ".claude"), TMP_FOLDER)
+        : undefined;
+      if (tmp) {
+        const made = await mkdir(tmp, { recursive: true }).then(
+          () => undefined,
+          (error: unknown) => (error instanceof Error ? error.message : String(error)),
+        );
+        if (made !== undefined) {
+          yield {
+            type: "failure",
+            message: `Could not prepare the temporary folder of claude: ${made}`,
+          };
+          yield { type: "done", ok: false, exitCode: null, signal: null, stderr: "" };
+          return;
+        }
+      }
+      const { lines, exit, violations } = await spawnConfined(
+        {
+          command: bin,
+          args: buildClaudeArgs(input),
+          cwd: input.cwd,
+          env: withBinOnPath(tmp ? { ...input.env, CLAUDE_CODE_TMPDIR: tmp } : input.env, bin),
+          input: input.prompt,
+          signal: input.signal,
+        },
+        input.boundary,
+      );
       for await (const line of lines) yield* normalizer.push(line);
       const end = await exit;
+      for (const violation of await violations()) yield { type: "violation", violation };
       if (end.spawnError)
         yield { type: "failure", message: `Could not run claude: ${end.spawnError}` };
       yield {

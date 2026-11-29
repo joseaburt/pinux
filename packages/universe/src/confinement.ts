@@ -45,6 +45,8 @@ export interface Confinement {
     universe: Universe,
     options?: { needs?: ConfinementNeeds },
   ): Promise<ConfinedSpawn>;
+  /** Frees what the Plug keeps running (proxies, log monitors). The harness calls it when it stops. */
+  dispose?(): Promise<void>;
 }
 
 /** Out Port: one Plug enforces the boundary on a process (Sandbox Runtime in 0.2). */

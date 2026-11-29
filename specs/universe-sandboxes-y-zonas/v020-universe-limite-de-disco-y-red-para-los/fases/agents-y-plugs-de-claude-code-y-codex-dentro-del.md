@@ -48,16 +48,27 @@ Sin universo definido, el de la carpeta de trabajo (P4). Lo prohibido falla y la
 
 Desde TypeScript, `agents.open({ provider: "claude-code", cwd })` ya trabaja dentro de su carpeta: si el agente intenta salir, el turno trae un evento `universe.violation` y sigue. Con `universe` se define otro. Es un **cambio de comportamiento respecto a la 0.1.0**, que se anota para las notas de migración.
 
+## Decisiones y resultado
+
+- **`OpenOptions.universe` acepta solo las opciones** (lo que acepta `Universes.resolve` sin `cwd`), no un universo ya resuelto: se guarda con la sesión y se vuelve a resolver al cambiar de cuenta. Así no queda un universo viejo con carpetas de cuentas que ya no tocan.
+- **Sin reglas de permisos en Claude Code** (el punto 3 del ADR 0003): la frontera sobre el proceso entero ya bloquea su herramienta de lectura (medido), así que solo cambiarían el texto de la negativa.
+- **Un modo de solo lectura de Codex se mantiene** recortando el universo a lectura (`readOnly` de `boundary()`), porque su sandbox propio va apagado.
+- **Se quitan del entorno del hijo** los nombres que parecen secretos (`TOKEN`, `KEY`, `SECRET`…) y los agentes de claves (`SSH_AUTH_SOCK`).
+- **Fallo encontrado con una prueba real:** `pinux chat` no terminaba en macOS porque Sandbox Runtime deja un proceso de registro vivo. El módulo Universe ahora apaga el Plug al parar el arnés.
+- **Prueba real (5 turnos, de 6 permitidos):** 4 con `claude` (`haiku`) y 1 con `codex`. Dentro de la carpeta funcionan (incluida la herramienta de Bash); el canario y `~/.ssh` fallan con `Operation not permitted`; `curl` a un host no permitido recibe `403`; el proceso termina solo.
+- **No verificado:** Claude Code y Codex reales en Linux (la CI lo cubre con CLI falsos en Ubuntu 24.04, y el sandbox no arranca en 26.04).
+- **Cambio de comportamiento respecto a 0.1.0:** `pinux chat` y `agents.open` quedan confinados a su carpeta. Va a las notas de migración de la fase 8.
+
 ## Tareas
 
-- [ ] `OpenOptions.universe`, guardado con la sesión y mantenido en `resume` y en el relevo
-- [ ] Ampliar el Port `AgentRuntime` (necesidades del Plug y universo en `TurnInput`) y su suite de contrato
-- [ ] Plug de Claude Code: `--settings` con sandbox y permisos según el universo, y sus necesidades según el ADR
-- [ ] Plug de Codex: `sandbox_mode` y `writable_roots` según el universo, sin ampliar nunca, y sus necesidades
-- [ ] Servicio: resolver, comprobar `available()`, envolver con `Confinement` y fallar cerrado antes de tocar la cuenta
-- [ ] Evento `universe.violation` en el turno y lista en `TurnResult`; `classify` nunca lo trata como cuota
-- [ ] Ampliar la limpieza del entorno del hijo
-- [ ] Tests de integración con CLI falsos dentro de `Confinement` real, incluido el canario y el relevo
-- [ ] Prueba a mano con `claude` real (máximo 6 turnos) y anotar el coste
-- [ ] Anotar el cambio de comportamiento para las notas de migración (`docs/releases/v0.2.0.md`, borrador)
-- [ ] *Changeset* y commit, PR e integración; mover la fase a `revision`
+- [x] `OpenOptions.universe`, guardado con la sesión y mantenido en `resume` y en el relevo
+- [x] Ampliar el Port `AgentRuntime` (necesidades del Plug y universo en `TurnInput`) y su suite de contrato
+- [x] Plug de Claude Code: `--settings` con sandbox y permisos según el universo, y sus necesidades según el ADR
+- [x] Plug de Codex: `sandbox_mode` y `writable_roots` según el universo, sin ampliar nunca, y sus necesidades
+- [x] Servicio: resolver, comprobar `available()`, envolver con `Confinement` y fallar cerrado antes de tocar la cuenta
+- [x] Evento `universe.violation` en el turno y lista en `TurnResult`; `classify` nunca lo trata como cuota
+- [x] Ampliar la limpieza del entorno del hijo
+- [x] Tests de integración con CLI falsos dentro de `Confinement` real, incluido el canario y el relevo
+- [x] Prueba a mano con `claude` real (máximo 6 turnos) y anotar el coste
+- [x] Anotar el cambio de comportamiento para las notas de migración (`docs/releases/v0.2.0.md`, borrador)
+- [x] *Changeset* y commit, PR e integración; mover la fase a `revision`

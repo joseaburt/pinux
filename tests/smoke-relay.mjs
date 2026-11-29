@@ -11,6 +11,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { AccountPoolPort, AccountsPort, accountsModule } from "@pinux/accounts";
 import { agentsModule, AgentsPort } from "@pinux/agents";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
 import { claudeCode } from "@pinux/claude-code";
 import { codex } from "@pinux/codex";
 import { Harness } from "@pinux/harness";
@@ -33,8 +35,8 @@ const home = await mkdtemp(join(tmpdir(), "pinux-relay-home-"));
 const cwd = await mkdtemp(join(tmpdir(), "pinux-relay-cwd-"));
 const harness = await Harness.create({
   home,
-  modules: [accountsModule(), agentsModule()],
-  plugs: [claudeCode(), codex()],
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), codex(), await nodeUniverse(), universeSrt()],
 });
 const tokens = (usage) =>
   Object.values(usage).reduce(

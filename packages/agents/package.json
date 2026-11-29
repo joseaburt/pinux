@@ -39,6 +39,7 @@
   "dependencies": {
     "@pinux/accounts": "workspace:*",
     "@pinux/harness": "workspace:*",
+    "@pinux/universe": "workspace:*",
     "zod": "^4.6.7"
   }
 }
