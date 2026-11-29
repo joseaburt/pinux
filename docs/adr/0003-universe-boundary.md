@@ -46,7 +46,7 @@ The plan expected both at once: `srt` outside and the CLI's sandbox inside as a 
    - Codex: `-s danger-full-access`. Codex itself describes this mode as meant for "environments that are externally sandboxed".
 
    With `--dangerously-skip-universe` (no boundary), the v0.1 behaviour comes back: Codex gets its most restrictive equivalent sandbox.
-3. **The second layer is the CLI's permission rules, where they exist.**
+3. **The second layer is the CLI's permission rules, where they exist.** *(Not added in 0.2.0: the whole-process boundary already blocks Claude Code's Read tool, so the rules would only change the text of the refusal.)*
    - Claude Code gets `permissions.deny` for `Read`, `Edit` and `Write` outside the universe and on protected paths. The model sees a clear refusal before the OS has to block it.
    - Codex has no in-process rules that work without its sandbox, so it has only the outer boundary. The docs say so.
 4. **Each provider Plug declares what its CLI needs to start:**
