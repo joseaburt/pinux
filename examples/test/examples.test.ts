@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { createEventBus } from "@pinux/harness";
 import { FAKE_CLAUDE_BIN, FakeCli, type FakeTurn } from "@pinux/testkit";
@@ -107,7 +107,18 @@ describe("examples", () => {
     const a = await claudeFolder("one");
     const b = await claudeFolder("two");
     await claude.script([turn("ok"), turn("PINEAPPLE")]);
-    const out = await example("02-chat-with-relay.ts", ["--a", a, "--b", b]);
+    // The example runs inside its universe: the fake program, Node and the fake's own files are folders it must be let into.
+    const zone = (path: string, level: string): string[] => ["--zone", `${path}:${level}`];
+    const out = await example("02-chat-with-relay.ts", [
+      "--a",
+      a,
+      "--b",
+      b,
+      ...zone(dirname(dirname(await realpath(process.execPath))), "read"),
+      ...zone(dirname(await realpath(FAKE_CLAUDE_BIN)), "read"),
+      ...zone(join(root, "bin"), "read"),
+      ...zone(claude.dir, "read-write"),
+    ]);
     expect(out).toContain(
       "(Switched account: claude-code-a → claude-code-b. This reply may be slower and use more tokens.)",
     );
