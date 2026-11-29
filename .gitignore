@@ -1,10 +1,51 @@
 # Estado de la app Agent Kanban (conversaciones, skills, issues, evidencias de QA).
-# Vive fuera de git; `specs/` y `startup/` SÍ se versionan.
+# Vive fuera de git; `specs/` SÍ se versiona.
 .agent-kanban/
 
 # Agent Kanban: the board's event log and backups stay local (the rest of specs/ travels with the feature)
 specs/.events.jsonl
 specs/.backups/
+
+# Agent Kanban: the startup profile (company, brand, marketing plan, campaign chats) is private business data and this repo is
+# public. The app keeps using the folder locally.
+startup/
+
+# Third-party skills the app installed on 2026-11-29 (AI Maestro and others). Their licences are not reviewed, so they stay out of the
+# repo. The skills of this project (crear-skill, orchestrate, sdd) are tracked and are not listed here.
+.claude/skills/agent-evaluation/
+.claude/skills/agent-management/
+.claude/skills/agent-manager-skill/
+.claude/skills/agent-memory-mcp/
+.claude/skills/agent-memory-systems/
+.claude/skills/agent-messaging/
+.claude/skills/agent-tool-builder/
+.claude/skills/ai-agents-architect/
+.claude/skills/autonomous-agent-patterns/
+.claude/skills/context-window-management/
+.claude/skills/conversation-memory/
+.claude/skills/deep-research/
+.claude/skills/dispatching-parallel-agents/
+.claude/skills/docs-search/
+.claude/skills/emerging-techniques-long-context/
+.claude/skills/evaluation-lm-evaluation-harness/
+.claude/skills/graph-query/
+.claude/skills/langfuse/
+.claude/skills/llm-app-patterns/
+.claude/skills/llm-evaluation/
+.claude/skills/memory-search/
+.claude/skills/multimodal-whisper/
+.claude/skills/parallel-agents/
+.claude/skills/planning/
+.claude/skills/prompt-caching/
+.claude/skills/prompt-engineer/
+.claude/skills/prompt-engineering/
+.claude/skills/prompt-engineering-guidance/
+.claude/skills/prompt-engineering-instructor/
+.claude/skills/prompt-engineering-outlines/
+.claude/skills/prompt-engineering-patterns/
+.claude/skills/rag-engineer/
+.claude/skills/rag-implementation/
+.claude/skills/voice-ai-development/
 
 # Secretos y entorno local (cópialos a los worktrees con `.worktreeinclude`)
 .env
