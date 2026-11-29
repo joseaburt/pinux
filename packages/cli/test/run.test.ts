@@ -67,8 +67,14 @@ const io = (input = "", extra: Partial<Io> = {}): Io => ({
   columns: 80,
   ...extra,
 });
+/** `chat` runs with no boundary here: the fake CLIs live in folders the boundary hides. The boundary has its own tests. */
+const unbounded = (args: string[]): string[] =>
+  args.includes("chat")
+    ? [...args, "--dangerously-skip-universe", "--reason", "tests with fake CLIs"]
+    : args;
+
 const pinux = (args: string[], input = "", extra: Partial<Io> = {}): Promise<number> =>
-  run(["--home", join(root, "pinux"), ...args], io(input, extra));
+  run(["--home", join(root, "pinux"), ...unbounded(args)], io(input, extra));
 
 async function account(name: string): Promise<string> {
   const dir = join(home, `.claude-${name}`);
@@ -253,7 +259,7 @@ describe("run: chat, usage and sessions", () => {
       ok("after"),
     ]);
     const stdin = new Readable({ read() {} });
-    const done = run(["--home", join(root, "pinux"), "chat"], io("", { stdin }));
+    const done = run(["--home", join(root, "pinux"), ...unbounded(["chat"])], io("", { stdin }));
     stdin.push("long task\n");
     await new Promise((r) => setTimeout(r, 700));
     process.emit("SIGINT");
@@ -268,7 +274,10 @@ describe("run: chat, usage and sessions", () => {
   it("leaves the chat on Ctrl+C at the prompt", async () => {
     await account("work");
     const stdin = new Readable({ read() {} });
-    const done = run(["--home", join(root, "pinux"), "chat"], io("", { stdin, isTTY: true }));
+    const done = run(
+      ["--home", join(root, "pinux"), ...unbounded(["chat"])],
+      io("", { stdin, isTTY: true }),
+    );
     await new Promise((r) => setTimeout(r, 400));
     process.emit("SIGINT");
     expect(await done).toBe(0);

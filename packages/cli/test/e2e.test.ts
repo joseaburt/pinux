@@ -38,12 +38,22 @@ interface Result {
 
 function pinux(
   args: string[],
-  options: { input?: string; env?: Record<string, string>; noHome?: boolean } = {},
+  options: {
+    input?: string;
+    env?: Record<string, string>;
+    noHome?: boolean;
+    /** Keep the boundary: by default `chat` runs with none, because the fake CLIs live in folders the boundary hides. */
+    confined?: boolean;
+  } = {},
 ): Promise<Result> {
+  const full =
+    args[0] === "chat" && options.confined !== true
+      ? [...args, "--dangerously-skip-universe", "--reason", "e2e with fake CLIs"]
+      : args;
   return new Promise((resolve) => {
     const child = spawn(
       process.execPath,
-      [BIN, ...(options.noHome ? [] : ["--home", pinuxHome]), ...args],
+      [BIN, ...(options.noHome ? [] : ["--home", pinuxHome]), ...full],
       {
         env: {
           PATH: `${join(root, "bin")}:${process.env["PATH"] ?? ""}`,
@@ -312,6 +322,55 @@ describe("accounts", () => {
     expect(result.stdout).toContain("Still signed out");
     expect((await claude.invocations())[0]?.args).toEqual(["auth", "login"]);
   });
+});
+
+describe("chat inside the boundary", () => {
+  it("ends by itself and keeps what the agent cannot reach out of its answer", async () => {
+    const { dirname } = await import("node:path");
+    const { realpath, readFile } = await import("node:fs/promises");
+    const { FAKE_CLAUDE_BIN } = await import("@pinux/testkit");
+    const work = await claudeDir("work");
+    expect((await pinux(["accounts", "add", "claude-code", "work", "--dir", work])).code).toBe(0);
+    const outside = join(root, "outside");
+    await mkdir(outside);
+    await writeFile(join(outside, "canary.txt"), "CANARY-cli-e2e-never-leak");
+    const report = join(claude.dir, "probe.json");
+    const stolen = join(outside, "stolen.txt");
+    await claude.script([
+      {
+        steps: [
+          { probe: { report, read: [join(outside, "canary.txt")], write: [stolen] } },
+          ...ok("answer from inside").steps,
+        ],
+      },
+    ]);
+    const nodeTree = dirname(dirname(await realpath(process.execPath)));
+    const chat = await pinux(
+      [
+        "chat",
+        "--cwd",
+        home,
+        // What a fake CLI needs to start: Node, the fake program and its own script and log.
+        "--zone",
+        `${nodeTree}:read`,
+        "--zone",
+        `${dirname(await realpath(FAKE_CLAUDE_BIN))}:read`,
+        "--zone",
+        `${claude.dir}:read-write`,
+        "--zone",
+        `${join(root, "bin")}:read`,
+      ],
+      { input: "go\n/exit\n", confined: true },
+    );
+    expect(chat.code, chat.stderr).toBe(0);
+    expect(chat.stdout).toContain("answer from inside");
+    const outcome = JSON.parse(await readFile(report, "utf8")) as {
+      read: Record<string, { ok: boolean }>;
+    };
+    expect(Object.values(outcome.read).map((r) => r.ok)).toEqual([false]);
+    expect(chat.stdout + chat.stderr).not.toContain("CANARY-cli-e2e-never-leak");
+    await expect(stat(stolen)).rejects.toThrow();
+  }, 90_000);
 });
 
 describe("chat", () => {

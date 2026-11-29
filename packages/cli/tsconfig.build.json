@@ -22,6 +22,12 @@
     },
     {
       "path": "../codex/tsconfig.build.json"
+    },
+    {
+      "path": "../universe/tsconfig.build.json"
+    },
+    {
+      "path": "../universe-srt/tsconfig.build.json"
     }
   ]
 }
