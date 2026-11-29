@@ -5,13 +5,6 @@
   "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
   "fases": [
     {
-      "id": "documentacion-ejemplos-y-prueba-real",
-      "title": "Documentación, ejemplos y prueba real",
-      "status": "pending",
-      "createdAt": "2026-11-28T20:39:59.762Z",
-      "movedAt": "2026-11-28T20:39:59.762Z"
-    },
-    {
       "id": "cierre-de-la-020-release-y-build-in-public",
       "title": "Cierre de la 0.2.0: release y build in public",
       "status": "pending",
@@ -59,8 +52,15 @@
       "status": "revision",
       "createdAt": "2026-11-28T20:39:59.549Z",
       "movedAt": "2026-11-29T09:20:37.489Z"
+    },
+    {
+      "id": "documentacion-ejemplos-y-prueba-real",
+      "title": "Documentación, ejemplos y prueba real",
+      "status": "revision",
+      "createdAt": "2026-11-28T20:39:59.762Z",
+      "movedAt": "2026-11-29T10:05:12.214Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-29T09:20:37.489Z"
+  "updatedAt": "2026-11-29T10:05:12.214Z"
 }

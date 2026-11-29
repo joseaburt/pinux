@@ -1,0 +1,1 @@
+Aplazados en la auditoría del 2026-11-29: Universes.check y assert no las llama nadie fuera del paquete. Volver a ellos cuando Memory (0.3.0) o una persona los pida: show para ver el universo resuelto con su origen, check para preguntar si una ruta vale, init para crear .pinux/universe.json.

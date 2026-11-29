@@ -2,3 +2,11 @@ packages:
   - "packages/*"
   - "examples"
   - "tests"
+
+# The only advisory we accept, and why: Sandbox Runtime (a beta dependency pinned to one version) depends on zod 3.25, and
+# GHSA-mrhx-c7xc-m3w5 (memory use on oversized collections) has no 3.x fix. What it validates is the sandbox config built by
+# @pinux/universe-srt, whose lists come from a project file that is capped at 64 KiB and checked first by our own zod 4. Forcing
+# zod 4 into a beta dependency we did not test with it is the greater risk. Review when Sandbox Runtime moves to zod 4.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-mrhx-c7xc-m3w5

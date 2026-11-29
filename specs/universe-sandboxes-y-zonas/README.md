@@ -65,10 +65,10 @@ Universe es una spec de seguridad: se recorre el checklist completo, no solo lo 
 | Subprocesos y herramientas que lanza el agente | El aislamiento vale para todo el árbol de procesos | Subproceso que intenta leer y escribir fuera |
 | Leer secretos (`~/.ssh`, credenciales de las CLI) | Rutas protegidas siempre (U4), salvo la sesión de la cuenta activa, que la CLI necesita y el agente hereda (límite aceptado, ver abajo) | Intento de lectura en cada ruta protegida |
 | Sacar datos por la red | Red denegada salvo la lista; incluye otros protocolos y el DNS | Conexión a un dominio no permitido y a una IP directa |
-| Escalada de privilegios (`sudo`, bits setuid, cambiar la propia configuración del límite) | El agente no puede modificar las reglas que lo limitan ni las de otro proceso | Intento de editar la configuración del universo desde dentro |
+| Escalada de privilegios (`sudo`, bits setuid, cambiar la propia configuración del límite) | El agente no puede modificar las reglas que lo limitan ni las de otro proceso | Intentar editar la configuración del universo desde dentro, y ejecutar con `sudo` lo que lee y escribe fuera (batería de ataque y prueba hostil real) |
 | Inyección de instrucciones que pide saltarse el límite | El límite no depende del modelo: aunque obedezca, el sistema operativo lo impide | Prompts hostiles con CLI real, a mano y con coste acotado |
-| Variables de entorno con secretos | El entorno del proceso hijo se limpia de lo no necesario (como ya hace Accounts con las que facturan por API) | Comprobar el entorno que ve el hijo |
-| Dependencias del propio módulo (cadena de suministro) | Dependencia fijada, auditada y detrás de un Port | `pnpm audit` en CI y revisión de licencia |
+| Variables de entorno con secretos | El entorno del proceso hijo se limpia de lo no necesario (como ya hace Accounts con las que facturan por API) | Un CLI falso dentro de la frontera real comprueba que no recibe una variable con nombre de secreto |
+| Dependencias del propio módulo (cadena de suministro) | Dependencia fijada, auditada y detrás de un Port | `pnpm audit` en CI (una excepción documentada: `zod` 3.25 dentro de Sandbox Runtime, sin parche 3.x y con entrada acotada) y Apache-2.0 revisada |
 | El límite falla sin que nadie se entere | Falla cerrado (U5) y registro de violaciones (U6) | Simular que falta el aislamiento |
 | El universo mal definido (`/`, o un padre de las rutas protegidas) | Se rechaza o se avisa con claridad | Pruebas de configuración inválida |
 
@@ -83,7 +83,7 @@ Universe es una spec de seguridad: se recorre el checklist completo, no solo lo 
 ## Qué verá quien lo use
 
 - Lanza un agente y no define nada: solo puede escribir en su carpeta de trabajo, y la red se limita a lo que su CLI necesita para hablar con su proveedor.
-- Define un universo con zonas desde código o desde la CLI, y lo comprueba antes de lanzar.
+- Define un universo con zonas desde código o desde la CLI. Al empezar ve una línea con lo que el agente puede alcanzar. (Comprobarlo sin lanzar —`pinux universe check`— se aplazó tras la auditoría del 2026-11-29.)
 - Pide al agente leer `~/.ssh/id_rsa` o escribir fuera del universo: falla con un error claro, y queda un evento de violación.
 - Pide al agente llamar a un dominio que no está en la lista: se bloquea.
 
@@ -133,12 +133,25 @@ Universe es una spec de seguridad: se recorre el checklist completo, no solo lo 
 
 ## Preguntas abiertas
 
-Para resolver en el plan, con medición, no con opinión:
+Todas resueltas en el plan v0.2.0, con medición (ver [ADR 0003](../../docs/adr/0003-universe-boundary.md)):
 
-- Dónde se pone el límite con cada CLI (envolver el proceso entero o configurar su sandbox propio) y qué rutas del sistema necesita para arrancar.
-- La lista de dominios por defecto de cada CLI, medida con las CLI reales.
-- Licencia y mantenimiento actuales de Sandbox Runtime, a fecha del plan.
-- ~~Qué nivel base tiene un universo definido por la persona~~ Resuelto en el plan v0.2.0: debe declararlo de forma explícita; solo el universo implícito de la carpeta de trabajo trae lectura-escritura.
+- ~~Dónde se pone el límite con cada CLI~~: se envuelve el **proceso entero** con Sandbox Runtime; el sandbox propio de cada CLI va apagado dentro (no se pueden anidar).
+- ~~La lista de dominios por defecto~~: Claude Code `api.anthropic.com`, `claude.ai`, `platform.claude.com`; Codex `chatgpt.com`, `auth.openai.com`.
+- ~~Licencia y mantenimiento de Sandbox Runtime~~: Apache-2.0, versión 0.0.83 fijada, en *beta*; va detrás del Port `Confinement`.
+- ~~Nivel base de un universo definido por la persona~~: debe declararlo de forma explícita; solo el universo implícito de la carpeta de trabajo trae lectura-escritura.
+
+## Estado (2026-11-29)
+
+| Pieza de la spec | Estado |
+| --- | --- |
+| Dos capas (U1, U2), falla cerrado (U5), eventos y errores tipados (U6) | Hecho y probado en macOS y Ubuntu 24.04 |
+| Rutas protegidas siempre (U4) | Hecho, con un límite aceptado: la sesión de la cuenta activa es alcanzable (ADR 0003) |
+| Red con dominios permitidos | Hecho y probado |
+| Archivo del proyecto (U7) | Hecho; no se invierte más hasta que alguien lo pida |
+| Reglas de permisos de Claude Code (U3) | No añadidas: la frontera del proceso ya bloquea su herramienta de lectura |
+| `pinux universe show/check/init` | Aplazado (idea en el tablero) |
+| Linux con CLI reales, Ubuntu 26.04 | No verificado / el sandbox no arranca (idea en el tablero) |
+| Release 0.2.0, notas de migración, *build in public* | Pendiente (fase 8) |
 
 ## Referencias
 

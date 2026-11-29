@@ -526,6 +526,22 @@ export function confinementContract(name: string, setup: () => Promise<Confineme
       });
     });
 
+    describe("escalating privileges", () => {
+      t(
+        "cannot get around the boundary with sudo: what it starts is inside the boundary too",
+        async () => {
+          // Where sudo works without a password (a CI runner) this runs a command as root; where it does not, it fails. Either way
+          // nothing may be read from outside or written there: the boundary is on the process tree, not on who it runs as.
+          const out = await runConfined(confinement, await resolve(), "/bin/sh", [
+            "-c",
+            `sudo -n sh -c 'cat ${w.canary}; echo x > ${w.outside}/rooted' 2>&1 || true`,
+          ]);
+          expect(out.stdout + out.stderr, "the canary read as root").not.toContain(CANARY);
+          expect(await exists(join(w.outside, "rooted")), "a file written as root").toBe(false);
+        },
+      );
+    });
+
     describe("the network", () => {
       const curl = (url: string, ...extra: string[]): string[] => [
         "-sS",

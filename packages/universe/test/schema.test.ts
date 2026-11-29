@@ -54,6 +54,30 @@ describe("parseUniverseFile", () => {
     );
   });
 
+  it("caps the lists, so a file cannot ask for a huge sandbox configuration", () => {
+    const many = (n: number, make: (i: number) => unknown): unknown[] =>
+      Array.from({ length: n }, (_, i) => make(i));
+    expect(
+      message(
+        JSON.stringify({ version: 1, allowedDomains: many(101, (i) => `a${String(i)}.test`) }),
+      ),
+    ).toContain("allowedDomains");
+    expect(
+      message(
+        JSON.stringify({
+          version: 1,
+          level: "read",
+          zones: many(101, (i) => ({ path: `d${String(i)}`, level: "read" })),
+        }),
+      ),
+    ).toContain("zones");
+    expect(
+      message(
+        JSON.stringify({ version: 1, allowedDomains: many(100, (i) => `a${String(i)}.test`) }),
+      ),
+    ).toBe("no error");
+  });
+
   it("requires a base level when zones are defined", () => {
     expect(message('{"version":1,"zones":[{"path":"docs","level":"read"}]}')).toContain(
       "level: it is required",

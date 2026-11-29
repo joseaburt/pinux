@@ -29,6 +29,8 @@ export interface FakeInvocation {
     CODEX_HOME: string | null;
     hasAnthropicKey: boolean;
     hasOpenaiKey: boolean;
+    /** Whether `PINUX_TEST_TOKEN`, a variable whose name looks like a secret, reached the process. */
+    hasSecretLike: boolean;
     /** The proxy and the certificate file the process was started with, to check what a boundary hands over. */
     httpsProxy: string | null;
     codexCaCertificate: string | null;
