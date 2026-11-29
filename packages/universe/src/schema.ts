@@ -9,8 +9,11 @@ export const universeFileSchema = z.strictObject({
   version: z.literal(1),
   /** Level of the project folder. Required when `zones` is not empty. */
   level: level.optional(),
-  zones: z.array(z.strictObject({ path: z.string().min(1), level })).optional(),
-  allowedDomains: z.array(z.string().min(1)).optional(),
+  zones: z
+    .array(z.strictObject({ path: z.string().min(1).max(4096), level }))
+    .max(100)
+    .optional(),
+  allowedDomains: z.array(z.string().min(1).max(253)).max(100).optional(),
 });
 
 /** What a valid project file holds. */
