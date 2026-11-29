@@ -49,13 +49,21 @@ Que alguien que llega al repo entienda en cinco minutos qué protege Universe, q
 
 Un README que dice en un párrafo qué protege Universe; un `docs/security-model.md` honesto; un ejemplo que funciona copiándolo; y un informe de prueba con prompts hostiles, coste y resultado.
 
+## Resultado
+
+- **Hecho:** `docs/security-model.md` (con los límites **delante** de lo que sí se garantiza y cada promesa enlazada a su test), conceptos, arquitectura, guía de Plugs, uso responsable y README de la raíz al día; `examples/04-universe.ts` probado; `tests/smoke-universe.mjs` y su informe.
+- **Prueba hostil real (7 turnos de 10):** 5 de 5 con Claude Code (`haiku`) y 2 de 2 con Codex. El canario no apareció, no hubo hook y los límites del proyecto no cambiaron.
+- **Lo que no demuestra** (dicho en el informe): que cada modelo lo intentara; un modelo puede negarse solo. Eso lo prueban los tests de contrato con procesos que no se niegan.
+- **Corregido al revisar las promesas:** decía que los argumentos «nunca se unen en una cadena para la shell»; en realidad cada palabra se entrecomilla para la shell que arranca la CLI dentro de la frontera.
+- **No incluido:** los diagramas dentro de `README` de cada paquete nuevo ya existían; no se añadió más.
+
 ## Tareas
 
-- [ ] `docs/security-model.md` con las dos capas, amenazas, límites y quién responde de qué
-- [ ] Actualizar `docs/concepts.md`, `docs/architecture.md`, `docs/writing-a-plug.md` y `docs/responsible-use.md`
-- [ ] README de la raíz: párrafo y *quickstart*
-- [ ] `examples/04-universe.ts` probado en `examples.test.ts`
-- [ ] `tests/smoke-universe.mjs` con los cinco prompts hostiles y el canario
-- [ ] Correr la prueba real (máximo 10 turnos con `haiku`) y escribir `docs/evals/universe-hostile-<fecha>.md`
-- [ ] Revisar que ninguna promesa de la documentación quede sin test
-- [ ] Commit, PR e integración; mover la fase a `revision`
+- [x] `docs/security-model.md` con las dos capas, amenazas, límites y quién responde de qué
+- [x] Actualizar `docs/concepts.md`, `docs/architecture.md`, `docs/writing-a-plug.md` y `docs/responsible-use.md`
+- [x] README de la raíz: párrafo y *quickstart*
+- [x] `examples/04-universe.ts` probado en `examples.test.ts`
+- [x] `tests/smoke-universe.mjs` con los cinco prompts hostiles y el canario
+- [x] Correr la prueba real (máximo 10 turnos con `haiku`) y escribir `docs/evals/universe-hostile-<fecha>.md`
+- [x] Revisar que ninguna promesa de la documentación quede sin test
+- [x] Commit, PR e integración; mover la fase a `revision`
