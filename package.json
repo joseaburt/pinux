@@ -24,7 +24,8 @@
     "prepare": "husky",
     "smoke:real": "pnpm --filter @pinux/integration-tests smoke:real",
     "eval:relay": "node packages/agents/evals/relay-continuation/run.mjs",
-    "smoke:relay": "pnpm --filter @pinux/integration-tests smoke:relay"
+    "smoke:relay": "pnpm --filter @pinux/integration-tests smoke:relay",
+    "smoke:universe": "pnpm --filter @pinux/integration-tests smoke:universe"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

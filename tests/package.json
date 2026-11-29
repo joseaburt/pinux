@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "smoke:real": "node smoke-real.mjs",
-    "smoke:relay": "node smoke-relay.mjs"
+    "smoke:relay": "node smoke-relay.mjs",
+    "smoke:universe": "node smoke-universe.mjs"
   },
   "dependencies": {
     "@pinux/accounts": "workspace:*",
