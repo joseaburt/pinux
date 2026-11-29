@@ -191,6 +191,7 @@ describe("the project file", () => {
     await projectFile(w.project, { version: 1, allowedDomains: ["https://x.example"] });
     const r = await fails(w.universes.resolve({ cwd: w.project }));
     expect(r.message).toContain("allowedDomains.0");
+    expect(r.message).toContain("universe.json");
   });
 
   it("must be a regular file of a sensible size", async () => {

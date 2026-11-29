@@ -22,7 +22,7 @@ El límite de seguridad del harness: un agente lanzado con `base-harness` solo v
 Una persona con Claude Code ya configurado en `pinux`:
 
 1. `pinux chat` en un proyecto: el agente trabaja como antes, pero no puede escribir fuera de la carpeta ni leer `~/.ssh`. Si lo intenta, la acción falla, el agente sigue y la terminal muestra una línea `blocked: read ~/.ssh/id_rsa (protected path)`.
-2. `.pinux/universe.json` en el proyecto define zonas (`docs/` solo lectura, `vendor/` invisible) y dominios (`registry.npmjs.org`). `pinux universe check` dice qué vale y por qué, sin lanzar nada.
+2. `.pinux/universe.json` en el proyecto define zonas (`docs/` solo lectura, `vendor/` invisible) y dominios (`registry.npmjs.org`). Al empezar, `pinux chat` imprime una línea con el universo y avisa de los dominios que vienen del archivo del proyecto y de los demasiado amplios (por ejemplo `github.com`).
 3. `pinux chat --zone ../shared:read --allow-domain api.github.com` amplía el universo solo para esa sesión.
 4. `pinux chat --dangerously-skip-universe` lanza sin límite, con un aviso en rojo cada vez.
 5. Lo mismo desde TypeScript (`examples/04-universe.ts`).
@@ -88,6 +88,10 @@ flowchart LR
 ```
 
 *Qué muestra: las dos capas de defensa. Si una falla, la otra sigue bloqueando.*
+
+## Recorte de la fase 6 (auditoría del 2026-11-29)
+
+Una auditoría de lo construido hasta la fase 5 encontró que `Universes.check` y `assert` no las llama nadie fuera del paquete, y que el archivo del proyecto y los tres niveles por zona no los ha pedido nadie todavía. Decisión de la persona: **recortar la fase 6**. No entran en la 0.2.0 `pinux universe show`, `check` ni `init` (quedan anotados como idea en el tablero, para cuando Memory los pida). El archivo `.pinux/universe.json` **se queda como está** (ya está hecho y probado) pero no se invierte más en él, y `check`/`assert` no reciben más baterías.
 
 ## Orden y dependencias entre fases
 

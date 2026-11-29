@@ -100,6 +100,7 @@ describe("turns", () => {
     const events = await collect(turn);
     expect(kinds(events)).toEqual([
       "turn.started",
+      "universe.ready",
       "text.delta",
       "text.completed",
       "tool.started",

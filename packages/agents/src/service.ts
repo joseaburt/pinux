@@ -139,6 +139,7 @@ export class AgentsService implements Agents {
       createdAt: this.#now().toISOString(),
       title: "",
     });
+    await session.prepare();
     this.#o.events.emit("agents.session.opened", {
       provider: options.provider,
       account: lease.accountId,
@@ -173,7 +174,7 @@ export class AgentsService implements Agents {
     const record = remembered?.record;
     const universe = options.universe ?? record?.universe ?? {};
     await this.#requireBoundary(universe);
-    return new SessionImpl(this.#o, runtime, {
+    const resumed = new SessionImpl(this.#o, runtime, {
       accountId: ref.accountId,
       pinned: false,
       sessionId: ref.sessionId,
@@ -190,6 +191,8 @@ export class AgentsService implements Agents {
       createdAt: record?.createdAt ?? this.#now().toISOString(),
       title: record?.title ?? "",
     });
+    await resumed.prepare();
+    return resumed;
   }
 
   async list(): Promise<SessionRecord[]> {
@@ -278,6 +281,8 @@ interface SessionState {
   /** The universe resolved for `universeFor`. It is built again when the session moves to another account. */
   universe?: Universe;
   universeFor?: string;
+  /** The universe the caller was last told about, so `universe.ready` is sent once per universe. */
+  announced?: Universe;
 }
 
 /** What one run of the CLI left behind. */
@@ -305,6 +310,12 @@ class SessionImpl implements Session {
     this.#o = options;
     this.#runtime = runtime;
     this.#s = state;
+  }
+
+  /** Resolves the universe now, so a bad file or a system that cannot confine fails before the first message. */
+  async prepare(): Promise<void> {
+    const { env } = await this.#o.accounts.processEnv(this.#s.accountId);
+    await this.#boundary(env);
   }
 
   get ref(): SessionRef {
@@ -490,6 +501,10 @@ class SessionImpl implements Session {
     try {
       const { env: accountEnv } = await this.#o.accounts.processEnv(this.#s.accountId);
       const { boundary, env } = await this.#boundary(accountEnv);
+      if (this.#s.universe && this.#s.announced !== this.#s.universe) {
+        this.#s.announced = this.#s.universe;
+        emit({ type: "universe.ready", at: at(), universe: this.#s.universe });
+      }
       const input = {
         env,
         ...(boundary ? { boundary } : {}),
@@ -579,8 +594,8 @@ class SessionImpl implements Session {
     const { universes, confinement, accounts } = this.#o;
     const { settings } = this.#s;
     if (settings.universe.unrestricted) {
-      if (this.#s.universeFor !== this.#s.accountId) {
-        await universes.resolve({ ...settings.universe, cwd: settings.cwd });
+      if (this.#s.universeFor !== this.#s.accountId || this.#s.universe === undefined) {
+        this.#s.universe = await universes.resolve({ ...settings.universe, cwd: settings.cwd });
         this.#s.universeFor = this.#s.accountId;
       }
       return { env: accountEnv };

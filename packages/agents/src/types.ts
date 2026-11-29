@@ -1,5 +1,5 @@
 import type { TokenCounts, TokenUsage } from "@pinux/accounts";
-import type { ResolveInput, UniverseViolation } from "@pinux/universe";
+import type { ResolveInput, Universe, UniverseViolation } from "@pinux/universe";
 
 /** What the CLI is allowed to do. Passed to the CLI as it is: the harness adds no limit of its own in 0.1. */
 export type PermissionMode = "plan" | "acceptEdits" | "bypassPermissions";
@@ -90,6 +90,8 @@ export type AgentEvent =
       reason: "limit" | "billing" | "paused" | "cooldown" | "signed-out" | "disabled";
       continuity: "session-moved" | "forked" | "fresh-start";
     }
+  /** The universe this session runs in. First thing of the first turn, and again when the session moves to another account. */
+  | { type: "universe.ready"; at: string; universe: Universe }
   /** The boundary stopped something the agent tried. The turn goes on: the tool just failed. */
   | ({ type: "universe.violation"; at: string } & UniverseViolation)
   | { type: "turn.completed"; at: string; text: string; durationMs: number }
