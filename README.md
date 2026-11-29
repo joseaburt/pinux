@@ -41,6 +41,18 @@ Switched account: claude-code-work → claude-code-personal. This reply may be s
 PINEAPPLE
 ```
 
+Since 0.2.0 the agent runs **inside a universe**: the folder you start in, with the network open only to its provider. The operating
+system enforces it, and `pinux` says what it stops:
+
+```text
+universe: ~/proj (read-write) · 0 zones · network: provider only
+blocked: read ~/.ssh/id_rsa
+blocked: network example.com:443 — allow it with --allow-domain example.com
+```
+
+Open one more folder with `--zone ../shared:read`, or a host with `--allow-domain registry.npmjs.org`. Read the
+[security model](./docs/security-model.md) first: it says what this does **not** stop.
+
 Prefer code? About 15 lines of TypeScript ([`examples/`](./examples), run in CI):
 
 ```ts
@@ -48,8 +60,13 @@ import { Harness } from "@pinux/harness";
 import { accountsModule } from "@pinux/accounts";
 import { agentsModule, AgentsPort } from "@pinux/agents";
 import { claudeCode } from "@pinux/claude-code";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
 
-const harness = await Harness.create({ modules: [accountsModule(), agentsModule()], plugs: [claudeCode()] });
+const harness = await Harness.create({
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), await nodeUniverse(), universeSrt()],
+});
 const session = await harness.get(AgentsPort).open({ provider: "claude-code", cwd: process.cwd(), model: "haiku" });
 for await (const event of session.send("Reply with one word: hello")) {
   if (event.type === "text.delta") process.stdout.write(event.text);
@@ -64,16 +81,18 @@ await harness.stop();
 | [`@pinux/harness`](./packages/harness) | The core: container, modules, Ports and Plugs, typed events, stable errors, safe state |
 | [`@pinux/accounts`](./packages/accounts) | Register, order and pause accounts; usage windows and tokens per model; the pool that distributes work |
 | [`@pinux/agents`](./packages/agents) | Sessions turn by turn with a CLI agent, on the account the pool picks, with the relay |
+| [`@pinux/universe`](./packages/universe) | The universe of a session: folders, zones, allowed hosts, protected paths |
+| [`@pinux/universe-srt`](./packages/universe-srt) | The Plug that makes the operating system enforce it, with Sandbox Runtime |
 | [`@pinux/claude-code`](./packages/claude-code) | The Claude Code Plug |
 | [`@pinux/codex`](./packages/codex) | The Codex Plug |
 | [`@pinux/cli`](./packages/cli) | The `pinux` command |
 
-Coming next: Universe (the folder an agent can see, `0.2.0`), Memory (`0.3.0`), and more. See the
+Coming next: Memory (`0.3.0`), and more. See the
 [roadmap](./specs/base-harness-nucleo-del-framework/README.md). `ui-library` is still a design brief.
 
 ## Docs
 
-[Concepts](./docs/concepts.md) · [Architecture](./docs/architecture.md) · [Writing a Plug](./docs/writing-a-plug.md) ·
+[Concepts](./docs/concepts.md) · [Security model](./docs/security-model.md) · [Architecture](./docs/architecture.md) · [Writing a Plug](./docs/writing-a-plug.md) ·
 **[Responsible use](./docs/responsible-use.md)** (subscriptions are for your own accounts; products serving other people use API keys) ·
 [CHANGELOG](./CHANGELOG.md)
 

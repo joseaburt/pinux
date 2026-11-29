@@ -24,6 +24,15 @@ everything useful is a **module** plugged into it. This page is the vocabulary a
 | `Session` / `Turn` | A conversation with an agent / one message and its answer |
 | `Relay` | The same session continues on another account when its own cannot go on |
 | `Pool` | Chooses which account to work with and keeps score of limits and pauses |
+| `Universe` | The folder an agent may see and touch, plus the hosts it may call. By default: the folder you start in, and the provider only |
+| `Zone` | A folder with its own level inside a universe: `none` (hidden), `read` or `read-write` |
+| `Confinement` | The Port that makes the operating system enforce a universe on a process and everything it starts |
+
+## What 0.2.0 adds
+
+- `@pinux/universe`: the model (universe, zones, protected paths), `.pinux/universe.json`, typed errors and events, and the `Confinement` Port.
+- `@pinux/universe-srt`: the Plug that encloses the CLI process with [Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime).
+- Every session runs inside its universe. **This changes 0.1.0 behaviour**: see [security model](./security-model.md).
 
 ## What 0.1.0 ships
 
@@ -33,9 +42,9 @@ everything useful is a **module** plugged into it. This page is the vocabulary a
 - `@pinux/claude-code` and `@pinux/codex`: the Plugs of each provider.
 - `@pinux/cli`: the `pinux` command.
 
-## What is not in 0.1.0
+## What is not there yet
 
-Universe (0.2.0), Memory (0.3.0), a model router, Plugs for API keys, REST/SDK for a frontend, Skills and MCP, and moving
+Memory (0.3.0), a model router, Plugs for API keys, REST/SDK for a frontend, Skills and MCP, and moving
 a session from one provider to another. They are planned; see the [roadmap](../specs/base-harness-nucleo-del-framework/README.md).
 
-Read next: [Architecture](./architecture.md) · [Writing a Plug](./writing-a-plug.md) · [Responsible use](./responsible-use.md)
+Read next: [Security model](./security-model.md) · [Architecture](./architecture.md) · [Writing a Plug](./writing-a-plug.md) · [Responsible use](./responsible-use.md)

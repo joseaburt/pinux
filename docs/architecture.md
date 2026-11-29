@@ -34,9 +34,13 @@ flowchart LR
 flowchart LR
   cli --> agents --> accounts --> harness
   cli --> accounts
+  agents --> universe --> harness
   plugs["claude-code · codex"] --> agents
   plugs --> accounts
+  srt["universe-srt"] --> universe
 ```
+
+*What it shows: `universe` knows only the core. The Plug that encloses a process depends on it, never the other way round.*
 
 ## How the harness starts
 
@@ -70,6 +74,20 @@ sequenceDiagram
   Agents->>B: run the CLI (resume), text or continuation
   B-->>You: the answer, with account.relayed
 ```
+
+## A turn inside a universe
+
+```mermaid
+flowchart LR
+  O[agents.open] --> R[Resolve the universe]
+  R --> N[Ask the runtime what its CLI needs]
+  N --> W[Confinement wraps the process]
+  W --> S[spawn the CLI, no shell]
+  S --> V[Violations: events and result]
+```
+
+*What it shows: the universe is resolved when the session opens (a bad file fails before the first message) and each turn is wrapped.
+If a layer cannot be set up, nothing runs.*
 
 ## Moving a session never overwrites history
 

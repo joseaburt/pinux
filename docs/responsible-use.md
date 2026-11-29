@@ -39,6 +39,13 @@ Terms change. These quotes are a snapshot, not legal advice.
 - API-billing variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`…) are removed from the child process, so a CLI never bills a key by accident.
 - A test plants fake credentials everywhere and checks they never appear in any output, event or file pinux writes.
 
+## Running an agent safely
+
+Using your own subscriptions is one thing; letting an agent act on your machine is another. Since 0.2.0 an agent runs inside a
+[universe](./security-model.md) by default. `--dangerously-skip-universe` removes it: use it only inside something already isolated
+(a disposable container or virtual machine), and say why. On your own laptop it is almost never the right answer: open the one
+folder the agent needs with `--zone` instead.
+
 ## What pinux does not do
 
 It does not hide or add up the limits of an account, and it does not try to avoid detection. Moving to another account only happens

@@ -43,6 +43,25 @@ accountProviderContract("my-provider", async () => ({
 
 The runtime contract runs against a fake CLI (`FakeCli` in the testkit), so **no test ever calls a real model**.
 
+## A Confinement Plug
+
+A Plug of the `Confinement` Port makes the operating system enforce a universe on a process. It passes a battery of real attacks
+(read and write outside, secrets, the project's own limits, links, a path swapped during the open, a shell and a grandchild, a
+host that is not allowed, a direct connection that skips the proxy, a name lookup, odd arguments):
+
+```ts
+import { confinementContract } from "@pinux/testkit";
+
+confinementContract("my-sandbox", async () => ({
+  confinement: myConfinement,
+  unavailable: myConfinementOnASystemThatCannotConfine, // it must refuse, never run the process free
+}));
+```
+
+Three rules: `wrap` never returns a process that is not wrapped; `available()` starts a real empty process (a package check cannot see a
+kernel that refuses the namespaces); and whatever the process stops reports as a violation. Judge writes by the disk, not by the
+process's return code: on Linux a hidden folder is an empty layer, so a write into it "succeeds" and never reaches your disk.
+
 ## Rules every Plug follows
 
 - **Never read, store or copy a credential.** Read only the visible identity. Detect a session by what exists, not by opening token files.
