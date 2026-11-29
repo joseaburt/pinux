@@ -1,6 +1,7 @@
 export {
   SRT,
   createSrtConfinement,
+  universeSrt,
   type SrtConfinement,
   type SrtConfinementOptions,
 } from "./confinement.js";
