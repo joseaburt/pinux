@@ -291,3 +291,49 @@ describe("claude runtime without the CLI", () => {
     expect(kind("")).toBe("unknown");
   });
 });
+
+describe("claude inside a universe", () => {
+  const boundary = {
+    confinement: {
+      id: "x",
+      available: () => Promise.resolve({ available: true as const }),
+      wrap: () => Promise.reject(new Error("not used")),
+    },
+    universe: {
+      root: "/w",
+      level: "read-write" as const,
+      zones: [],
+      allowedDomains: [],
+      protectedPaths: [],
+    },
+    needs: { read: [], write: [] },
+  };
+  const base = { env: {}, cwd: "/w", prompt: "p", sessionId: "S1", started: false };
+
+  it("turns its own sandbox off, because two sandboxes cannot nest", () => {
+    const args = buildClaudeArgs({ ...base, boundary });
+    const at = args.indexOf("--settings");
+    expect(JSON.parse(args[at + 1] ?? "{}")).toEqual({ sandbox: { enabled: false } });
+    expect(buildClaudeArgs(base)).not.toContain("--settings");
+  });
+
+  it("needs its account folder, its identity file, a private temporary folder and the API and sign-in domains", async () => {
+    const runtime = createClaudeRuntime({ home: "/home/ana", bin: "/nonexistent/claude" });
+    const needs = await runtime.boundary({ configDir: "/home/ana/.claude-work", env: {} });
+    expect(needs.domains).toEqual(["api.anthropic.com", "claude.ai", "platform.claude.com"]);
+    expect(needs.needs.write).toEqual(
+      expect.arrayContaining([
+        "/home/ana/.claude-work",
+        "/home/ana/.claude-work/.claude.json",
+        "/home/ana/.claude-work/pinux-tmp",
+      ]),
+    );
+    expect(needs.readOnly).toBe(false);
+  });
+
+  it("keeps the identity file of the default account next to the home folder", async () => {
+    const runtime = createClaudeRuntime({ home: "/home/ana", bin: "/nonexistent/claude" });
+    const needs = await runtime.boundary({ configDir: "/home/ana/.claude", env: {} });
+    expect(needs.needs.write).toContain("/home/ana/.claude.json");
+  });
+});

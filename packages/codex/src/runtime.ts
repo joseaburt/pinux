@@ -1,8 +1,11 @@
 import { homedir } from "node:os";
+import { access } from "node:fs/promises";
+import { join } from "node:path";
 import {
   createFailureClassifier,
   findExecutable,
-  spawnLines,
+  installReadPaths,
+  spawnConfined,
   withBinOnPath,
   type AgentRuntime,
   type PermissionMode,
@@ -39,7 +42,9 @@ export function codexSandbox(
 
 /** The command line of one turn. The prompt travels through stdin (`-`), never as an argument. */
 export function buildCodexArgs(input: TurnInput): string[] {
-  const sandbox = codexSandbox(input.permissionMode);
+  // Inside a universe the operating system is the boundary and two sandboxes cannot nest: Codex's own is off. What its
+  // permission mode meant (read-only) is kept by the boundary itself (see `boundary` below).
+  const sandbox = input.boundary ? "danger-full-access" : codexSandbox(input.permissionMode);
   const model = [
     ...(input.model ? ["-m", input.model] : []),
     ...(input.effort ? ["-c", `model_reasoning_effort=${JSON.stringify(input.effort)}`] : []),
@@ -58,6 +63,39 @@ export function buildCodexArgs(input: TurnInput): string[] {
         "-",
       ]
     : ["exec", "--json", "--skip-git-repo-check", "-s", sandbox, ...model, "-"];
+}
+
+const CA_BUNDLES = [
+  "/etc/ssl/cert.pem",
+  "/etc/ssl/certs/ca-certificates.crt",
+  "/etc/pki/tls/certs/ca-bundle.crt",
+];
+
+/**
+ * Codex inside the boundary needs two fixes that only it can apply from the inside (measured, ADR 0003): the proxy as
+ * `127.0.0.1`, because it resolves `localhost` to IPv6 and the proxy listens on IPv4, and a CA file, because on macOS
+ * it checks certificates through a system service the boundary closes.
+ */
+const INSIDE = [
+  "for v in HTTPS_PROXY HTTP_PROXY ALL_PROXY https_proxy http_proxy all_proxy; do",
+  '  eval "val=\\${$v-}"',
+  '  if [ -n "$val" ]; then export "$v=$(printf %s "$val" | sed \'s/localhost/127.0.0.1/\')"; fi',
+  "done",
+  'if [ -n "$PINUX_CA_BUNDLE" ]; then export CODEX_CA_CERTIFICATE="$PINUX_CA_BUNDLE"; fi',
+  'exec "$@"',
+].join("\n");
+
+async function firstReadable(paths: readonly string[]): Promise<string | undefined> {
+  for (const path of paths) {
+    if (
+      await access(path).then(
+        () => true,
+        () => false,
+      )
+    )
+      return path;
+  }
+  return undefined;
 }
 
 /** A Codex text that is about the SESSION (none, expired, 401). "model not supported for a ChatGPT account" is NOT: it is a configuration error, and taking it for "signed out" would set the account aside for nothing. */
@@ -168,6 +206,25 @@ export function createCodexRuntime(options: CodexRuntimeOptions = {}): AgentRunt
     id: CODEX,
     newSessionId: () => undefined,
     classify,
+    async boundary({ configDir, env, permissionMode }) {
+      const bin = await findExecutable("codex", {
+        override: options.bin ?? env["PINUX_CODEX_BIN"],
+        env,
+        home,
+      });
+      return {
+        domains: ["chatgpt.com", "auth.openai.com"],
+        needs: {
+          read: [
+            ...(bin ? await installReadPaths(bin) : []),
+            ...(process.platform === "darwin" ? [join(home, "Library", "Preferences")] : []),
+          ],
+          write: [configDir],
+        },
+        // `codex exec` was read-only without a mode or in `plan`: the boundary keeps it so.
+        readOnly: permissionMode === undefined || permissionMode === "plan",
+      };
+    },
     async *runTurn(input): AsyncGenerator<RuntimeEvent> {
       const bin = await findExecutable("codex", {
         override: options.bin ?? input.env["PINUX_CODEX_BIN"],
@@ -185,14 +242,21 @@ export function createCodexRuntime(options: CodexRuntimeOptions = {}): AgentRunt
       }
       const normalizer = new CodexStreamNormalizer(input.model);
       let last = "";
-      const { lines, exit } = spawnLines({
-        command: bin,
-        args: buildCodexArgs(input),
-        cwd: input.cwd,
-        env: withBinOnPath(input.env, bin),
-        input: input.prompt,
-        signal: input.signal,
-      });
+      const args = buildCodexArgs(input);
+      const ca = input.boundary ? await firstReadable(CA_BUNDLES) : undefined;
+      const { lines, exit, violations } = await spawnConfined(
+        {
+          // Inside a universe it starts through a few lines of shell that apply the two fixes, then replaces itself with codex.
+          ...(input.boundary
+            ? { command: "/bin/sh", args: ["-c", INSIDE, "pinux-codex", bin, ...args] }
+            : { command: bin, args }),
+          cwd: input.cwd,
+          env: withBinOnPath(ca ? { ...input.env, PINUX_CA_BUNDLE: ca } : input.env, bin),
+          input: input.prompt,
+          signal: input.signal,
+        },
+        input.boundary,
+      );
       for await (const line of lines) {
         for (const event of normalizer.push(line)) {
           if (event.type === "text.completed") last = event.text;
@@ -200,6 +264,7 @@ export function createCodexRuntime(options: CodexRuntimeOptions = {}): AgentRunt
         }
       }
       const end = await exit;
+      for (const violation of await violations()) yield { type: "violation", violation };
       if (end.spawnError)
         yield { type: "failure", message: `Could not run codex: ${end.spawnError}` };
       yield {

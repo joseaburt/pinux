@@ -1,5 +1,6 @@
 import { AccountPoolPort, AccountsPort } from "@pinux/accounts";
-import { any, bind, defineModule, many, type Module } from "@pinux/harness";
+import { any, bind, defineModule, many, optional, type Module } from "@pinux/harness";
+import { UniversesPort, ConfinementPort } from "@pinux/universe";
 import { AgentsError } from "./errors.js";
 import {
   AgentRuntimePort,
@@ -18,12 +19,12 @@ export interface AgentsModuleOptions {
   now?: () => Date;
 }
 
-/** The Agents module. Needs the Accounts module and at least one `AgentRuntime` plug (`@pinux/claude-code`, `@pinux/codex`). */
+/** The Agents module. Needs the Accounts and Universe modules and at least one `AgentRuntime` plug (`@pinux/claude-code`, `@pinux/codex`). */
 export function agentsModule(options: AgentsModuleOptions = {}): Module {
   return defineModule({
     name: "agents",
-    dependsOn: ["accounts"],
-    requires: [many(AgentRuntimePort), any(SessionMoverPort)],
+    dependsOn: ["accounts", "universe"],
+    requires: [many(AgentRuntimePort), any(SessionMoverPort), optional(ConfinementPort)],
     provides: [AgentsPort],
     setup(ctx) {
       const runtimes = new Map<string, AgentRuntime>();
@@ -39,9 +40,13 @@ export function agentsModule(options: AgentsModuleOptions = {}): Module {
       const movers = new Map<string, SessionMover>(
         ctx.plugs(SessionMoverPort).map(({ value }) => [value.id, value]),
       );
+      const confinement = ctx.optionalPlug(ConfinementPort);
       const service = new AgentsService({
         accounts: ctx.get(AccountsPort),
         pool: ctx.get(AccountPoolPort),
+        universes: ctx.get(UniversesPort),
+        home: ctx.home,
+        ...(confinement ? { confinement } : {}),
         runtimes,
         events: ctx.events,
         movers,

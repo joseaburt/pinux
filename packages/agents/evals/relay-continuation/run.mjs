@@ -13,6 +13,8 @@ import { parseArgs } from "node:util";
 // The plugs are siblings of this package; they are not its dependencies, so they are imported by path.
 import { AccountsPort, accountsModule } from "../../../accounts/dist/index.js";
 import { agentsModule, AgentsPort, continuationMessage } from "../../dist/index.js";
+import { nodeUniverse, universeModule } from "../../../universe/dist/index.js";
+import { universeSrt } from "../../../universe-srt/dist/index.js";
 import { claudeCode } from "../../../claude-code/dist/index.js";
 import { codex } from "../../../codex/dist/index.js";
 import { Harness } from "../../../harness/dist/index.js";
@@ -37,8 +39,8 @@ if (!values.provider || !values.dir) {
 const home = await mkdtemp(join(tmpdir(), "pinux-eval-home-"));
 const harness = await Harness.create({
   home,
-  modules: [accountsModule(), agentsModule()],
-  plugs: [claudeCode(), codex()],
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), codex(), await nodeUniverse(), universeSrt()],
 });
 const results = [];
 try {

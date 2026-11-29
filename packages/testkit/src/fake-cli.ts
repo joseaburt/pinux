@@ -10,6 +10,8 @@ export type FakeStep =
   | { stderr: string }
   | { exit: number }
   | { waitForSignal: true }
+  /** Try to read and write these paths and save what happened as JSON in `report`. */
+  | { probe: { report: string; read?: string[]; write?: string[] } }
   | { die: "SIGKILL" | "SIGTERM" };
 
 export interface FakeTurn {
@@ -27,6 +29,9 @@ export interface FakeInvocation {
     CODEX_HOME: string | null;
     hasAnthropicKey: boolean;
     hasOpenaiKey: boolean;
+    /** The proxy and the certificate file the process was started with, to check what a boundary hands over. */
+    httpsProxy: string | null;
+    codexCaCertificate: string | null;
   };
 }
 

@@ -17,7 +17,9 @@
     "@pinux/agents": "workspace:*",
     "@pinux/claude-code": "workspace:*",
     "@pinux/codex": "workspace:*",
-    "@pinux/harness": "workspace:*"
+    "@pinux/harness": "workspace:*",
+    "@pinux/universe": "workspace:*",
+    "@pinux/universe-srt": "workspace:*"
   },
   "devDependencies": {
     "@pinux/cli": "workspace:*",

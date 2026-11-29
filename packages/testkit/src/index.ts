@@ -14,3 +14,4 @@ export {
   type FakeTurn,
 } from "./fake-cli.js";
 export { confinementContract, type ConfinementFixture } from "./confinement-contract.js";
+export { passThroughConfinement, passThroughConfinementPlug } from "./pass-through-confinement.js";

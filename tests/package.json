@@ -17,7 +17,9 @@
     "@pinux/claude-code": "workspace:*",
     "@pinux/codex": "workspace:*",
     "@pinux/harness": "workspace:*",
-    "@pinux/testkit": "workspace:*"
+    "@pinux/testkit": "workspace:*",
+    "@pinux/universe": "workspace:*",
+    "@pinux/universe-srt": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

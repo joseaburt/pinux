@@ -8,6 +8,8 @@ export {
   SessionMoverPort,
   type AgentRuntime,
   type Agents,
+  type BoundaryNeeds,
+  type TurnBoundary,
   type ClassifiedFailure,
   type FailureEvidence,
   type MoveResult,
@@ -35,11 +37,15 @@ export { createStateSessionStore } from "./session-store.js";
 export { createFailureClassifier, type ClassifierRules } from "./classify.js";
 export {
   findExecutable,
+  installReadPaths,
+  spawnConfined,
   spawnLines,
   withBinOnPath,
   type SpawnLinesOptions,
+  type SpawnedConfined,
   type SpawnedLines,
 } from "./process.js";
+export { readOnlyUniverse, scrubEnv } from "./boundary.js";
 export type {
   AgentEvent,
   AgentEventOf,
@@ -50,4 +56,5 @@ export type {
   SessionRef,
   TurnFailure,
   TurnResult,
+  UniverseOptions,
 } from "./types.js";

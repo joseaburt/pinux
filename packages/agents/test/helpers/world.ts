@@ -11,6 +11,7 @@ import {
   type UsageReader,
 } from "@pinux/accounts";
 import { bind, definePlug, Harness } from "@pinux/harness";
+import { ConfinementPort, nodeUniverse, universeModule, type Confinement } from "@pinux/universe";
 import {
   AgentRuntimePort,
   AgentsPort,
@@ -94,12 +95,40 @@ export class ScriptedRuntime implements AgentRuntime {
     this.newSessionId = () => options.sessionId;
   }
 
+  /** What `boundary` was asked, and what it answers. */
+  readonly boundaryCalls: Parameters<AgentRuntime["boundary"]>[0][] = [];
+  boundaryAnswer: Awaited<ReturnType<AgentRuntime["boundary"]>> = {
+    domains: ["fake.test"],
+    needs: { read: [], write: [] },
+    readOnly: false,
+  };
+  boundary(input: Parameters<AgentRuntime["boundary"]>[0]) {
+    this.boundaryCalls.push(input);
+    return Promise.resolve(this.boundaryAnswer);
+  }
+
   async *runTurn(input: TurnInput): AsyncGenerator<RuntimeEvent> {
     this.calls.push(input);
     const turn = this.turns.shift() ?? ok("default answer");
     if (typeof turn === "function") yield* turn(input);
     else yield* turn;
   }
+}
+
+/** A boundary that confines nothing: these tests are about turns and relays, not about the sandbox. It records the calls. */
+export function recordingConfinement(): Confinement & {
+  wrapped: { command: string; cwd: string; universeRoot: string }[];
+} {
+  const wrapped: { command: string; cwd: string; universeRoot: string }[] = [];
+  return {
+    id: "recording",
+    wrapped,
+    available: () => Promise.resolve({ available: true }),
+    wrap: (spec, universe) => {
+      wrapped.push({ command: spec.command, cwd: spec.cwd, universeRoot: universe.root });
+      return Promise.resolve({ spec, finish: () => Promise.resolve([]) });
+    },
+  };
 }
 
 export const ok = (text: string, extra: RuntimeEvent[] = []): RuntimeEvent[] => [
@@ -123,11 +152,14 @@ export async function world(
     home?: string;
     accounts?: string[];
     remember?: boolean;
+    confinement?: Confinement | null;
   } = {},
 ) {
   const home = options.home ?? (await tempDir("pinux-agents-"));
   const userHome = await tempDir("pinux-agents-user-");
   const runtime = options.runtime ?? new ScriptedRuntime();
+  const confinement =
+    options.confinement === undefined ? recordingConfinement() : options.confinement;
   const plug = definePlug({
     name: runtime.id,
     provides: [
@@ -141,9 +173,21 @@ export async function world(
     home,
     modules: [
       accountsModule({ env: {} }),
+      universeModule(),
       agentsModule({ rememberSessions: options.remember ?? true }),
     ],
-    plugs: [plug],
+    plugs: [
+      plug,
+      await nodeUniverse(),
+      ...(confinement
+        ? [
+            definePlug({
+              name: "confinement",
+              provides: [bind(ConfinementPort, confinement)],
+            }),
+          ]
+        : []),
+    ],
   });
   const accounts = harness.get(AccountsPort);
   const pool = harness.get(AccountPoolPort);
@@ -154,5 +198,5 @@ export async function world(
     await writeFile(join(dir, "session"), "");
     await accounts.add({ provider: runtime.id, label, configDir: dir });
   }
-  return { harness, accounts, pool, agents, runtime, home, userHome, cwd: userHome };
+  return { harness, accounts, pool, agents, runtime, home, userHome, cwd: userHome, confinement };
 }

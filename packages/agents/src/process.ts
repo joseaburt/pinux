@@ -1,8 +1,10 @@
 import { spawn } from "node:child_process";
-import { access, readdir } from "node:fs/promises";
+import { access, readdir, realpath } from "node:fs/promises";
 import { constants } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
+import type { UniverseViolation } from "@pinux/universe";
+import type { TurnBoundary } from "./ports.js";
 
 /** What `spawnLines` runs. */
 export interface SpawnLinesOptions {
@@ -125,6 +127,42 @@ export function spawnLines(options: SpawnLinesOptions): SpawnedLines {
   return { lines, exit };
 }
 
+/** A process started inside a boundary (or not): the lines it printed, how it ended and what the boundary stopped. */
+export interface SpawnedConfined extends SpawnedLines {
+  /** Call after `exit`: frees the boundary and returns what it stopped. Empty without a boundary. */
+  violations: () => Promise<readonly UniverseViolation[]>;
+}
+
+/**
+ * Like `spawnLines`, but through the boundary when there is one: the process cannot read, write or call more than the universe
+ * allows, and neither can anything it starts. If the boundary cannot be set up this throws and nothing runs.
+ */
+export async function spawnConfined(
+  options: SpawnLinesOptions,
+  boundary: TurnBoundary | undefined,
+): Promise<SpawnedConfined> {
+  if (!boundary) {
+    return { ...spawnLines(options), violations: () => Promise.resolve([]) };
+  }
+  const confined = await boundary.confinement.wrap(
+    { command: options.command, args: options.args, cwd: options.cwd, env: options.env },
+    boundary.universe,
+    { needs: boundary.needs },
+  );
+  const run = spawnLines({
+    ...options,
+    command: confined.spec.command,
+    args: confined.spec.args,
+    cwd: confined.spec.cwd,
+    env: { ...confined.spec.env },
+  });
+  let finished: Promise<readonly UniverseViolation[]> | undefined;
+  return {
+    ...run,
+    violations: () => (finished ??= run.exit.then(() => confined.finish())),
+  };
+}
+
 const isExecutable = (path: string): Promise<boolean> =>
   access(path, constants.X_OK).then(
     () => true,
@@ -178,4 +216,15 @@ export function withBinOnPath(
     ...env,
     PATH: [dirname(bin), env["PATH"]].filter((p) => p !== undefined && p !== "").join(delimiter),
   };
+}
+
+/**
+ * What a CLI program needs to be read to start: its install tree (the Node prefix when it is an npm package, so `node` is inside)
+ * and the folder of the link that points to it. A boundary that hides the home folder must open these again.
+ */
+export async function installReadPaths(bin: string): Promise<string[]> {
+  const real = await realpath(bin).catch(() => bin);
+  const marker = "/lib/node_modules/";
+  const tree = real.includes(marker) ? real.slice(0, real.indexOf(marker)) : dirname(real);
+  return [...new Set([tree, dirname(bin), dirname(real)])];
 }

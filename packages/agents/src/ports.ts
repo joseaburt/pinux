@@ -1,5 +1,6 @@
 import { inPort, outPort } from "@pinux/harness";
 import type { TokenCounts } from "@pinux/accounts";
+import type { Confinement, ConfinementNeeds, Universe, UniverseViolation } from "@pinux/universe";
 import type {
   AgentEvent,
   FailureKind,
@@ -43,6 +44,8 @@ export type RuntimeEvent =
   | { type: "tool.completed"; id: string; name: string | null; output: string; isError: boolean }
   /** `cumulative`: the numbers are the session's running total (Claude Code); otherwise they are this turn's (Codex). */
   | { type: "usage"; perModel: Record<string, TokenCounts>; cumulative: boolean }
+  /** The boundary stopped something the process tried. */
+  | { type: "violation"; violation: UniverseViolation }
   /** The CLI said something went wrong (its own words, used to classify the failure). */
   | { type: "failure"; message: string }
   /** The process ended. `ok` is the CLI's own verdict; `text` is the final answer when it gave one. */
@@ -69,6 +72,25 @@ export interface TurnInput {
   permissionMode?: PermissionMode;
   systemPrompt?: string;
   signal?: AbortSignal;
+  /** Run the CLI inside this boundary. Without it the CLI runs as in 0.1: with what its own permission mode allows. */
+  boundary?: TurnBoundary;
+}
+
+/** The boundary a turn runs in. The runtime starts its CLI through `confinement.wrap` and reports what `finish` returns. */
+export interface TurnBoundary {
+  confinement: Confinement;
+  universe: Universe;
+  /** What this CLI needs to start besides the universe. */
+  needs: ConfinementNeeds;
+}
+
+/** What a provider's CLI needs from a boundary. */
+export interface BoundaryNeeds {
+  /** Domains it calls to work (its provider's API and sign-in). Always allowed for a session of this provider. */
+  domains: readonly string[];
+  needs: ConfinementNeeds;
+  /** True when the CLI would have been read-only with this permission mode: the boundary then must not allow writing either. */
+  readOnly: boolean;
 }
 
 /** What the CLI said when a turn failed. */
@@ -91,6 +113,12 @@ export interface AgentRuntime {
   readonly id: string;
   /** A session id to use from the first turn, if the CLI lets the caller choose it (Claude Code). Codex returns undefined. */
   newSessionId(): string | undefined;
+  /** What the CLI needs to start inside a boundary: domains, folders to read and write, and whether the mode means read-only. */
+  boundary(input: {
+    configDir: string;
+    env: Record<string, string | undefined>;
+    permissionMode?: PermissionMode;
+  }): Promise<BoundaryNeeds>;
   /** Runs one turn: launches the CLI without a shell and yields normalized events, ending with `done`. */
   runTurn(input: TurnInput): AsyncIterable<RuntimeEvent>;
   /** Says what kind of failure the CLI's words are. Only RECOGNIZED quota messages count as quota. */

@@ -3,6 +3,8 @@
 import { parseArgs } from "node:util";
 import { AccountPoolPort, AccountsPort, accountsModule } from "@pinux/accounts";
 import { AgentsPort, agentsModule } from "@pinux/agents";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
 import { claudeCode } from "@pinux/claude-code";
 import { Harness } from "@pinux/harness";
 
@@ -13,8 +15,8 @@ if (!values.a || !values.b)
   );
 
 const harness = await Harness.create({
-  modules: [accountsModule(), agentsModule()],
-  plugs: [claudeCode()],
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), await nodeUniverse(), universeSrt()],
 });
 const accounts = harness.get(AccountsPort);
 await accounts.add({ provider: "claude-code", label: "a", configDir: values.a });
