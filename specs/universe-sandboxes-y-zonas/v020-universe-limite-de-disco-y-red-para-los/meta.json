@@ -5,13 +5,6 @@
   "title": "v0.2.0 — Universe: límite de disco y red para los agentes",
   "fases": [
     {
-      "id": "cli-y-archivo-del-universo",
-      "title": "CLI y archivo del universo",
-      "status": "pending",
-      "createdAt": "2026-11-28T20:39:59.549Z",
-      "movedAt": "2026-11-28T20:39:59.549Z"
-    },
-    {
       "id": "documentacion-ejemplos-y-prueba-real",
       "title": "Documentación, ejemplos y prueba real",
       "status": "pending",
@@ -59,8 +52,15 @@
       "status": "revision",
       "createdAt": "2026-11-28T20:39:58.496Z",
       "movedAt": "2026-11-29T08:51:53.458Z"
+    },
+    {
+      "id": "cli-y-archivo-del-universo",
+      "title": "CLI y archivo del universo",
+      "status": "revision",
+      "createdAt": "2026-11-28T20:39:59.549Z",
+      "movedAt": "2026-11-29T09:20:37.489Z"
     }
   ],
   "createdAt": "2026-11-28T20:39:50.597Z",
-  "updatedAt": "2026-11-29T08:51:53.458Z"
+  "updatedAt": "2026-11-29T09:20:37.489Z"
 }
