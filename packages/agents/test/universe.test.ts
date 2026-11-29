@@ -296,7 +296,12 @@ describe("the universe stays with the session", () => {
     w.runtime.turns.push(failing("You've hit your usage limit"), ok("on b"));
     const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
     await session.send("hello").result;
-    expect(w.runtime.boundaryCalls.map((c) => c.configDir.split("/").at(-1))).toEqual(["a", "b"]);
+    // once when the session opens, again for the first turn, and once more for the account it moves to
+    expect(w.runtime.boundaryCalls.map((c) => c.configDir.split("/").at(-1))).toEqual([
+      "a",
+      "a",
+      "b",
+    ]);
     const real = async (p: string) => (await import("node:fs/promises")).realpath(p);
     const first = w.runtime.calls[0]?.boundary?.universe.protectedPaths.map((p) => p.path) ?? [];
     const second = w.runtime.calls[1]?.boundary?.universe.protectedPaths.map((p) => p.path) ?? [];
@@ -304,6 +309,30 @@ describe("the universe stays with the session", () => {
     expect(first).not.toContain(await real(join(w.userHome, "a")));
     expect(second).toContain(await real(join(w.userHome, "a")));
     expect(second).not.toContain(await real(join(w.userHome, "b")));
+  });
+});
+
+describe("telling the caller about the universe", () => {
+  it("announces it once, in the first turn, and again after a relay", async () => {
+    const mover = new ScriptedMover();
+    const w = await make({ accounts: ["a", "b"], mover });
+    w.runtime.turns.push(ok("one"), failing("You've hit your usage limit"), ok("two"));
+    const session = await w.agents.open({ provider: "fake", cwd: w.cwd });
+    const first = await collect(session.send("a"));
+    const second = await collect(session.send("b"));
+    const ready = (events: AgentEvent[]) => events.filter((e) => e.type === "universe.ready");
+    expect(ready(first)).toHaveLength(1);
+    expect(ready(first)[0]).toMatchObject({ universe: { level: "read-write" } });
+    expect(ready(second)).toHaveLength(1); // the session moved to account b: a new universe
+  });
+
+  it("fails when the session opens, not when the first message is sent, if the universe cannot be built", async () => {
+    const w = await make();
+    const error = await w.agents
+      .open({ provider: "fake", cwd: w.cwd, universe: { allowDomains: ["*"] } })
+      .catch((e: unknown) => e);
+    expect(isUniverseError(error, "UNIVERSE_CONFIG_INVALID")).toBe(true);
+    expect(w.runtime.calls).toEqual([]);
   });
 });
 

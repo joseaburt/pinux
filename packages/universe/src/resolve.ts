@@ -185,7 +185,10 @@ export async function resolveUniverse(deps: ResolveDeps, input: ResolveInput): P
     for (const [i, raw] of list.entries()) {
       const parsed = parseDomain(raw);
       if (!parsed.ok)
-        invalid(`${field}.${String(i)}: "${raw}": ${parsed.reason}`, `${field}.${String(i)}`);
+        invalid(
+          `${domainOrigin === "project-file" && projectFile ? `${projectFile}: ` : ""}${field}.${String(i)}: "${raw}": ${parsed.reason}`,
+          `${field}.${String(i)}`,
+        );
       else if (!domains.has(parsed.pattern)) {
         domains.set(parsed.pattern, { pattern: parsed.pattern, origin: domainOrigin });
       }
