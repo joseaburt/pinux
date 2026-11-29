@@ -44,7 +44,7 @@ Session: 9c2f…  (resume with: pinux chat --resume 9c2f…)
 | `accounts pause <id> [--until HH:MM]` · `resume <id>` | Keep an account for yourself; sessions on it move to another. `resume` brings an account back now, also after a limit or a billing problem (`cooling (billing)`), and says what it lifted |
 | `accounts discover` | Account folders on this machine that are not registered, with the command to add each |
 | `usage [<id>] [--tokens]` | Quota windows and, with `--tokens`, tokens per model |
-| `chat [--provider] [--model] [--effort] [--account <id>] [--resume <sessionId>] [--cwd] [--permission-mode]` | A conversation. Text streams as it is written, tools get one short line, a relay is announced. `/exit` leaves, Ctrl+C stops a reply. `--account` pins an account (it is never replaced) |
+| `chat [--provider] [--model] [--effort] [--account <id>] [--resume <sessionId>] [--cwd] [--permission-mode] [--universe <folder>] [--zone <path:level>…] [--allow-domain <domain>…]` | A conversation. Text streams as it is written, tools get one short line, a relay is announced. `/exit` leaves, Ctrl+C stops a reply. `--account` pins an account (it is never replaced) |
 | `sessions` | Sessions pinux remembers |
 
 Global: `--home <dir>` (default `$PINUX_HOME` or `~/.pinux`), `--json` (read commands), `--help`, `--version`.
@@ -57,6 +57,7 @@ Global: `--home <dir>` (default `$PINUX_HOME` or `~/.pinux`), `--json` (read com
 | `1` | Error (the message says what to do) |
 | `2` | Wrong usage |
 | `75` | No account can take it. The message says when the first one comes back and gives your text back |
+| `78` | The universe cannot be used: a bad `.pinux/universe.json`, or a system that cannot enforce it. The message says which file and field, or what to install |
 
 ## Output
 
@@ -64,6 +65,25 @@ Global: `--home <dir>` (default `$PINUX_HOME` or `~/.pinux`), `--json` (read com
 - No colors when `NO_COLOR` is set or when output is not a terminal.
 - `--json` is stable: keys are never renamed (new ones may be added). `pinux accounts --json` returns, per account:
   `order, id, provider, label, enabled, state, until, window, percent, loggedIn, problems, identity, usage, activity, configDir`.
+
+## The universe
+
+`pinux chat` runs the agent inside a **universe**: by default the folder you start it in, read and write, with the network open only to the provider of the CLI. The operating system enforces it on the whole process (see [`@pinux/universe-srt`](../universe-srt)), so the agent's tools, hooks and MCP servers are inside it too.
+
+```text
+$ pinux chat
+universe: ~/proj (read-write) · 0 zones · network: provider only
+> read my ssh key
+blocked: read ~/.ssh/id_rsa
+blocked: network example.com:443 — allow it with --allow-domain example.com
+```
+
+- `--zone <path>:<none|read|read-write>` opens one more folder (repeat it). `--allow-domain <domain>` opens a host, or `*.domain` for its subdomains.
+- `.pinux/universe.json` in the folder does the same for a project. A file cannot open a folder outside its own project: only an option can.
+- The start line says where each allowed domain comes from. It warns when the project file adds domains and when you allow a host where anyone can host content (`github.com`, `*.vercel.app`…): data can leave to any account on it.
+- `blocked:` lines show what the boundary stopped. Reads the CLI makes of its own surroundings (the folders of your `PATH`, `.gitconfig`…) are left out, and reads are capped per turn. `removed:` means the system could not stop a protected file from being created, so `pinux` deleted it.
+- `--dangerously-skip-universe --reason "…"` runs with **no boundary at all**, and says so in red on every turn.
+- The CLI needs its own sign-in, so the agent can reach it. The network is what keeps it from going anywhere; read the [limits](../universe-srt#known-limits).
 
 ## Security
 
