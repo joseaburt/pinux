@@ -187,9 +187,14 @@ async function turn(
     state.atLineStart = s.endsWith("\n");
   };
   const stream = session.send(text, { signal: abort.signal });
-  const stopped = createViolationPrinter((line) => io.err(`${style.yellow(line)}\n`), {
-    pathDirs: (io.env["PATH"] ?? "").split(":"),
-  });
+  const stopped = createViolationPrinter(
+    (line) => {
+      io.err(`${style.yellow(line)}\n`);
+    },
+    {
+      pathDirs: (io.env["PATH"] ?? "").split(":"),
+    },
+  );
   for await (const event of stream) {
     if (event.type === "universe.violation") {
       stopped.add(event);
