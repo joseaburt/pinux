@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { createEventBus } from "@pinux/harness";
 import { FAKE_CLAUDE_BIN, FakeCli, type FakeTurn } from "@pinux/testkit";
+import { createSrtConfinement } from "@pinux/universe-srt";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 declare module "@pinux/harness" {
@@ -12,6 +13,10 @@ declare module "@pinux/harness" {
     "example.ping": { n: number };
   }
 }
+
+// A runner that cannot start the sandbox (Ubuntu 26.04) says so and sets PINUX_ALLOW_NO_CONFINEMENT=1; every other system runs it.
+const confinement = await createSrtConfinement().available();
+const noSandbox = !confinement.available && process.env["PINUX_ALLOW_NO_CONFINEMENT"] === "1";
 
 const run = promisify(execFile);
 const examples = join(import.meta.dirname, "..");
@@ -103,28 +108,31 @@ describe("examples", () => {
     );
   });
 
-  it("02-chat-with-relay continues the conversation on the other account", async () => {
-    const a = await claudeFolder("one");
-    const b = await claudeFolder("two");
-    await claude.script([turn("ok"), turn("PINEAPPLE")]);
-    // The example runs inside its universe: the fake program, Node and the fake's own files are folders it must be let into.
-    const zone = (path: string, level: string): string[] => ["--zone", `${path}:${level}`];
-    const out = await example("02-chat-with-relay.ts", [
-      "--a",
-      a,
-      "--b",
-      b,
-      ...zone(dirname(dirname(await realpath(process.execPath))), "read"),
-      ...zone(dirname(await realpath(FAKE_CLAUDE_BIN)), "read"),
-      ...zone(join(root, "bin"), "read"),
-      ...zone(claude.dir, "read-write"),
-    ]);
-    expect(out).toContain(
-      "(Switched account: claude-code-a → claude-code-b. This reply may be slower and use more tokens.)",
-    );
-    expect(out).toContain("PINEAPPLE");
-    expect((await claude.invocations()).map((c) => c.env.CLAUDE_CONFIG_DIR)).toEqual([a, b]);
-  });
+  it.skipIf(noSandbox)(
+    "02-chat-with-relay continues the conversation on the other account",
+    async () => {
+      const a = await claudeFolder("one");
+      const b = await claudeFolder("two");
+      await claude.script([turn("ok"), turn("PINEAPPLE")]);
+      // The example runs inside its universe: the fake program, Node and the fake's own files are folders it must be let into.
+      const zone = (path: string, level: string): string[] => ["--zone", `${path}:${level}`];
+      const out = await example("02-chat-with-relay.ts", [
+        "--a",
+        a,
+        "--b",
+        b,
+        ...zone(dirname(dirname(await realpath(process.execPath))), "read"),
+        ...zone(dirname(await realpath(FAKE_CLAUDE_BIN)), "read"),
+        ...zone(join(root, "bin"), "read"),
+        ...zone(claude.dir, "read-write"),
+      ]);
+      expect(out).toContain(
+        "(Switched account: claude-code-a → claude-code-b. This reply may be slower and use more tokens.)",
+      );
+      expect(out).toContain("PINEAPPLE");
+      expect((await claude.invocations()).map((c) => c.env.CLAUDE_CONFIG_DIR)).toEqual([a, b]);
+    },
+  );
 
   it("03-custom-plug reads usage through a Plug written in the example", async () => {
     expect(await example("03-custom-plug.ts")).toBe("demo-mine: 42% of the 5 h window\n");
