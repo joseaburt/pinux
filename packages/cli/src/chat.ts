@@ -4,6 +4,7 @@ import type { Services } from "./context.js";
 import { CliError, EXIT } from "./errors.js";
 import { localizeTimes, styler } from "./format.js";
 import type { Io } from "./io.js";
+import { createViolationPrinter, universeLines } from "./universe-notice.js";
 
 /** Options of `pinux chat`. */
 export interface ChatOptions {
@@ -85,6 +86,8 @@ export async function runChat(services: Services, options: ChatOptions, io: Io):
   const session = await openSession(services, options);
   const lines = createInterface({ input: io.stdin, terminal: false });
   const controller = { current: undefined as AbortController | undefined };
+  // With no boundary the person is told on every turn, not only at the start.
+  const free = { reason: universeOf(options)?.unrestricted?.reason, turns: 0 };
   const onSigint = (): void => {
     if (controller.current) controller.current.abort();
     else lines.close();
@@ -110,7 +113,7 @@ export async function runChat(services: Services, options: ChatOptions, io: Io):
         continue;
       }
       if (text === "/exit" || text === "/quit") break;
-      code = await turn(session, text, io, style, controller);
+      code = await turn(session, text, io, style, controller, free);
       prompt();
     }
   } finally {
@@ -167,7 +170,14 @@ async function turn(
   io: Io,
   style: ReturnType<typeof styler>,
   controller: { current: AbortController | undefined },
+  free: { reason: string | undefined; turns: number },
 ): Promise<number> {
+  if (free.reason !== undefined && free.turns > 0) {
+    io.err(
+      `${style.red(`warning: NO BOUNDARY — the agent can reach everything you can (${free.reason})`)}\n`,
+    );
+  }
+  free.turns += 1;
   const abort = new AbortController();
   controller.current = abort;
   let streamed = false;
@@ -177,10 +187,19 @@ async function turn(
     state.atLineStart = s.endsWith("\n");
   };
   const stream = session.send(text, { signal: abort.signal });
+  const stopped = createViolationPrinter((line) => io.err(`${style.yellow(line)}\n`), {
+    pathDirs: (io.env["PATH"] ?? "").split(":"),
+  });
   for await (const event of stream) {
+    if (event.type === "universe.violation") {
+      stopped.add(event);
+      continue;
+    }
+    if (event.type === "universe.ready") free.reason = event.universe.unrestricted?.reason;
     streamed = show(event, io, style, write, streamed, () => state.atLineStart);
   }
   const result = await stream.result;
+  stopped.finish();
   controller.current = undefined;
   if (!state.atLineStart) write("\n");
   if (result.ok) return EXIT.ok;
@@ -223,6 +242,12 @@ function show(
       if (!atLineStart()) write("\n");
       write(`${style.yellow(RELAY_NOTICE(event.from, event.to))}\n`);
       return false;
+    case "universe.ready": {
+      const { info, warnings } = universeLines(event.universe);
+      for (const line of info) io.err(`${style.dim(line)}\n`);
+      for (const line of warnings) io.err(`${style.red(line)}\n`);
+      return streamed;
+    }
     default:
       return streamed;
   }

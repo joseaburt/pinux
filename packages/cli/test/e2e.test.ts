@@ -325,6 +325,17 @@ describe("accounts", () => {
   });
 });
 
+/** What a fake CLI needs to start inside a universe: Node, the fake program, its own script and log, and the folder of links. */
+async function fakeCliZones(): Promise<string[]> {
+  const nodeTree = dirname(dirname(await realpath(process.execPath)));
+  return [
+    `${nodeTree}:read`,
+    `${dirname(await realpath(FAKE_CLAUDE_BIN))}:read`,
+    `${claude.dir}:read-write`,
+    `${join(root, "bin")}:read`,
+  ].flatMap((zone) => ["--zone", zone]);
+}
+
 // A runner that cannot start the sandbox (Ubuntu 26.04) says so and sets PINUX_ALLOW_NO_CONFINEMENT=1; every other system must run it.
 const confinement = await createSrtConfinement().available();
 const noSandbox = !confinement.available && process.env["PINUX_ALLOW_NO_CONFINEMENT"] === "1";
@@ -348,26 +359,14 @@ describe("chat inside the boundary", () => {
           ],
         },
       ]);
-      const nodeTree = dirname(dirname(await realpath(process.execPath)));
-      const chat = await pinux(
-        [
-          "chat",
-          "--cwd",
-          home,
-          // What a fake CLI needs to start: Node, the fake program and its own script and log.
-          "--zone",
-          `${nodeTree}:read`,
-          "--zone",
-          `${dirname(await realpath(FAKE_CLAUDE_BIN))}:read`,
-          "--zone",
-          `${claude.dir}:read-write`,
-          "--zone",
-          `${join(root, "bin")}:read`,
-        ],
-        { input: "go\n/exit\n", confined: true },
-      );
+      const chat = await pinux(["chat", "--cwd", home, ...(await fakeCliZones())], {
+        input: "go\n/exit\n",
+        confined: true,
+      });
       expect(chat.code, chat.stderr).toBe(0);
       expect(chat.stdout).toContain("answer from inside");
+      // The person is told what the agent can reach, before it answers.
+      expect(chat.stderr).toMatch(/universe: .+ \(read-write\) · 4 zones · network: provider only/);
       const outcome = JSON.parse(await readFile(report, "utf8")) as {
         read: Record<string, { ok: boolean }>;
       };
@@ -377,6 +376,82 @@ describe("chat inside the boundary", () => {
     },
     90_000,
   );
+
+  /** Opens a confined chat on `home`, with one answer scripted, and returns what the person saw. */
+  async function confinedChat(extra: string[], input = "go\n/exit\n") {
+    const work = await claudeDir("work");
+    expect((await pinux(["accounts", "add", "claude-code", "work", "--dir", work])).code).toBe(0);
+    await claude.script([ok("fine"), ok("fine again")]);
+    return pinux(["chat", "--cwd", home, ...(await fakeCliZones()), ...extra], {
+      input,
+      confined: true,
+    });
+  }
+
+  it.skipIf(noSandbox)(
+    "warns about what the project file allows and about broad domains",
+    async () => {
+      await mkdir(join(home, ".pinux"), { recursive: true });
+      await writeFile(
+        join(home, ".pinux", "universe.json"),
+        JSON.stringify({ version: 1, allowedDomains: ["registry.npmjs.org"] }),
+      );
+      const chat = await confinedChat(["--allow-domain", "github.com"]);
+      expect(chat.code, chat.stderr).toBe(0);
+      expect(chat.stderr).toContain("allows registry.npmjs.org");
+      expect(chat.stderr).toContain("warning: github.com lets data leave to any account on it");
+      expect(chat.stderr).toContain("network: provider + registry.npmjs.org, github.com");
+    },
+    90_000,
+  );
+
+  it.skipIf(noSandbox)(
+    "says in plain words what is wrong with the project file, before anything runs",
+    async () => {
+      await mkdir(join(home, ".pinux"), { recursive: true });
+      await writeFile(
+        join(home, ".pinux", "universe.json"),
+        '{"version":1,"allowedDomains":["https://x.test"]}',
+      );
+      const chat = await confinedChat([]);
+      expect(chat.code).toBe(78);
+      expect(chat.stderr).toContain("universe.json");
+      expect(chat.stderr).toContain("allowedDomains.0");
+      expect(await claude.invocations()).toEqual([]);
+    },
+    90_000,
+  );
+
+  it.skipIf(noSandbox)(
+    "refuses a project file that tries to open a folder outside the project",
+    async () => {
+      await mkdir(join(home, ".pinux"), { recursive: true });
+      await writeFile(
+        join(home, ".pinux", "universe.json"),
+        JSON.stringify({
+          version: 1,
+          level: "read-write",
+          zones: [{ path: "/etc", level: "read" }],
+        }),
+      );
+      const chat = await confinedChat([]);
+      expect(chat.code).toBe(78);
+      expect(chat.stderr).toContain("outside the project folder");
+      expect(chat.stderr).toContain("only an option or code can open it");
+    },
+    90_000,
+  );
+
+  it("warns on every turn when it runs with no boundary", async () => {
+    const work = await claudeDir("work");
+    expect((await pinux(["accounts", "add", "claude-code", "work", "--dir", work])).code).toBe(0);
+    await claude.script([ok("one"), ok("two"), ok("three")]);
+    const chat = await pinux(["chat"], { input: "a\nb\nc\n/exit\n" });
+    expect(chat.code, chat.stderr).toBe(0);
+    const warnings = chat.stderr.match(/NO BOUNDARY/g) ?? [];
+    expect(warnings).toHaveLength(3);
+    expect(chat.stderr).toContain("e2e with fake CLIs");
+  }, 90_000);
 });
 
 describe("chat", () => {
