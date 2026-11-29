@@ -338,3 +338,32 @@ describe("assert and report", () => {
     expect(w.events).toEqual([{ name: "universe.violation", payload: violation }]);
   });
 });
+
+describe("stopping", () => {
+  it("stops the Confinement Plug with the harness, so it cannot keep the process alive", async () => {
+    const { Harness, bind, definePlug } = await import("@pinux/harness");
+    const { ConfinementPort, nodeUniverse, universeModule } = await import("../src/index.js");
+    let disposed = 0;
+    const plug = definePlug({
+      name: "c",
+      provides: [
+        bind(ConfinementPort, {
+          id: "c",
+          available: () => Promise.resolve({ available: true }),
+          wrap: () => Promise.reject(new Error("unused")),
+          dispose: () => {
+            disposed += 1;
+            return Promise.resolve();
+          },
+        }),
+      ],
+    });
+    const harness = await Harness.create({
+      modules: [universeModule()],
+      plugs: [await nodeUniverse({ home: w.home }), plug],
+      home: join(w.base, "h2"),
+    });
+    await harness.stop();
+    expect(disposed).toBe(1);
+  });
+});
