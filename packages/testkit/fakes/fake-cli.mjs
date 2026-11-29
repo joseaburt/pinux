@@ -69,6 +69,7 @@ export async function runFake({ kind, defaultSteps, sessionFromArgs, persist }) 
           CODEX_HOME: process.env.CODEX_HOME ?? null,
           hasAnthropicKey: process.env.ANTHROPIC_API_KEY !== undefined,
           hasOpenaiKey: process.env.OPENAI_API_KEY !== undefined,
+          hasSecretLike: process.env.PINUX_TEST_TOKEN !== undefined,
           httpsProxy: process.env.HTTPS_PROXY ?? null,
           codexCaCertificate: process.env.CODEX_CA_CERTIFICATE ?? null,
         },

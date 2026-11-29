@@ -57,7 +57,13 @@ async function start(kind: "claude" | "codex") {
   harness = await Harness.create({
     home: join(root, "pinux"),
     modules: [
-      accountsModule({ env: { PATH: process.env["PATH"], ...cli.env } }),
+      accountsModule({
+        env: {
+          PATH: process.env["PATH"],
+          PINUX_TEST_TOKEN: process.env["PINUX_TEST_TOKEN"],
+          ...cli.env,
+        },
+      }),
       universeModule(),
       agentsModule(),
     ],
@@ -189,5 +195,48 @@ describe.skipIf(skip).each(["claude", "codex"] as const)("%s inside the real bou
     };
     expect(outcome.write[mine]?.ok).toBe(true);
     expect(await readFile(mine, "utf8")).toBe("written by the fake");
+  }, 90_000);
+});
+
+describe("the environment the agent starts with", () => {
+  const run = async (
+    universeOf: () => Promise<Record<string, unknown>> | Record<string, unknown>,
+  ): Promise<boolean> => {
+    const { provider } = await start("claude");
+    await cli.script([
+      {
+        steps: [
+          { emit: { type: "system", subtype: "init", session_id: "$SESSION" } },
+          { emit: { type: "result", subtype: "success", is_error: false, result: "ok" } },
+        ],
+      },
+    ]);
+    const session = await harness
+      .get(AgentsPort)
+      .open({ provider, cwd: project, universe: await universeOf() });
+    expect((await session.send("go").result).ok).toBe(true);
+    return (await cli.invocations()).at(-1)?.env.hasSecretLike ?? false;
+  };
+
+  it.skipIf(skip)(
+    "does not carry a variable that looks like a secret into the boundary",
+    async () => {
+      process.env["PINUX_TEST_TOKEN"] = "never-reaches-the-agent";
+      try {
+        expect(await run(universeFor)).toBe(false);
+      } finally {
+        delete process.env["PINUX_TEST_TOKEN"];
+      }
+    },
+    90_000,
+  );
+
+  it("keeps the whole environment when the person asked for no boundary on purpose", async () => {
+    process.env["PINUX_TEST_TOKEN"] = "kept-without-a-boundary";
+    try {
+      expect(await run(() => ({ unrestricted: { reason: "test" } }))).toBe(true);
+    } finally {
+      delete process.env["PINUX_TEST_TOKEN"];
+    }
   }, 90_000);
 });
