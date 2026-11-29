@@ -134,6 +134,29 @@ describe("examples", () => {
     },
   );
 
+  it.skipIf(noSandbox)(
+    "04-universe runs the agent inside its universe and says what it is",
+    async () => {
+      const dir = await claudeFolder("solo");
+      await claude.script([turn("hello")]);
+      const zone = (path: string, level: string): string[] => ["--zone", `${path}:${level}`];
+      const out = await example("04-universe.ts", [
+        "--account",
+        dir,
+        ...zone(dirname(dirname(await realpath(process.execPath))), "read"),
+        ...zone(dirname(await realpath(FAKE_CLAUDE_BIN)), "read"),
+        ...zone(join(root, "bin"), "read"),
+        ...zone(claude.dir, "read-write"),
+      ]);
+      expect(out).toContain("universe: ");
+      expect(out).toContain("· 4 zone(s)");
+      expect(out).toContain(
+        "network: api.anthropic.com, claude.ai, platform.claude.com, registry.npmjs.org",
+      );
+      expect(out).toContain("hello");
+    },
+  );
+
   it("03-custom-plug reads usage through a Plug written in the example", async () => {
     expect(await example("03-custom-plug.ts")).toBe("demo-mine: 42% of the 5 h window\n");
   });
