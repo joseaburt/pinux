@@ -51,7 +51,7 @@ blocked: network example.com:443 — allow it with --allow-domain example.com
 ```
 
 Open one more folder with `--zone ../shared:read`, or a host with `--allow-domain registry.npmjs.org`. Read the
-[security model](https://pinux.mintlify.site/universe/security-model) first: it says what this does **not** stop.
+[security model](https://joseaburt.github.io/pinux/universe/security-model) first: it says what this does **not** stop.
 
 Prefer code? About 15 lines of TypeScript ([`examples/`](./examples), run in CI):
 
@@ -92,11 +92,11 @@ Coming next: Memory (`0.3.0`), and more. See the
 
 ## Docs
 
-**[pinux.mintlify.site](https://pinux.mintlify.site)**: guides, reference of every package, architecture, decisions and evals.
-The source is [`docs/`](./docs) (Mintlify); preview it with `pnpm docs:dev`.
+**[joseaburt.github.io/pinux](https://joseaburt.github.io/pinux)**: guides, reference of every package, architecture, decisions and evals.
+The pages are in [`docs/`](./docs) and the site in [`website/`](./website) (Next.js + Fumadocs); preview it with `pnpm docs:dev`.
 
-[Concepts](https://pinux.mintlify.site/concepts) · [Security model](https://pinux.mintlify.site/universe/security-model) · [Architecture](https://pinux.mintlify.site/architecture) · [Writing a Plug](https://pinux.mintlify.site/providers/writing-a-plug) ·
-**[Responsible use](https://pinux.mintlify.site/responsible-use)** (subscriptions are for your own accounts; products serving other people use API keys) ·
+[Concepts](https://joseaburt.github.io/pinux/concepts) · [Security model](https://joseaburt.github.io/pinux/universe/security-model) · [Architecture](https://joseaburt.github.io/pinux/architecture) · [Writing a Plug](https://joseaburt.github.io/pinux/providers/writing-a-plug) ·
+**[Responsible use](https://joseaburt.github.io/pinux/responsible-use)** (subscriptions are for your own accounts; products serving other people use API keys) ·
 [CHANGELOG](./CHANGELOG.md)
 
 ## Principles
