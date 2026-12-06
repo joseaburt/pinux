@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #17171D;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="68.898"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="el-01-two-problems"
+        class="scene"
+        data-composition-id="01-two-problems"
+        data-composition-src="compositions/frames/01-two-problems.html"
+        data-start="0"
+        data-duration="8.183"
+        data-track-index="0"
+      ></div>
+      <audio
+        id="el-01-two-problems-voice"
+        src="assets/voice/01.wav"
+        data-start="0"
+        data-duration="7.683"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-02-around-the-agent"
+        class="scene"
+        data-composition-id="02-around-the-agent"
+        data-composition-src="compositions/frames/02-around-the-agent.html"
+        data-start="7.683"
+        data-duration="7.72"
+        data-track-index="1"
+      ></div>
+      <audio
+        id="el-02-around-the-agent-voice"
+        src="assets/voice/02.wav"
+        data-start="7.683"
+        data-duration="7.32"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-03-small-core"
+        class="scene"
+        data-composition-id="03-small-core"
+        data-composition-src="compositions/frames/03-small-core.html"
+        data-start="15.003"
+        data-duration="6.348"
+        data-track-index="0"
+      ></div>
+      <audio
+        id="el-03-small-core-voice"
+        src="assets/voice/03.wav"
+        data-start="15.003"
+        data-duration="5.848"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-04-port-and-plug"
+        class="scene"
+        data-composition-id="04-port-and-plug"
+        data-composition-src="compositions/frames/04-port-and-plug.html"
+        data-start="20.851"
+        data-duration="8.439"
+        data-track-index="1"
+      ></div>
+      <audio
+        id="el-04-port-and-plug-voice"
+        src="assets/voice/04.wav"
+        data-start="20.851"
+        data-duration="7.939"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-05-modules"
+        class="scene"
+        data-composition-id="05-modules"
+        data-composition-src="compositions/frames/05-modules.html"
+        data-start="28.79"
+        data-duration="10.195"
+        data-track-index="0"
+      ></div>
+      <audio
+        id="el-05-modules-voice"
+        src="assets/voice/05.wav"
+        data-start="28.79"
+        data-duration="9.695"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-06-relay"
+        class="scene"
+        data-composition-id="06-relay"
+        data-composition-src="compositions/frames/06-relay.html"
+        data-start="38.485"
+        data-duration="14.204"
+        data-track-index="1"
+      ></div>
+      <audio
+        id="el-06-relay-voice"
+        src="assets/voice/06.wav"
+        data-start="38.485"
+        data-duration="13.704"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-07-universe"
+        class="scene"
+        data-composition-id="07-universe"
+        data-composition-src="compositions/frames/07-universe.html"
+        data-start="52.189"
+        data-duration="10.209"
+        data-track-index="0"
+      ></div>
+      <audio
+        id="el-07-universe-voice"
+        src="assets/voice/07.wav"
+        data-start="52.189"
+        data-duration="9.709"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+      <div
+        id="el-08-everything-plugs-in"
+        class="scene"
+        data-composition-id="08-everything-plugs-in"
+        data-composition-src="compositions/frames/08-everything-plugs-in.html"
+        data-start="61.897999999999996"
+        data-duration="7"
+        data-track-index="1"
+      ></div>
+      <audio
+        id="el-08-everything-plugs-in-voice"
+        src="assets/voice/08.wav"
+        data-start="61.897999999999996"
+        data-duration="7"
+        data-track-index="10"
+        data-volume="1"
+      ></audio>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      // ── frame transitions (injected by transitions.mjs) ──
+      (function () { var tl = window.__timelines["main"];
+        tl.to("#el-01-two-problems", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 7.683);
+        tl.fromTo("#el-02-around-the-agent", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 7.683);
+        tl.addLabel("hf:transition:01-two-problems:02-around-the-agent:push-slide", 7.683);
+        tl.to("#el-02-around-the-agent", { scale: 2.5, opacity: 0, filter: "blur(8px)", duration: 0.4, ease: "power3.in" }, 15.003);
+        tl.fromTo("#el-03-small-core", { scale: 0.5, opacity: 0, filter: "blur(8px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 15.003);
+        tl.addLabel("hf:transition:02-around-the-agent:03-small-core:zoom-through", 15.003);
+        tl.to("#el-03-small-core", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 20.851);
+        tl.fromTo("#el-04-port-and-plug", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 20.851);
+        tl.addLabel("hf:transition:03-small-core:04-port-and-plug:push-slide", 20.851);
+        tl.to("#el-04-port-and-plug", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 28.79);
+        tl.fromTo("#el-05-modules", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 28.79);
+        tl.addLabel("hf:transition:04-port-and-plug:05-modules:push-slide", 28.79);
+        tl.to("#el-05-modules", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 38.485);
+        tl.fromTo("#el-06-relay", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 38.485);
+        tl.addLabel("hf:transition:05-modules:06-relay:push-slide", 38.485);
+        tl.to("#el-06-relay", { x: -1920, duration: 0.5, ease: "power3.inOut" }, 52.189);
+        tl.fromTo("#el-07-universe", { x: 1920, opacity: 1 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, 52.189);
+        tl.addLabel("hf:transition:06-relay:07-universe:push-slide", 52.189);
+        tl.to("#el-07-universe", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 61.898);
+        tl.fromTo("#el-08-everything-plugs-in", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 61.898);
+        tl.addLabel("hf:transition:07-universe:08-everything-plugs-in:crossfade", 61.898);
+        tl.to({}, { duration: 68.898 }, 0); // full-span anchor — main.duration() == composition total (Studio master duration)
+      })();
+    </script>
+  </body>
+</html>

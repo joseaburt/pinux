@@ -1,0 +1,182 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      container-type: size;
+    }
+    #root .clip { position: absolute; inset: 0; }
+    .s08-ground { background: #17171D; }
+
+    /* Lockup group: ring + satellites + core + wordmark, all centred on (960, 400). */
+    .s08-group { position: absolute; inset: 0; transform-origin: 960px 400px; }
+
+    .s08-ring {
+      position: absolute;
+      left: 710px;
+      top: 150px;
+      width: 500px;
+      height: 500px;
+      overflow: visible;
+    }
+
+    /* The small box: the core, 84px, centred on the ring. */
+    .s08-core {
+      position: absolute;
+      left: 918px;
+      top: 358px;
+      width: 84px;
+      height: 84px;
+      box-sizing: border-box;
+      background: #24252C;
+      border: 1px solid #F4F4F6;
+      border-radius: 0;
+      transform-origin: 50% 50%;
+    }
+
+    /* Satellites dock onto the ring at -150deg, -30deg and 90deg (r = 240). */
+    .s08-sat {
+      position: absolute;
+      width: 180px;
+      height: 44px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #24252C;
+      border: 1px solid #6E6E78;
+      border-radius: 0;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
+      color: #F4F4F6;
+      white-space: nowrap;
+      transform-origin: 50% 50%;
+    }
+    .s08-sat-a { left: 662px; top: 258px; }
+    .s08-sat-b { left: 1078px; top: 258px; }
+    .s08-sat-c { left: 870px; top: 618px; }
+
+    .s08-wordmark-wrap {
+      position: absolute;
+      left: 0;
+      top: 300px;
+      width: 1920px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 50%;
+    }
+    .s08-wordmark {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 156px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      color: #F4F4F6;
+      white-space: nowrap;
+      padding-bottom: 14px;
+    }
+
+    .s08-line {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 706px;
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1.4;
+      color: #F4F4F6;
+      white-space: nowrap;
+    }
+    .s08-line .s08-part-a { color: #A6A6B0; display: inline-block; margin-right: 0.3em; }
+    .s08-line .s08-part-b { display: inline-block; }
+
+    .s08-meta {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 790px;
+      text-align: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
+      color: #6E6E78;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="08-everything-plugs-in" data-start="0" data-duration="7" data-width="1920" data-height="1080">
+    <div class="clip s08-ground" data-start="0" data-duration="7" data-track-index="0"></div>
+
+    <div class="s08-group" id="s08-group">
+      <svg class="s08-ring" viewBox="0 0 500 500" aria-hidden="true">
+        <circle id="s08-ring-path" cx="250" cy="250" r="240" fill="none" stroke="#FF833B" stroke-width="6" stroke-linecap="butt" transform="rotate(-90 250 250)" stroke-dasharray="1508" stroke-dashoffset="1508"></circle>
+      </svg>
+
+      <div class="s08-core" id="s08-core"></div>
+
+      <div class="s08-sat s08-sat-a" id="s08-sat-a">accounts</div>
+      <div class="s08-sat s08-sat-b" id="s08-sat-b">session</div>
+      <div class="s08-sat s08-sat-c" id="s08-sat-c">universe</div>
+
+      <div class="s08-wordmark-wrap" id="s08-wordmark-wrap"><span class="s08-wordmark">pinux</span></div>
+    </div>
+
+    <div class="s08-line" id="s08-line">
+      <span class="s08-part-a" id="s08-part-a">un núcleo pequeño.</span><span class="s08-part-b" id="s08-part-b">todo lo demás se enchufa.</span>
+    </div>
+    <div class="s08-meta" id="s08-meta">código abierto · MIT</div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+
+      /* Scene 1 (0.0-1.1s): the ring self-draws around the small box. */
+      tl.fromTo("#s08-core", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0);
+      tl.fromTo("#s08-ring-path", { strokeDashoffset: 1508 }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, 0);
+
+      /* Scene 2 (1.1-2.4s): three satellites dock onto the ring. */
+      tl.fromTo("#s08-sat-a", { opacity: 0, x: -150, y: -90, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 1.1);
+      tl.fromTo("#s08-sat-b", { opacity: 0, x: 150, y: -90, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 1.25);
+      tl.fromTo("#s08-sat-c", { opacity: 0, x: 0, y: 160, scale: 0.9 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 1.4);
+      /* A quiet pulse on the core as the last one plugs in. */
+      tl.to("#s08-core", { scale: 1.12, duration: 0.18, ease: "power2.out" }, 1.85);
+      tl.to("#s08-core", { scale: 1, duration: 0.3, ease: "power2.inOut" }, 2.03);
+
+      /* Scene 3 (2.4-6.0s): the box morphs into the wordmark (scale-swap), then the line and meta, then a held still. */
+      tl.to("#s08-core", { scale: 0.5, opacity: 0, duration: 0.3, ease: "power2.in" }, 2.9);
+      tl.fromTo("#s08-wordmark-wrap", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.5)" }, 2.95);
+
+      tl.fromTo("#s08-part-a", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 3.55);
+      tl.fromTo("#s08-part-b", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 3.95);
+      tl.fromTo("#s08-meta", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 4.45);
+
+      /* Held lockup: an almost imperceptible push through the final hold, no exit. */
+      tl.fromTo("#s08-group", { scale: 1 }, { scale: 1.012, duration: 3.1, ease: "none" }, 2.9);
+
+      window.__timelines["08-everything-plugs-in"] = tl;
+    })();
+  </script>
+</template>

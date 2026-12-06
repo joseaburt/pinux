@@ -1,0 +1,207 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      container-type: size;
+    }
+    #root .clip { position: absolute; inset: 0; }
+    .s07-ground { background: #17171D; }
+
+    #s07-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #s07-svg path { fill: none; }
+    #s07-dashed { stroke: #A6A6B0; stroke-width: 3; stroke-dasharray: 16 12; }
+    #s07-solid { stroke: #F4F4F6; stroke-width: 2; }
+    #s07-maskpath { stroke: #fff; stroke-width: 10; }
+    .s07-net { stroke-width: 3; }
+    #s07-net-ok { stroke: #F4F4F6; }
+    #s07-net-no { stroke: #6E6E78; }
+
+    /* Folder label: big lowercase name + mono mode */
+    #s07-label {
+      position: absolute; left: 160px; top: 168px;
+      display: flex; align-items: baseline; gap: 22px;
+      white-space: nowrap;
+    }
+    .s07-name {
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 120px; line-height: 1; letter-spacing: -0.04em; color: #F4F4F6;
+    }
+    .s07-mode {
+      font-family: "IBM Plex Mono", monospace; font-weight: 500;
+      font-size: 28px; line-height: 1; color: #FF833B;
+    }
+
+    /* File rows inside the box */
+    .s07-row { position: absolute; left: 160px; height: 28px; display: flex; align-items: center; gap: 18px; }
+    .s07-row i {
+      display: block; width: 14px; height: 2px; background: #FF833B;
+    }
+    .s07-row b { display: block; height: 10px; background: #2F3038; }
+
+    /* Network endpoints */
+    .s07-pill {
+      position: absolute; left: 1400px; width: 420px; height: 60px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 1;
+      white-space: nowrap; border-radius: 0;
+    }
+    #s07-pill-ok { top: 230px; border: 2px solid #F4F4F6; color: #F4F4F6; background: #24252C; }
+    #s07-pill-no { top: 410px; border: 2px dashed #6E6E78; color: #6E6E78; }
+    #s07-x {
+      position: absolute; left: 1262px; top: 400px; width: 60px; height: 80px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 84px; line-height: 1;
+      color: #FF833B;
+    }
+
+    /* Seatbelt label sits on the box border */
+    #s07-seat {
+      position: absolute; left: 150px; top: 672px; height: 36px; padding: 0 16px;
+      display: flex; align-items: center; background: #17171D;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px;
+      letter-spacing: 0.04em; color: #F4F4F6; white-space: nowrap;
+    }
+
+    /* ~/.ssh struck out */
+    #s07-ssh { position: absolute; left: 1400px; top: 590px; }
+    #s07-ssh-text {
+      position: relative; display: inline-block;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 84px; line-height: 1; letter-spacing: -0.03em; color: #A6A6B0;
+    }
+    #s07-strike {
+      position: absolute; left: -8px; right: -8px; top: 50%; height: 6px; margin-top: -3px;
+      background: #FF833B; transform-origin: 0% 50%;
+    }
+    #s07-blocked {
+      position: absolute; left: 1400px; top: 696px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 1;
+      color: #FF833B; white-space: nowrap;
+    }
+
+    /* Rule line */
+    #s07-rule {
+      position: absolute; left: 110px; top: 800px; display: flex; align-items: center; gap: 16px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 38px; line-height: 1;
+      color: #F4F4F6; white-space: nowrap;
+    }
+    #s07-rule .s07-slash { color: #FF833B; }
+    #s07-rule-text span { opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="07-universe" data-start="0" data-duration="10.209" data-width="1920" data-height="1080">
+    <div class="clip s07-ground" id="s07-ground" data-start="0" data-duration="10.209" data-track-index="0"></div>
+
+    <svg id="s07-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="s07-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <path id="s07-maskpath" pathLength="1000" d="M 110 130 H 1110 V 690 H 110 Z" />
+        </mask>
+      </defs>
+      <!-- dashed boundary, revealed by a self-drawing mask -->
+      <g mask="url(#s07-mask)">
+        <path id="s07-dashed" d="M 110 130 H 1110 V 690 H 110 Z" />
+      </g>
+      <!-- hardened boundary -->
+      <path id="s07-solid" d="M 110 130 H 1110 V 690 H 110 Z" />
+      <!-- network lines -->
+      <path id="s07-net-ok" class="s07-net" pathLength="1" d="M 1110 260 H 1400" />
+      <path id="s07-net-no" class="s07-net" pathLength="1" d="M 1110 440 H 1250" />
+    </svg>
+
+    <div id="s07-label">
+      <span class="s07-name" id="s07-name">~/proj</span>
+      <span class="s07-mode" id="s07-mode">· read-write</span>
+    </div>
+
+    <div class="s07-row" id="s07-row1" style="top:340px"><i></i><b style="width:360px"></b></div>
+    <div class="s07-row" id="s07-row2" style="top:402px"><i></i><b style="width:250px"></b></div>
+    <div class="s07-row" id="s07-row3" style="top:464px"><i></i><b style="width:430px"></b></div>
+    <div class="s07-row" id="s07-row4" style="top:526px"><i></i><b style="width:300px"></b></div>
+    <div class="s07-row" id="s07-row5" style="top:588px"><i></i><b style="width:200px"></b></div>
+
+    <div class="s07-pill" id="s07-pill-ok">api.anthropic.com</div>
+    <div class="s07-pill" id="s07-pill-no">example.com</div>
+    <div id="s07-x">&times;</div>
+
+    <div id="s07-seat">Seatbelt · bubblewrap</div>
+
+    <div id="s07-ssh"><span id="s07-ssh-text">~/.ssh<span id="s07-strike"></span></span></div>
+    <div id="s07-blocked">blocked: read</div>
+
+    <div id="s07-rule"><span class="s07-slash" id="s07-slash">/</span><span id="s07-rule-text"></span></div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+
+      // Typed rule line: one span per character, revealed with hard steps.
+      var ruleText = "sin límite garantizado → no arranca";
+      var holder = document.getElementById("s07-rule-text");
+      var chars = [];
+      for (var i = 0; i < ruleText.length; i++) {
+        var s = document.createElement("span");
+        s.textContent = ruleText.charAt(i) === " " ? " " : ruleText.charAt(i);
+        holder.appendChild(s);
+        chars.push(s);
+      }
+
+      // Setup states (applied through fromTo / set, all seek-safe).
+      var net1 = document.getElementById("s07-net-ok");
+      var net2 = document.getElementById("s07-net-no");
+      [net1, net2].forEach(function (p) {
+        var len = p.getTotalLength();
+        p.style.strokeDasharray = len + "";
+        p.style.strokeDashoffset = len + "";
+      });
+      var len1 = net1.getTotalLength(), len2 = net2.getTotalLength();
+
+      // Scene 1 (0.0-2.3s): the boundary self-draws on "el universo" (~0.2s), files fade in on "la carpeta donde arrancas" (~0.9s).
+      tl.fromTo("#s07-maskpath", { strokeDashoffset: 1000, strokeDasharray: 1000 },
+        { strokeDashoffset: 0, duration: 1.0, ease: "power2.out" }, 0.15);
+      tl.fromTo("#s07-name", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+      tl.fromTo("#s07-mode", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.55);
+      ["#s07-row1", "#s07-row2", "#s07-row3", "#s07-row4", "#s07-row5"].forEach(function (sel, k) {
+        tl.fromTo(sel, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 0.9 + k * 0.14);
+      });
+
+      // Scene 2 (2.3-4.5s): one line leaves the box to the provider; a second dim line stops short with an orange x.
+      tl.fromTo(net1, { strokeDashoffset: len1 }, { strokeDashoffset: 0, duration: 0.75, ease: "power2.out", immediateRender: false }, 2.5);
+      tl.fromTo("#s07-pill-ok", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 3.15);
+      tl.fromTo("#s07-pill-no", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 3.5);
+      tl.fromTo(net2, { strokeDashoffset: len2 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, 3.45);
+      tl.fromTo("#s07-x", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 3.9);
+
+      // Scene 3 (4.5-6.6s): the border hardens to a solid cream line; Seatbelt label sets; ~/.ssh is struck out.
+      tl.fromTo("#s07-solid", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 4.6);
+      tl.to("#s07-dashed", { opacity: 0, duration: 0.35, ease: "power2.out" }, 4.6);
+      tl.fromTo("#s07-seat", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.0);
+      tl.fromTo("#s07-ssh", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 5.5);
+      tl.fromTo("#s07-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out" }, 6.0);
+      tl.fromTo("#s07-blocked", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 6.2);
+
+      // Scene 4 (6.6-9.7s): the mono rule line types under the diagram, then holds.
+      tl.fromTo("#s07-slash", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, 6.6);
+      var typeStart = 6.75, step = 0.05;
+      chars.forEach(function (c, idx) {
+        tl.set(c, { opacity: 1 }, typeStart + idx * step);
+      });
+
+      // Pin the timeline length to the frame duration.
+      tl.to("#s07-ground", { opacity: 1, duration: 0.01 }, 9.699);
+
+      window.__timelines["07-universe"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,243 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      color: #F4F4F6;
+      font-family: "Space Grotesk", sans-serif;
+    }
+    .pp04-bg {
+      position: absolute;
+      left: 0; top: 0;
+      width: 1920px; height: 1080px;
+      background: #17171D;
+    }
+    .pp04-abs { position: absolute; }
+
+    /* Harness box (shared stage with frames 03 and 05) */
+    .pp04-box {
+      left: 106px; top: 190px;
+      width: 700px; height: 500px;
+      box-sizing: border-box;
+      background: #24252C;
+      border: 1px solid #F4F4F6;
+    }
+    .pp04-kicker-box {
+      left: 32px; top: 30px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FF833B;
+    }
+    .pp04-display {
+      left: 32px; bottom: 30px;
+      font-weight: 700;
+      font-size: 140px;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      color: #F4F4F6;
+    }
+
+    /* Socket on the box's right edge */
+    .pp04-socket {
+      left: 776px; top: 365px;
+      width: 80px; height: 150px;
+      box-sizing: border-box;
+      background: #17171D;
+      border: 2px solid #FF833B;
+    }
+
+    /* Mono labels */
+    .pp04-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 27px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .pp04-label-port { left: 836px; top: 298px; color: #FF833B; }
+    .pp04-label-plug { left: 846px; top: 540px; color: #A6A6B0; }
+    .pp04-w { display: inline-block; }
+
+    /* Plug cards */
+    .pp04-plug-layer {
+      left: 0; top: 0;
+      width: 1920px; height: 1080px;
+      perspective: 1800px;
+      perspective-origin: 50% 50%;
+    }
+    .pp04-plug {
+      width: 360px; height: 150px;
+      box-sizing: border-box;
+      background: #24252C;
+      border: 1px solid #F4F4F6;
+      padding: 28px 28px 0 28px;
+    }
+    .pp04-dock { left: 846px; top: 365px; }
+    .pp04-prong {
+      position: absolute;
+      left: -60px; top: 39px;
+      width: 60px; height: 70px;
+      background: #FF833B;
+    }
+    .pp04-plug-kicker {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FF833B;
+      margin-bottom: 14px;
+    }
+    .pp04-plug-name {
+      font-weight: 700;
+      font-size: 44px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Right rail */
+    .pp04-rail {
+      left: 1360px; top: 150px;
+      width: 1px; height: 590px;
+      background: #2F3038;
+      transform-origin: 50% 0%;
+    }
+    .pp04-ghost-codex { left: 1440px; top: 160px; }
+    .pp04-ghost-disco { left: 1440px; top: 570px; }
+
+    /* Note under the box */
+    .pp04-note {
+      left: 106px; top: 724px;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      font-size: 27px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F4F4F6;
+      white-space: nowrap;
+    }
+    .pp04-note-mark { color: #FF833B; margin-right: 14px; }
+  </style>
+
+  <div id="root" data-composition-id="04-port-and-plug" data-start="0" data-duration="8.439" data-width="1920" data-height="1080">
+    <div class="clip pp04-bg" id="pp04-bg" data-start="0" data-duration="8.439" data-track-index="0"></div>
+
+    <!-- Harness box: never animates after t=0 -->
+    <div class="pp04-abs pp04-box" id="pp04-box">
+      <div class="pp04-abs pp04-kicker-box">@pinux/harness</div>
+      <div class="pp04-abs pp04-display">harness</div>
+    </div>
+
+    <!-- Socket + Port label -->
+    <div class="pp04-abs pp04-socket" id="pp04-socket"></div>
+    <div class="pp04-abs pp04-label pp04-label-port" id="pp04-label-port">
+      <span class="pp04-w">Port</span> <span class="pp04-w">&middot;</span> <span class="pp04-w">contrato</span>
+    </div>
+
+    <!-- Right rail with ghost cards -->
+    <div class="pp04-abs pp04-rail" id="pp04-rail"></div>
+
+    <!-- Plug label -->
+    <div class="pp04-abs pp04-label pp04-label-plug" id="pp04-label-plug">
+      <span class="pp04-w">Plug</span> <span class="pp04-w">&middot;</span> <span class="pp04-w">implementación</span>
+    </div>
+
+    <div class="pp04-abs pp04-plug-layer">
+      <div class="pp04-abs pp04-plug pp04-ghost-codex" id="pp04-ghost-codex">
+        <div class="pp04-prong"></div>
+        <div class="pp04-plug-kicker">Plug</div>
+        <div class="pp04-plug-name">Codex</div>
+      </div>
+      <div class="pp04-abs pp04-plug pp04-ghost-disco" id="pp04-ghost-disco">
+        <div class="pp04-prong"></div>
+        <div class="pp04-plug-kicker">Plug</div>
+        <div class="pp04-plug-name">disco</div>
+      </div>
+
+      <div class="pp04-abs pp04-plug pp04-dock" id="pp04-claude">
+        <div class="pp04-prong"></div>
+        <div class="pp04-plug-kicker">Plug</div>
+        <div class="pp04-plug-name">Claude Code</div>
+      </div>
+      <div class="pp04-abs pp04-plug pp04-dock" id="pp04-codex">
+        <div class="pp04-prong"></div>
+        <div class="pp04-plug-kicker">Plug</div>
+        <div class="pp04-plug-name">Codex</div>
+      </div>
+    </div>
+
+    <!-- Note under the box -->
+    <div class="pp04-abs pp04-note" id="pp04-note"><span class="pp04-note-mark">/</span>el resto no cambia</div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        var root = document.getElementById("root");
+        var $ = function (id) { return root.querySelector("#" + id); };
+
+        // Scene 1 (0.0-1.6): socket opens, Port label sets (per word)
+        tl.fromTo($("pp04-socket"),
+          { scaleY: 0.1, opacity: 0 },
+          { scaleY: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.2);
+        tl.fromTo($("pp04-label-port").querySelectorAll(".pp04-w"),
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power3.out", stagger: 0.14 }, 0.45);
+
+        // Scene 2 (1.6-4.4): Claude Code plug slides in (split-tilt) and flattens on dock
+        tl.fromTo($("pp04-claude"),
+          { x: 760, rotateY: -26, scale: 0.85, opacity: 0 },
+          { x: 0, rotateY: 0, scale: 1, opacity: 1, duration: 0.95, ease: "power3.out" }, 1.8);
+        tl.fromTo($("pp04-label-plug").querySelectorAll(".pp04-w"),
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power3.out", stagger: 0.14, immediateRender: false }, 2.5);
+
+        // Ghost rail: Codex then disco
+        tl.fromTo($("pp04-rail"),
+          { scaleY: 0, opacity: 0 },
+          { scaleY: 1, opacity: 1, duration: 0.6, ease: "power2.out" }, 3.8);
+        tl.fromTo($("pp04-ghost-codex"),
+          { x: 50, opacity: 0 },
+          { x: 0, opacity: 0.3, duration: 0.5, ease: "power3.out" }, 4.0);
+        tl.fromTo($("pp04-ghost-disco"),
+          { x: 50, opacity: 0 },
+          { x: 0, opacity: 0.3, duration: 0.5, ease: "power3.out" }, 4.8);
+
+        // Scene 3 (4.4-7.9): swap the Plug, Harness stays still
+        // Claude Code undocks right onto the rail
+        tl.to($("pp04-claude"),
+          { x: 594, opacity: 0.3, duration: 0.5, ease: "power2.inOut" }, 5.3);
+        // Codex ghost leaves the rail, the real plug pops into the socket (scale-swap)
+        tl.to($("pp04-ghost-codex"),
+          { opacity: 0, duration: 0.3, ease: "power2.in" }, 5.35);
+        tl.fromTo($("pp04-codex"),
+          { scale: 0.7, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.6)" }, 5.55);
+
+        // Note under the still Harness box
+        tl.fromTo($("pp04-note"),
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 6.1);
+
+        // Pin the timeline to the frame duration (hold)
+        tl.to($("pp04-bg"), { opacity: 1, duration: 0.01 }, 7.929);
+
+        window.__timelines["04-port-and-plug"] = tl;
+      })();
+    </script>
+  </div>
+</template>

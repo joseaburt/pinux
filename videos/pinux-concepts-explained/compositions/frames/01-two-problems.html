@@ -1,0 +1,204 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; }
+
+    .f01-bg {
+      position: absolute; inset: 0; background-color: #17171D;
+      background-image:
+        linear-gradient(to right, rgba(47,48,56,0.3) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(47,48,56,0.3) 1px, transparent 1px);
+      background-size: 120px 120px;
+      background-position: 106px 70px;
+    }
+
+    .f01-num {
+      position: absolute; left: 106px; top: 104px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #6E6E78;
+    }
+
+    .f01-panel {
+      position: absolute; left: 106px; top: 190px; width: 1060px; height: 540px;
+      background: #24252C; border: 1px solid #2F3038;
+    }
+    .f01-head {
+      position: absolute; left: 0; top: 0; right: 0; height: 64px;
+      border-bottom: 1px solid #2F3038;
+      display: flex; align-items: center; padding: 0 40px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #6E6E78;
+    }
+    .f01-line {
+      position: absolute; left: 40px; right: 40px; white-space: nowrap;
+      font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 42px;
+      line-height: 64px; height: 64px; color: #F4F4F6; opacity: 0;
+      transform-origin: 0 50%;
+    }
+    #f01-l1 { top: 120px; opacity: 1; }
+    #f01-l2 { top: 236px; font-size: 62px; font-weight: 500; height: 84px; line-height: 84px; }
+    #f01-l3 { top: 392px; }
+    .f01-hint { color: #6E6E78; }
+    .f01-orange { color: #FF833B; }
+    .f01-caret {
+      display: inline-block; width: 0.55em; height: 0.95em; background: #F4F4F6;
+      vertical-align: -0.14em; margin-left: 4px; opacity: 0;
+    }
+    #f01-l2 .f01-caret { background: #FF833B; }
+
+    .f01-rule { position: absolute; left: 1260px; top: 470px; width: 36px; height: 2px; background: #FF833B; }
+    .f01-link {
+      position: absolute; left: 1174px; top: 612px; width: 74px; height: 1px; background: #FF833B;
+      transform-origin: 0 50%;
+    }
+    .f01-path { position: absolute; left: 1260px; top: 505px; width: 560px; transform-origin: 0 50%; opacity: 0; }
+    .f01-glow {
+      transform-origin: 0 50%;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 112px;
+      line-height: 0.96; letter-spacing: -0.03em; color: #F4F4F6; white-space: nowrap;
+    }
+    .f01-glow span { display: block; }
+  </style>
+
+  <div id="root" data-composition-id="01-two-problems" data-start="0" data-duration="8.183" data-width="1920" data-height="1080">
+    <div class="clip f01-bg" id="f01-bg" data-start="0" data-duration="8.183" data-track-index="0"></div>
+
+    <div class="f01-num">No. 01</div>
+
+    <div class="f01-panel" id="f01-panel">
+      <div class="f01-head">Claude Code</div>
+      <div class="f01-line" id="f01-l1"><span class="f01-pre"></span><span class="f01-s f01-hint"></span><span class="f01-s"></span><span class="f01-dots f01-hint"></span><span class="f01-caret"></span></div>
+      <div class="f01-line" id="f01-l2"><span class="f01-pre f01-orange"></span><span class="f01-s"></span><span class="f01-caret"></span></div>
+      <div class="f01-line" id="f01-l3"><span class="f01-pre f01-hint"></span><span class="f01-s"></span><span class="f01-s f01-orange"></span><span class="f01-caret"></span></div>
+    </div>
+
+    <div class="f01-rule" id="f01-rule"></div>
+    <div class="f01-link" id="f01-link"></div>
+    <div class="f01-path" id="f01-path">
+      <div class="f01-glow" id="f01-glow"><span>~/.ssh/</span><span>id_rsa</span></div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      var DUR = 7.683;
+      var tl = gsap.timeline({ paused: true });
+
+      var CREAM = "#F4F4F6", HINT = "#6E6E78", ORANGE = "#FF833B";
+
+      // ---- deterministic human-ish keystroke schedule ----
+      function keyTimes(text, start, dur) {
+        var w = [], total = 0, i;
+        for (i = 0; i < text.length; i++) {
+          var x = 0.7 + 0.6 * Math.abs(Math.sin(i * 1.7 + 0.5));
+          if (i > 0 && text.charAt(i - 1) === " ") x *= 1.5;
+          w.push(x); total += x;
+        }
+        var out = [], acc = 0;
+        for (i = 0; i < text.length; i++) {
+          acc += w[i];
+          out.push(start + (acc / total) * dur);
+        }
+        return out;
+      }
+
+      var l1 = document.getElementById("f01-l1");
+      var l2 = document.getElementById("f01-l2");
+      var l3 = document.getElementById("f01-l3");
+
+      function q(el, sel) { return el.querySelectorAll(sel); }
+
+      var LINES = [
+        { el: l1, pre: "", segs: ["agent › ", "refactoring src/"], on: 0, off: 3.4, start: 0.3, dur: 1.6 },
+        { el: l2, pre: "! ", segs: ["usage limit reached"], on: 3.35, off: 4.7, start: 3.45, dur: 0.78 },
+        { el: l3, pre: "$ ", segs: ["cat ", "~/.ssh/id_rsa"], on: 4.6, off: 1e9, start: 5.4, dur: 1.15 }
+      ];
+      LINES.forEach(function (L) {
+        var full = L.segs.join("");
+        L.keys = keyTimes(full, L.start, L.dur);
+        L.last = L.keys[L.keys.length - 1];
+        L.preEl = q(L.el, ".f01-pre")[0];
+        L.segEls = q(L.el, ".f01-s");
+        L.caret = q(L.el, ".f01-caret")[0];
+        L.dotsEl = q(L.el, ".f01-dots")[0] || null;
+      });
+
+      function update(t) {
+        LINES.forEach(function (L) {
+          var act = t >= L.on;
+          var n = 0, i;
+          for (i = 0; i < L.keys.length; i++) { if (t >= L.keys[i]) n++; }
+          L.el.style.opacity = act ? "1" : "0";
+          L.preEl.textContent = act ? L.pre : "";
+          var rem = n;
+          for (i = 0; i < L.segEls.length; i++) {
+            var s = L.segs[i];
+            var c = Math.max(0, Math.min(s.length, rem));
+            L.segEls[i].textContent = s.slice(0, c);
+            rem -= c;
+          }
+          // blinking caret: solid while keys are landing, square-wave blink otherwise
+          var live = act && t < L.off;
+          var typing = n > 0 && n < L.keys.length || (n > 0 && t - L.keys[n - 1] < 0.3);
+          var blinkOn = Math.sin((t * Math.PI * 2) / 0.9) > 0;
+          L.caret.style.opacity = live && (typing || blinkOn) ? "1" : "0";
+          if (L.dotsEl) {
+            var d = "";
+            if (t >= 3.4) d = "…";
+            else if (t >= 1.95) d = ".....".slice(0, Math.floor((t - 1.95) / 0.3) % 3 + 1);
+            L.dotsEl.textContent = d;
+          }
+        });
+      }
+
+      // one linear driver for every discrete text state
+      var driver = { t: 0 };
+      tl.to(driver, { t: DUR, duration: DUR, ease: "none", onUpdate: function () { update(driver.t); } }, 0);
+      update(0);
+
+      // ---- Scene 1: panel seats, line 1 types ----
+      tl.set("#f01-panel", { opacity: 1, y: 0 }, 0); // on screen at frame 0: it is the thumbnail
+      tl.fromTo(".f01-num", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0.1);
+
+      // ---- Scene 2: progress freezes, limit line turns orange ----
+      tl.fromTo(q(l1, ".f01-s")[1], { color: CREAM }, { color: HINT, duration: 0.25, ease: "power1.out" }, 3.4);
+      tl.fromTo(q(l2, ".f01-s")[0], { color: CREAM }, { color: ORANGE, duration: 0.2, ease: "power1.out" }, 4.25);
+      tl.fromTo("#f01-l2", { scale: 1 }, { scale: 1.04, duration: 0.14, ease: "power2.out" }, 4.25);
+      tl.to("#f01-l2", { scale: 1, duration: 0.3, ease: "power2.inOut" }, 4.39);
+
+      // ---- Scene 3: the path becomes reachable ----
+      tl.fromTo("#f01-rule", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 5.65);
+      tl.fromTo("#f01-link", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.35, ease: "power2.out" }, 5.7);
+      tl.fromTo("#f01-path", { opacity: 0, scale: 0.82, x: -24 }, { opacity: 1, scale: 1, x: 0, duration: 0.55, ease: "power3.out" }, 5.7);
+      tl.fromTo("#f01-glow", { color: CREAM }, { color: ORANGE, duration: 0.3, ease: "power1.out" }, 5.85);
+
+      // asr-keyword-glow envelope (single bloom): attack -> sustain -> decay to rest
+      var G = { start: 5.85, end: 6.55, ATTACK: 0.25, RELEASE: 0.5, REST: 0.2, BLUR: 40, BOOST: 0.1 };
+      function env(time) {
+        if (time < G.start) return 0;
+        if (time < G.end) return Math.min((time - G.start) / G.ATTACK, 1);
+        var re = G.end + G.RELEASE;
+        if (time < re) return 1 - ((time - G.end) / G.RELEASE) * (1 - G.REST);
+        return G.REST;
+      }
+      var glowEl = document.getElementById("f01-glow");
+      var gd = { t: 0 };
+      tl.to(gd, {
+        t: DUR, duration: DUR, ease: "none",
+        onUpdate: function () {
+          var e = env(gd.t);
+          glowEl.style.textShadow = "0 0 " + (G.BLUR * e).toFixed(2) + "px rgba(255,131,59," + (0.9 * e).toFixed(3) + ")";
+          glowEl.style.transform = "scale(" + (1 + G.BOOST * e).toFixed(4) + ")";
+        }
+      }, 0);
+
+      window.__timelines["01-two-problems"] = tl;
+    })();
+  </script>
+</template>
