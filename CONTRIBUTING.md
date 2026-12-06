@@ -65,6 +65,13 @@ pnpm changeset
 
 Keep docs short and task-oriented. Diagrams are written in [Mermaid](https://mermaid.js.org/) (fenced `mermaid` blocks), one idea per diagram. If one grows too big, split it into several with a one-line caption each.
 
+The documentation site lives in [`docs/`](./docs) and is built with [Mintlify](https://mintlify.com):
+
+- `pnpm docs:dev` previews it at `http://localhost:3000`; `pnpm docs:check` runs the strict build and the link check that CI runs.
+- A new page is an `.mdx` file with a `title` and a `description`, listed in [`docs/docs.json`](./docs/docs.json). Links are root-relative and without extension (`/agents/relay`).
+- To show a whole example, use a code block titled with its path (` ```ts examples/01-list-accounts.ts `): a test fails if it differs from the file.
+- ADRs, evals and release notes stay Markdown files in `docs/adr`, `docs/evals` and `docs/releases`, and appear on the site too.
+
 ## Language
 
 Code, comments, commits and documentation are written in English.

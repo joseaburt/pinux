@@ -92,6 +92,9 @@ Coming next: Memory (`0.3.0`), and more. See the
 
 ## Docs
 
+**[pinux.mintlify.site](https://pinux.mintlify.site)**: guides, reference of every package, architecture, decisions and evals.
+The source is [`docs/`](./docs) (Mintlify); preview it with `pnpm docs:dev`.
+
 [Concepts](https://pinux.mintlify.site/concepts) · [Security model](https://pinux.mintlify.site/universe/security-model) · [Architecture](https://pinux.mintlify.site/architecture) · [Writing a Plug](https://pinux.mintlify.site/providers/writing-a-plug) ·
 **[Responsible use](https://pinux.mintlify.site/responsible-use)** (subscriptions are for your own accounts; products serving other people use API keys) ·
 [CHANGELOG](./CHANGELOG.md)
