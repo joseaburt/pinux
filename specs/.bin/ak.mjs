@@ -4,7 +4,7 @@
 //
 //   node specs/.bin/ak.mjs help
 //
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +66,7 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
                                                 what each STAGE of a piece will cost BEFORE you launch it: the boss' range per stage (measured for video, a starting
                                                 range for the rest, marked) and, in jurado mode, what the jury adds in each stage it judges. Read-only
   ak studio jury                                can the jurado mode be chosen now (the jury calibrated, the render isolated)? and if not, why. Read-only
-  ak studio check [<piece>] [--only marca,tipografias,contraste,video-gate,composicion,archivos,contrato,audio,analisis,pantallas,afirmaciones,formatos,legibilidad,graficos] [--file <path>]
+  ak studio check [<piece>] [--only marca,tipografias,contraste,video-gate,composicion,archivos,contrato,audio,analisis,pantallas,afirmaciones,formatos,legibilidad,graficos,lectura,zona-segura,tapado,editable] [--file <path>]
                 [--expect <file>:<W>x<H>[@<seconds>]]... [--expect-duration <s>]
                                                 the deterministic checks of a piece (the same the app runs before each approval stop): exit 0 = pass,
                                                 1 = findings to fix, 2 = COULD NOT CHECK (never a pass). Inside the studio session the piece is implicit
@@ -84,7 +84,24 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
                                                 NOT delivered and you get the reason. Use ONLY these screens for the product: never draw one
   ak studio record <route> [--name recorrido] [--accion ...]... [--seconds 25]
                                                 the same, as a short MP4 walkthrough (capturas/<name>.mp4, 3 to 45 s); its frames pass the gate
+  ak estilo referencias                         the images the person saved as their TASTE (global + this repo): id, layer, favorite (★), «no» (an anti-reference you must not follow), tags, why,
+                                                the ficha (what is seen, resources, type, color, composition) and the ABSOLUTE path of each image: open them with Read. Read-only: only the person adds or marks them
+  ak estilo direcciones                         the art directions the person saved (and the 20 of the catalog): key, name, logic, default for this repo, whether the roulette may draw it, palette and fonts. Read-only
+  ak estilo senales                             what the person and the world said about each piece (corrections, choices, first-time acceptances, references, votes, results) and the bank examples («gusta»/«no-gusta»). Read-only: only the app writes signals
+  ak estilo videos                              the video references the person saved (Pinterest, Instagram, TikTok, YouTube): id, ★ / «no» marks, tags, why, rhythm and the ABSOLUTE path of each ficha (read it with Read: it has a «Movimiento y recursos de interfaz» section). Read-only
+  ak editable <piece> [report|review]           the EDITABLE document of a delivered fixed piece (the person turned it into layers): the layers by step (native / approximate / cut-out / code), the SSIM against the HTML, its absolute path and the gates (overlaps, outside the sheet, tiny letters)
+  ak editable <piece> apply '<json>'            change it with steps «all or none»: {"update":"id","set":{"x":12}}, {"add":{…},"above":"id"}, {"remove":"id"}, {"reorder":"id","to":"front"}. What the person touched by hand or locked is NOT changed: put a layer above it
+  ak editable <piece> snapshot [--slide lamina-1]   a PNG of the saved document: open it with Read and look before the next step
+  ak estilo gusto                               what the app has learned of the person's taste: the profile THEY approved, their votes, how well the critic agrees with them and the last looks used in this repo. Read-only
+  ak studio imagen --tipo foto|ilustracion|3d|recorte|textura|surreal|collage --prompt "<what to draw>" [--fondo transparente|opaco] [--ref recursos/x.png]... [--nombre n] [--formato 4:5|1:1|9:16] [--calidad low|medium|high]
+                                                the APP generates the image (the image key never reaches you), saves it in recursos/ of the piece and in the brand gallery, and adds its estimated
+                                                cost to the stage spend. recorte/3d/ilustracion/collage come with a TRANSPARENT background by default; --ref repeats (style references from this piece).
+                                                Up to 12 per piece: reuse what is there. Only inside the studio session
+  ak studio recursos [<piece>]                  what the piece already generated (kind, size, transparency, cost, prompt) with absolute paths. READ the images yourself
   ak studio captures                            what is in capturas/ and where each file comes from (route, actions, gate), with absolute paths. READ the images yourself
+  ak studio voz                                 the voice of the video: the APP reads film/voz.json ({"version":1,"language":"es","scenes":[{"id":"<scene>","text":"..."}]}),
+                                                narrates each scene with the voice the person chose (free by default) into film/voz/<scene>.wav and writes film/transcript.json
+                                                (every word with its time in the video). Unchanged scenes are reused. Never call a voice provider yourself. Only inside the studio session
   ak studio pdf --files entrega/a/01.png,entrega/a/02.png --out entrega/a/carrusel.pdf
                                                 a PDF with one page per image (same size for all): the carousel of LinkedIn or a deck. The APP builds it. Only inside the studio session
   ak studio helper <role> "<task>" [--writes film/escena-3.html,sonido/]
@@ -123,9 +140,8 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
   ak marketing reels                            the reels of this repo (startup/marketing/reels/): id, title, scenes, absolute paths of reel.json,
                                                 script.md, scenes.js, video.json and the folder of the scene images (an explainroo reel) or the
                                                 montaje.json (an [editable] reel). An explainroo reel is an explainroo project
-  ak marketing reel new "Title" [--seconds 15-90] [--brief "…"] [--editable]
-                                                create a reel and print its paths. By default an explainroo project already set up for Instagram and
-                                                the brand; with --editable, an EDITABLE reel: a montaje.json (tracks, clips, keyframes) the app edits
+  ak marketing reel new                         does NOT create reels any more: a new video is made by the STUDIO (the person asks for it in Marketing > Crear > Vídeo; \`ak studio\` lists the
+                                                pieces). Here you only read and retouch the reels that already exist
   ak marketing reel montaje <reel> get [--clip id] [--scene id] [--at s]
                                                 an EDITABLE reel's montaje: tracks in paint order (the first is on top), scenes, clips with ids, times
                                                 and properties, keyframes, and problems if the file does not read. --clip: one clip in full; --scene: a scene and
@@ -367,7 +383,15 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
   ak say <spec> <user|agent> "text"             log a line of the spec conversation
   ak events [--limit N] [--since ISO]           recent events (who did what)
 
-  ak ai traces [--name n] [--user u] [--session s] [--level ERROR] [--since 1h] [--limit N] [--cursor c]
+  ak ai agents [--since 7d]                     the agents of the app (the catalog of Agent Kanban): id, name, family, harness (hermetico|heredado), current version (↓ if it got worse than the previous one, n/30 while it has too few turns to compare), runs, success rate, cost eq. and p50 in the range
+  ak ai agent-versions <id>                     the versions seen of one agent (v1, v2…): date, commit and which components changed against the previous one
+  ak ai agent-learned <id> [--days 30]          the lessons and memories that went into the runs of one agent: id, what it is, since when, until when and in how many runs (they never change its version), plus the effect of the runs with it against the rest (guidance only, never a verdict)
+  ak ai agents-diff [--base <ref>] [--fase <spec>/<plan>/<fase> | --plan <spec>/<plan>]   which agents change what the model sees (prompt, reminders, MCP tools, CLI args, output contract) between a base and your working tree, from the golden files of the deterministic contract; no model runs. Base: --base, or the commit that was HEAD when the fase went to in-progress, or (in a worktree of a run) the merge-base with ak/<plan>/integracion, or HEAD (only what is not committed). The only ai subcommand that runs git (git show of the base). With --fase or --plan it also tells ak which agents that fase or plan changed (what the board shows)
+  ak ai agent-check <id> [--fase <spec>/<plan>/<fase> | --plan <spec>/<plan>] [--strict] [--launched-by user]   CHECK a critical agent against its baseline: prints the estimate, runs its suite (the command of .ak/ai/gates/agente--<id>.json, in the root of your working tree), waits up to 30 min and prints the verdict on one line, which the fase (or every fase of the plan that changed it) then shows. Never blocks: exit 0 (1 with --strict on a worse verdict). An expensive suite (onDemandOnly) is only run by the human (--launched-by user, from its Evals tab); an agent that is not critical has no suite
+  ak ai agent-check <id> --route candidate [--strict]   check the model candidate of the agent's route with its suite (same as ak ai route check <id>)
+  ak ai agent-check <id> --prompt <name>@<version> [--prompt …] | --label candidate [--fase …] [--strict]   measure a CANDIDATE prompt version with the suite of each critical agent that uses it, one after another; prints the estimate and each verdict. You NEVER move production, send traffic or roll back: only the person does, from the app
+  ak ai agent <id>                              one agent: its card (purpose, family, harness, tools, default model, limits), the ABSOLUTE path of its agents/<id>.agent.ts and the last comparison of its current version with the previous one (once, at 30 turns; the guardrail of failures if it fires) and, for each context block with a budget, its median size over 7 days (OVER, cut), and over 30 days how its context grows in a session, how often it compacts and how much it reads from the cache
+  ak ai traces [--name n] [--user u] [--session s] [--level ERROR] [--agent id] [--block id] [--env e] [--ak] [--since 1h] [--limit N] [--cursor c]
                                                 the AI traces of this repo's app (what its SDK sent to ak), newest first:
                                                 time, id, name, duration, steps, cost, user and session, with the start of
                                                 the question. --since takes 30m, 1h, 2d or an ISO date
@@ -400,11 +424,12 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
   ak ai product-skill-label <name> <label> <version>   move a label; production is refused (403): only the person moves it
   ak ai prompt-metrics <name> [--since 7d]      one row per version of a prompt: generations, median latency, tokens and cost, how it was served (ak, last answer of ak, repo copy) and the mean of each score (steps of experiments excluded, ak-* environments hidden)
   ak ai product-skill-usage <name> [--since 7d]   per version of a product skill: generations that OFFERED it vs steps that LOADED it, and the loads per file
+  ak ai agent-experiment <id> [--dataset suite-<id>|capacidad-<id>|<other>] [--items a,b] [--repetitions 3] [--evaluators a,b] [--budget 3] [--estimate] [--no-wait]   run an Agent Kanban agent over the cases of a dataset (only in the repo of Agent Kanban; the agents that act on the app go through the e2e harness): it prints the estimate in eq. $ and the cap first (3 $ eq. per run), then launches, waits and ends with one line with the run id and its summary. It forwards AK_EXPERIMENT_CONTEXT (a gate). --estimate only prints the estimate
   ak ai prompt-experiment <name> --versions 1,2 --dataset <id> --evaluators a,b [--models openai/gpt-5.4-mini] [--var hechos=file:docs/hechos.md] [--repetitions N] [--estimate]   try versions of a prompt on a dataset: one run per version x model (up to 4), the estimate and the cap first (0.50 US$ at most for an agent; --estimate only prints it). --var name=file:<repo path> | text:<text> | input:<path in item.input> | metadata:<path>; a variable with no --var is read from item.input.<name>. Then: ak ai compare <run> <run>
   ak ai routes                                  the model of each task of the product's AI: production, candidate and traffic per task; tasks the app asks for without a policy; tasks that are only traced. Absolute path of each policy file
   ak ai route <task>                            one task: its policy file (read it with Read), what the app declared, the gate and the 7-day calls and cost per model
   ak ai route adopt <task>                      create the policy with the model the app ALREADY uses (nothing changes for the app); the app must have asked ak for the task (ak.routing.route in its code)
-  ak ai route propose <task> --provider <openai|anthropic> --model <m> [--effort low] [--max-output-tokens N] [--note "why"]   propose a candidate at 0 % traffic (it prices the model first: 422 without a price). You NEVER send traffic, promote or roll back: only the person does, from the app
+  ak ai route propose <task> --provider <openai|anthropic|claude|codex> --model <m> [--effort low] [--max-output-tokens N] [--max-turns N] [--max-budget-usd N] [--timeout-min N] [--note "why"]   propose a candidate at 0 % traffic (it prices the model first: 422 without a price). You NEVER send traffic, promote or roll back: only the person does, from the app
   ak ai route withdraw <task>                   withdraw a candidate that has no traffic (403 if it has)
   ak ai route gate <task> --dataset <id> --command "<command of the repo>" [--baseline <id>] [--repetitions 3]   set the gate: the dataset and the command that measure a candidate against production (the person decides if it passes)
   ak ai route check <task> [--strict]           LAUNCHES the command of the task's gate (the only route subcommand that runs a process): checks the candidate against the dataset, with the real code of the app and the model of each variant; runs production too if there is no comparable baseline; waits for the judges and prints the verdict on one line (exit 0; with --strict, 1 on a regression). It spends tokens within the cap of each run
@@ -426,14 +451,17 @@ const HELP = `ak ${SHIM_VERSION} — Agent Kanban
   ak ai new dataset "Name" [--system rag|prompt|agent|workflow]   create an empty dataset
   ak ai dataset-add <id> <items.jsonl> [--message "text"]   a new version from a JSONL INSIDE the repo ({ id?, input, expectedOutput?, metadata? } per line; no id = one derived from the input, so adding it twice updates it)
   ak ai dataset-from-traces <id> <traceId>... [--mask all|none]   add the app step of these traces as items (the person's corrected output is the expected one); personal data found (emails, phones, DNI, IBAN, cards, IPs) is counted by kind and masked unless --mask none; names and addresses are NOT detected
+  ak ai dataset-from-traces suite-<agent> <traceId> --as-case [--fixture <name>]   turn a REAL turn of an agent of ak (an ak-agents trace, e.g. one the person marked 👎) into a regression case of its suite (or capacidad-<agent>): input { message, route, fixture }, expected output { correction } from the person's corrected output, metadata source traza:<traceId>; the fixture is the most similar folder of .ak/ai/fixtures/<agent>/ unless --fixture; adding the same trace again updates its case. A case from a real trace needs no approval; never invent one
   ak ai experiments [--name <n>] [--dataset <id>] [--status s] [--limit N]   the experiment runs of this repo (what the app launched with the SDK), newest first: run, status, items, errors, spend
   ak ai experiment <runId>                      one run: status, counts, spend vs the cap, and the ABSOLUTE path of its items.jsonl (read it for each item)
-  ak ai compare <baselineRunId|approved:<id>> <candidateRunId>   compare two runs ITEM BY ITEM with the accepted rule (paired differences, 95 % interval, practical threshold): one line per criterion and the overall verdict; the per-item rows are in the file it prints
+  ak ai compare <baselineRunId|approved:<id>> <candidateRunId> [--decide-by mean|passAll|passAny]   compare two runs ITEM BY ITEM with the accepted rule (paired differences, 95 % interval, practical threshold): one line per criterion and the overall verdict; a criterion with repetitions also prints pass^k (cases that pass all k times) and pass@k (any of them) under its line; --decide-by passAll|passAny makes them decide the verdict instead of the mean; the per-item rows are in the file it prints
   ak ai gate <spec> <plan>                      the quality gate of AI of a plan (dataset + approved baseline + the command that launches its experiment) and its last verdicts; it only WARNS, it never blocks a fase
   ak ai gate set <spec> <plan> --dataset <id> --baseline <id> --command "<one line>" [--repetitions 3]   declare or change the gate of a plan (it is a file in git)
   ak ai gate run <spec> <plan> [--fase <fase>] [--strict]   RUNS the gate's command in the root of the working tree you are in (the worktree of a run tests THAT code; the only subcommand that launches a process), waits for the judges and prints the verdict on one line; exit 0 (with --strict, 1 on a regression)
   ak ai synthetic <datasetId> --from "<glob>" [--size 20]   GENERATE test cases for a RAG dataset from the Markdown of the repo (a glob, e.g. "docs/**/*.md"): fragments cut by headings, a question and a reference answer per case, a faithfulness critic, duplicates marked. It spends tokens INSIDE the cap (it prints the estimate and refuses if it does not fit); the cases wait as candidates (the ABSOLUTE path is printed) until the PERSON reviews and approves them in the app — a case never enters a dataset by itself
   ak ai baselines                               the approved baselines of this repo (.ak/ai/baselines/, approved only by the person in the app)
+  ak ai projects                                the AI projects of this repo, one per app. Every ak ai command takes
+                                                --project <key> for another one; without it, the first (the repo itself)
   ak ai models                                  the model providers connected in the app (OpenAI, Anthropic) and the models
                                                 each key can use, with their price. Never a key
   ak ai trace <traceId>                         one trace as a tree: each step with its type, duration, tokens in→out, cost,
@@ -529,13 +557,282 @@ function envValue(root, name, file) {
   return undefined;
 }
 
+/** Los dorados del contrato determinista de los agentes (plan «Evaluar y escuchar», fase 5): lo que lee `ak ai agents-diff`. */
+const GOLDEN_DIR = 'src/main/core/agent-catalog/__golden__';
+const DIFF_LABEL = { prompt: 'prompt', reminders: 'recordatorios', tools: 'herramientas', args: 'argumentos', output: 'salida' };
+
+/** La raiz del arbol de trabajo desde el que se llama: sube hasta el directorio con `.git` (como `ak ai gate run`). */
+function workTreeRoot() {
+  for (let dir = process.cwd(); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, '.git'))) return dir;
+    if (dirname(dir) === dir) return process.cwd();
+  }
+}
+
+const git = (root, args, input) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...(input === undefined ? {} : { input }), stdio: ['pipe', 'pipe', 'pipe'] });
+
+/**
+ * La base de `agents-diff` (T6): `--base`; con `--fase`, el commit que era HEAD cuando la fase paso a `in-progress` (la hora sale de los eventos del tablero);
+ * en un worktree de una corrida (rama `ak/<plan>/<agente>`), el punto donde salio de `ak/<plan>/integracion`; sin nada, HEAD (solo lo que no esta en un commit).
+ */
+async function diffBase(root, repo, flags) {
+  if (flags.base) return { ref: flags.base, why: `--base ${flags.base}` };
+  if (flags.fase) {
+    const [specId, planId, faseId] = String(flags.fase).split('/');
+    if (!specId || !planId || !faseId) usage('usage: ak ai agents-diff --fase <spec>/<plan>/<fase>');
+    // Los ultimos 1000 eventos (el tope de la API): una fase en curso empezo hace poco.
+    const events = await api('GET', `${repo}/events?limit=1000`);
+    const started = events
+      .filter((e) => e.type === 'fase.moved' && e.to === 'in-progress' && e.specId === specId && e.planId === planId && e.faseId === faseId)
+      .map((e) => e.at)
+      .sort()
+      .at(-1);
+    if (!started) usage(`the fase ${flags.fase} never went to in-progress: pass --base <ref>`);
+    const ref = git(root, ['rev-list', '-1', `--before=${started}`, 'HEAD']).trim();
+    if (!ref) usage(`no commit before ${started}: pass --base <ref>`);
+    return { ref, why: `HEAD when ${flags.fase} went to in-progress (${started})` };
+  }
+  const branch = git(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  const run = /^ak\/([^/]+)\//.exec(branch);
+  if (run && run[1] !== undefined) {
+    const integration = `ak/${run[1]}/integracion`;
+    try {
+      return { ref: git(root, ['merge-base', 'HEAD', integration]).trim(), why: `merge-base with ${integration}` };
+    } catch {
+      // Sin rama de integracion: como fuera de una corrida.
+    }
+  }
+  return { ref: 'HEAD', why: 'HEAD (only what is not committed)' };
+}
+
+/** Los dorados de un commit, por ruta relativa a `__golden__/`, en UN proceso de git (`cat-file --batch`, lo mismo que `git show <base>:<ruta>` archivo a archivo). */
+function goldenAt(root, ref) {
+  let names;
+  try {
+    names = git(root, ['ls-tree', '-r', '--name-only', ref, '--', GOLDEN_DIR]).split('\n').filter(Boolean);
+  } catch (error) {
+    usage(`git does not know ${ref}: ${String(error.stderr ?? error.message).trim()}`);
+  }
+  if (names.length === 0) return {};
+  const raw = execFileSync('git', ['cat-file', '--batch'], { cwd: root, input: names.map((name) => `${ref}:${name}`).join('\n') + '\n', maxBuffer: 256 * 1024 * 1024 });
+  const files = {};
+  let at = 0;
+  for (const name of names) {
+    const header = raw.indexOf(10, at);
+    const size = Number(raw.subarray(at, header).toString('utf8').split(' ')[2]);
+    files[name.slice(GOLDEN_DIR.length + 1)] = raw.subarray(header + 1, header + 1 + size).toString('utf8');
+    at = header + 1 + size + 1;
+  }
+  return files;
+}
+
+/** Los dorados del arbol de trabajo (el disco), por ruta relativa a `__golden__/`. */
+function goldenOnDisk(root) {
+  const files = {};
+  const walk = (dir, prefix) => {
+    if (!existsSync(dir)) return;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(join(dir, entry.name), `${prefix}${entry.name}/`);
+      else files[`${prefix}${entry.name}`] = readFileSync(join(dir, entry.name), 'utf8');
+    }
+  };
+  walk(join(root, GOLDEN_DIR), '');
+  return files;
+}
+
+/** Lo que cambió una fase o un plan, para ak (plan «Evaluar y escuchar», fase 8): `POST …/agents-catalog/changes`. Un repo que no es el de ak responde 404 y no se guarda nada. */
+async function reportChanges(repo, where, base, result) {
+  const changed = result.changes.filter((change) => change.status !== 'removed').map((change) => ({ agentId: change.agent, components: change.components.map((c) => c.component) }));
+  return api('POST', `${repo}/agents-catalog/changes`, { ...where, base, changed });
+}
+
+async function agentsDiff(repo, flags, out) {
+  const root = workTreeRoot();
+  let where = null;
+  if (flags.plan) {
+    const [specId, planId] = String(flags.plan).split('/');
+    if (!specId || !planId) usage('usage: ak ai agents-diff --plan <spec>/<plan> [--base <ref>]');
+    where = { plan: { specId, planId } };
+  } else if (flags.fase) {
+    const [specId, planId, faseId] = String(flags.fase).split('/');
+    if (specId && planId && faseId) where = { fase: { specId, planId, faseId } };
+  }
+  const base = await diffBase(root, repo, flags);
+  const result = await api('POST', `${repo}/agents-catalog/diff`, { base: goldenAt(root, base.ref), head: goldenOnDisk(root) });
+  // Con --fase o --plan, ak se entera de qué agentes cambió (lo que enseña el tablero); fuera del repo de ak, nada.
+  const recorded = where
+    ? await reportChanges(repo, where, base.ref, result).then(
+        () => true,
+        () => false,
+      )
+    : false;
+  return out({ ...result, base, recorded }, () => {
+    console.log(`Base: ${base.why}`);
+    if (result.baseWithoutIndex) console.log('(la base no tiene dorados: es anterior al contrato determinista, así que cada agente sale como nuevo)');
+    if (result.changes.length === 0) return console.log('Ningún agente cambia lo que ve el modelo.');
+    const short = (file) => file.replace(/^salidas\//, '').replace(/\.(md|json|txt)$/, '');
+    for (const change of result.changes) {
+      const what = change.components.map((c) => `${DIFF_LABEL[c.component] ?? c.component} (${c.files.map(short).join(', ')})`).join(', ');
+      console.log(`${change.agent}${change.critical ? ' (crítico)' : ''}${change.status === 'added' ? ' [nuevo]' : change.status === 'removed' ? ' [ya no está]' : ''}: ${what}`);
+    }
+    const critical = result.changes.filter((change) => change.critical && change.status !== 'removed').map((change) => change.agent);
+    console.log(`${result.changes.length} agente(s) cambian, ${result.unchanged} sin cambios.`);
+    const scope = flags.plan ? ` --plan ${flags.plan}` : flags.fase ? ` --fase ${flags.fase}` : ' --fase …';
+    if (critical.length > 0) console.log(`${critical.length} agente(s) crítico(s) cambian: ${critical.join(', ')}. Comprueba su suite con \`ak ai agent-check <id>${scope}\` (solo avisa).`);
+  });
+}
+
+/** El coste equivalente de una estimación, con milésimas por debajo de 0,1. */
+const eqUsd = (value) => `${(value ?? 0) === 0 ? '0' : (value ?? 0) < 0.1 ? value.toFixed(3) : String(Math.round(value * 100) / 100)}`.replace('.', ',') + ' $ eq.';
+
+/**
+ * La pista de `ak move … revision` para los agentes críticos (plan «Evaluar y escuchar», fase 8, R8): qué agentes cambió la fase (agents-diff, con git aquí), se lo dice a ak y,
+ * si un crítico no tiene veredicto, una línea. Cualquier error, un repo sin dorados o un repo que no es el de ak: `null` (nada). Nunca cambia lo que hace `move`.
+ */
+async function agentMoveHint(repo, specId, planId, faseId) {
+  try {
+    const root = workTreeRoot();
+    if (!existsSync(join(root, GOLDEN_DIR))) return null;
+    const fase = `${specId}/${planId}/${faseId}`;
+    const base = await diffBase(root, repo, { fase });
+    const result = await api('POST', `${repo}/agents-catalog/diff`, { base: goldenAt(root, base.ref), head: goldenOnDisk(root) });
+    await reportChanges(repo, { fase: { specId, planId, faseId } }, base.ref, result);
+    const checks = await api('GET', `${repo}/agents-catalog/checks?spec=${encodeURIComponent(specId)}&plan=${encodeURIComponent(planId)}`);
+    const missing = (checks.fases?.[faseId]?.rows ?? []).filter((row) => row.critical && row.hasSuite && !row.verdict);
+    if (missing.length === 0) return null;
+    const cheap = missing.filter((row) => !row.onDemandOnly).map((row) => row.agentId);
+    const names = missing.map((row) => (row.onDemandOnly ? `${row.agentId} (expensive: the human runs it from its Evals tab)` : row.agentId));
+    return `This fase changes critical agents without a verdict: ${names.join(', ')}.${cheap.length ? ` Run: ${cheap.map((id) => `ak ai agent-check ${id} --fase ${fase}`).join(' · ')}` : ''}  (it only warns)`;
+  } catch {
+    return null;
+  }
+}
+
+/** `ak ai agent-check <id>` (plan «Evaluar y escuchar», fase 8, T7): la suite del agente contra su línea base, con el veredicto en una línea. Solo avisa (D5). */
+async function agentCheck(repo, id, flags, out, json) {
+  if (!id) usage('usage: ak ai agent-check <id> [--fase <spec>/<plan>/<fase> | --plan <spec>/<plan>] [--strict] [--launched-by user]');
+  let fase = null;
+  let plan = null;
+  if (flags.fase) {
+    const [specId, planId, faseId] = String(flags.fase).split('/');
+    if (!specId || !planId || !faseId) usage('--fase takes <spec>/<plan>/<fase>');
+    fase = { specId, planId, faseId };
+  } else if (flags.plan) {
+    const [specId, planId] = String(flags.plan).split('/');
+    if (!specId || !planId) usage('--plan takes <spec>/<plan>');
+    plan = { specId, planId };
+  }
+  const launchedBy = flags['launched-by'] === 'user' ? 'user' : 'agent';
+  if (flags.prompts || flags.label) return promptCheck(repo, id, flags, fase, launchedBy, out, json);
+  if (flags.route) {
+    // El candidato de la ruta del agente se comprueba con `ak ai route check <id>` (el mismo protocolo y el mismo veredicto): esto es su otro nombre.
+    if (flags.route !== 'candidate') usage('usage: ak ai agent-check <id> --route candidate');
+    process.exitCode = await new Promise((resolveExit) => {
+      const args = [process.argv[1], 'ai', 'route', 'check', id, '--launched-by', launchedBy, ...(flags.strict ? ['--strict'] : []), ...(json ? ['--json'] : [])];
+      const child = spawn(process.execPath, args, { stdio: 'inherit' });
+      child.on('error', () => resolveExit(1));
+      child.on('exit', (code) => resolveExit(code ?? 1));
+    });
+    return;
+  }
+  const prepared = await api('POST', `${repo}/agents-catalog/${encodeURIComponent(id)}/check`);
+  const estimate = prepared.estimate ? `≈ ${eqUsd(prepared.estimate.usd)} · unos ${prepared.estimate.minutes} min` : null;
+  if (prepared.reason) return out({ ...prepared, launched: false }, () => console.log(prepared.message));
+  if (prepared.onDemandOnly && launchedBy !== 'user') return out({ ...prepared, launched: false }, () => console.log(`Comprobación cara (${estimate ?? 'sin estimar'}): la lanza la persona desde la pestaña Evals de ${prepared.agent.name}. No se lanzó nada`));
+  const gate = prepared.gate;
+  const gateId = `agente--${prepared.agent.id}`;
+  if (!json)
+    console.log(`${prepared.agent.name}: ${estimate} · ${prepared.dataset.items} caso(s) × ${prepared.repetitions} · contra ${gate.baselineInfo.kind === 'approved' ? `la línea base ${gate.baselineInfo.id}` : `el run ${gate.baselineInfo.runId} (sin aprobar)`}\n  ${gate.command}`);
+  const cwd = workTreeRoot();
+  const context = { gate: gateId, fase, plan, launchedBy, cwd };
+  const startedAt = Date.now();
+  const exitCode = await new Promise((resolveExit) => {
+    const child = spawn(gate.command, { shell: true, stdio: json ? ['ignore', 'ignore', 'inherit'] : 'inherit', cwd, env: { ...process.env, AK_EXPERIMENT_CONTEXT: JSON.stringify(context) } });
+    child.on('error', () => resolveExit(1));
+    child.on('exit', (code) => resolveExit(code ?? 1));
+  });
+  // Espera a los runs de esta puerta creados tras el arranque y a su veredicto (los jueces pueden acabar después del comando): hasta 30 min.
+  const deadline = Date.now() + (Number(process.env.AK_GATE_WAIT_MS) || 30 * 60_000);
+  let mine = [];
+  for (;;) {
+    const runs = await api('GET', `${repo}/ai/experiments?limit=50`);
+    mine = runs.filter((run) => run.gate?.gateId === gateId && Date.parse(run.createdAt) >= startedAt - 1000);
+    const open = mine.some((run) => ['running', 'evaluating'].includes(run.status) || (run.status === 'completed' && !run.gate.verdict && (run.gate.baselineId || run.gate.baselineRunId)));
+    if (mine.length > 0 && !open) break;
+    if (mine.length === 0 && Date.now() - startedAt > 3000) break;
+    if (Date.now() > deadline) break;
+    if (mine.length > 0 && !json) process.stderr.write(`  comprobando ${prepared.agent.name}… ${mine.map((run) => `${run.status} ${run.counts.reported}/${run.counts.expected}`).join(', ')}\r`);
+    await new Promise((r) => setTimeout(r, Number(process.env.AK_GATE_POLL_MS) || 1000));
+  }
+  const last =
+    mine
+      .filter((run) => run.gate?.verdict)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .at(-1) ?? null;
+  const verdict = last?.gate.verdict ?? null;
+  const result = { exitCode, runs: mine.map((run) => run.id), verdict, estimate: prepared.estimate };
+  return out(result, () => {
+    if (mine.length === 0) console.log(`El comando terminó${exitCode ? ` con código ${exitCode}` : ''} sin lanzar un run de la puerta ${gateId}: ¿pasa AK_EXPERIMENT_CONTEXT a su run (experimentContextFromEnv en el arnés e2e, ak ai agent-experiment en proceso)?`);
+    else if (!verdict) console.log(`La suite de ${prepared.agent.name} terminó sin veredicto (${mine.map((run) => `${run.status}${run.stopReason ? ` (${run.stopReason})` : ''}`).join(', ')}): sin comprobar.`);
+    else if (verdict.outcome === 'worse') console.log(`${verdict.headline.replace(': empeora · ', ': EMPEORA — ').replace(': empeora', ': EMPEORA')}. ${fase || plan ? 'La fase llevará un aviso; no' : 'No'} se bloquea nada`);
+    else console.log(verdict.headline);
+    if (flags.strict && verdict?.outcome === 'worse') process.exitCode = 1;
+  });
+}
+
+/**
+ * `ak ai agent-check <id> --prompt <name>@<version> | --label candidate` (plan «Prompts y modelos editables», fase 8, T8): measures a CANDIDATE prompt version with the suite of
+ * each affected agent, ONE AFTER ANOTHER (never more than two real agents at once). It never moves production: that is the person's button in the app.
+ */
+async function promptCheck(repo, id, flags, fase, launchedBy, out, json) {
+  const plan = await api('POST', `${repo}/agents-catalog/prompt-checks`, { agent: id, ...(flags.prompts ? { prompts: flags.prompts } : { label: String(flags.label) }), fase, launchedBy });
+  if (!json) {
+    console.log(`${plan.prompts.join(', ')}: ${plan.line}`);
+    for (const agent of plan.agents) if (agent.message) console.log(agent.message);
+  }
+  const cwd = workTreeRoot();
+  const checks = [];
+  for (const agent of plan.agents.filter((entry) => entry.status === 'measure')) {
+    if (!agent.command) {
+      if (!json) console.log(`${agent.name}: su suite no tiene comando. Sin comprobar.`);
+      continue;
+    }
+    const run = (context) =>
+      new Promise((resolveExit) => {
+        const child = spawn(agent.command, { shell: true, stdio: json ? ['ignore', 'ignore', 'inherit'] : 'inherit', cwd, env: { ...process.env, AK_EXPERIMENT_CONTEXT: JSON.stringify(context) } });
+        child.on('error', () => resolveExit(1));
+        child.on('exit', (code) => resolveExit(code ?? 1));
+      });
+    const base = { gate: `agente--${agent.agentId}`, fase, plan: null, launchedBy, cwd };
+    // Without an approved baseline nor a production run there is nothing to compare with: production runs first.
+    if (agent.needsProduction) await run(base);
+    const exitCode = await run({ ...base, overrides: { ...plan.overrides, ...(agent.e2e ? { resolved: plan.resolved } : {}) }, agentCheck: { checkId: agent.checkId } });
+    const ended = Date.now();
+    const deadline = ended + (Number(process.env.AK_GATE_WAIT_MS) || 30 * 60_000);
+    let check;
+    for (;;) {
+      check = await api('GET', `${repo}/agents-catalog/prompt-checks/${agent.checkId}`);
+      // A command that ended without launching a run will never give a verdict: do not wait for it.
+      if (check.status !== 'running' || Date.now() > deadline || (!check.runId && Date.now() - ended > 3000)) break;
+      await new Promise((r) => setTimeout(r, Number(process.env.AK_GATE_POLL_MS) || 1000));
+    }
+    checks.push(check);
+    if (!json) {
+      if (check.status === 'done') console.log(check.headline ?? `${agent.name}: ${check.verdict}`);
+      else console.log(`${agent.name}: sin comprobar (${check.error ?? (check.runId ? 'el run sigue sin veredicto' : `el comando terminó${exitCode ? ` con código ${exitCode}` : ''} sin lanzar un run`)})`);
+    }
+    if (flags.strict && check.verdict === 'worse') process.exitCode = 1;
+  }
+  return out({ prompts: plan.prompts, agents: plan.agents, checks }, () => console.log('Usar una versión en producción es de la persona, desde la app.'));
+}
+
 async function api(method, path, body) {
   const deadline = Date.now() + RESTART_WAIT_MS;
   let response;
   for (;;) {
     try {
       // `AGENT_KANBAN_AGENT` (lo pone el orquestador a sus agentes) hace que el log diga QUE agente hizo cada cambio.
-      const headers = { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(process.env.AGENT_KANBAN_AGENT ? { 'X-Agent-Name': process.env.AGENT_KANBAN_AGENT } : {}) };
+      const headers = { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(process.env.AGENT_KANBAN_AGENT ? { 'X-Agent-Name': process.env.AGENT_KANBAN_AGENT } : {}), ...(process.env.TRACEPARENT ? { traceparent: process.env.TRACEPARENT } : {}) };
       response = await fetch(`${BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
       if (response.status !== 503 || Date.now() >= deadline) break;
     } catch (error) {
@@ -593,7 +890,7 @@ function aiScore(score) {
   const ago = seconds < 60 ? `${seconds} s` : seconds < 3600 ? `${Math.round(seconds / 60)} min` : seconds < 86400 ? `${Math.round(seconds / 3600)} h` : `${Math.round(seconds / 86400)} d`;
   if (score.dataType === 'CORRECTION') return `salida corregida: ${(score.longStringValue ?? '').length} caracteres · persona · hace ${ago}`;
   const value = score.stringValue ?? score.value;
-  const source = score.source === 'sdk' ? 'app' : score.source === 'annotation' ? 'persona' : score.source === 'agent' ? `agente${score.author?.name ? ` ${score.author.name}` : ''}` : score.source;
+  const source = score.source === 'sdk' ? 'app' : score.source === 'annotation' ? 'persona' : score.source === 'app' ? 'persona (desde la app)' : score.source === 'agent' ? `agente${score.author?.name ? ` ${score.author.name}` : ''}` : score.source;
   return `${score.name}: ${value} · ${source} · hace ${ago}${score.comment ? ` · «${score.comment}»` : ''}`;
 }
 
@@ -870,6 +1167,18 @@ async function main(rawArgv) {
       (flags.accion ||= []).push(argv[++i]);
       continue;
     }
+    if (arg === '--prompt' && argv.includes('agent-check')) {
+      // Repetible solo aqui (`ak ai agent-check <id> --prompt a@2 --prompt b@3`): en los demas comandos `--prompt` es un texto.
+      if (argv[i + 1] === undefined) usage('--prompt needs a value');
+      (flags.prompts ||= []).push(argv[++i]);
+      continue;
+    }
+    if (arg === '--ref') {
+      // Repetible: `ak studio imagen --tipo ilustracion --prompt "..." --ref recursos/a.png --ref recursos/b.png`.
+      if (argv[i + 1] === undefined) usage('--ref needs a value');
+      (flags.ref ||= []).push(argv[++i]);
+      continue;
+    }
     if (arg === '--expect') {
       // Repetible: `ak studio check --expect a.png:1080x1350 --expect film.mp4:1920x1080@30`.
       if (argv[i + 1] === undefined) usage('--expect needs a value');
@@ -899,6 +1208,7 @@ async function main(rawArgv) {
       arg === '--production' ||
       arg === '--regenerate' ||
       arg === '--estimate' ||
+      arg === '--as-case' ||
       arg === '--ak'
     ) {
       flags[arg.slice(2)] = true;
@@ -934,6 +1244,7 @@ async function main(rawArgv) {
         '--below',
         '--trace',
         '--evaluator',
+        '--project',
         '--format',
         '--aspect',
         '--slide',
@@ -983,13 +1294,24 @@ async function main(rawArgv) {
         '--workers',
         '--writes',
         '--viewport',
+        '--tipo',
+        '--fondo',
+        '--nombre',
+        '--formato',
+        '--tamano',
+        '--calidad',
         '--files',
         '--dataset',
+        '--decide-by',
         '--baseline',
         '--command',
         '--model',
         '--effort',
         '--max-output-tokens',
+        '--max-turns',
+        '--max-budget-usd',
+        '--timeout-min',
+        '--route',
         '--note',
         '--repetitions',
         '--launched-by',
@@ -1010,6 +1332,13 @@ async function main(rawArgv) {
         '--granularity',
         '--query',
         '--order',
+        '--items',
+        '--budget',
+        '--agent',
+        '--block',
+        '--days',
+        '--base',
+        '--fixture',
       ].includes(arg)
     ) {
       if (argv[i + 1] === undefined) usage(`${arg} needs a value`);
@@ -1205,7 +1534,9 @@ async function main(rawArgv) {
   }
   const { root, repoId } = findRepo();
   await checkApp();
-  const repo = `/repos/${encodeURIComponent(repoId)}`;
+  // `--project <clave>` (solo `ak ai …`): otro proyecto de IA del repo, con sus trazas, prompts y datos (`ak ai projects`).
+  if (flags.project !== undefined && command !== 'ai') usage('--project only works with `ak ai …`');
+  const repo = `/repos/${encodeURIComponent(flags.project === undefined ? repoId : `${repoId}~${flags.project}`)}`;
   const enc = encodeURIComponent;
   const need = (count, shape) => rest.length < count && usage(`usage: ak ${shape}`);
 
@@ -1246,6 +1577,96 @@ async function main(rawArgv) {
         console.log(state.ready ? 'everything the reels need is installed' : 'something is missing: the human installs it from the Marketing tab of the repo information page');
         console.log(state.studioReady ? 'the video studio engine (HyperFrames + FFmpeg) is ready' : 'the video studio engine is NOT ready (HyperFrames or FFmpeg missing): the human installs it from the Marketing tab; do not try to render a piece without it');
         console.log(state.chartsReady ? 'charts and diagrams (ECharts + D2) are ready' : 'charts and diagrams are NOT ready (ECharts or D2 missing): the human installs them from the piece page; do not draw a chart by hand without them');
+      });
+    }
+    case 'editable': {
+      const piece = rest[0];
+      if (!piece) usage('usage: ak editable <piece> [report|review|apply|snapshot]');
+      const base = `${repo}/design-import/${enc(piece)}`;
+      const action = rest[1] ?? 'report';
+      if (action === 'apply') {
+        if (!rest[2]) usage("usage: ak editable <piece> apply '<json steps>'");
+        const result = await api('POST', `${base}/apply`, { steps: JSON.parse(rest[2]) });
+        return out(result, () => {
+          console.log(`changed: ${result.changed.join(', ')}`);
+          for (const warning of result.review.warnings) console.log(`gate ${warning.code} ${warning.slide}/${warning.id}: ${warning.message}`);
+        });
+      }
+      if (action === 'snapshot') {
+        const slide = flags.slide ?? 'lamina-1';
+        const result = await api('POST', `${base}/snapshot`, { slide });
+        return out(result, () => console.log(`photo: ${result.absolute}  (open it with Read)`));
+      }
+      if (action === 'review') {
+        const review = await api('GET', `${base}/review`);
+        return out(review, () => {
+          console.log(`${review.editablePercent} % editable`);
+          for (const warning of review.warnings) console.log(`${warning.code} ${warning.slide}/${warning.id}: ${warning.message}`);
+        });
+      }
+      const report = await api('GET', base);
+      return out(report, () => {
+        if (!report) return console.log('(not imported: the person does it from the piece, «Pasar a capas editables»)');
+        console.log(`document: ${report.document}`);
+        for (const slide of report.slides)
+          console.log(
+            `${slide.slide} (${slide.file}): ${slide.report.asImage ? 'delivered as an image' : `${slide.report.editablePercent} % editable, ${slide.report.nativePercent} % native`}, SSIM ${slide.report.ssim}; ${slide.layers.map((layer) => `${layer.id}[${layer.kind}]`).join(' ')}`,
+          );
+      });
+    }
+    case 'estilo': {
+      if (rest[0] === 'senales') {
+        const info = await api('GET', `${repo}/studio-signals`);
+        return out(info, () => {
+          for (const signal of info.signals.slice(0, 40)) console.log(`${signal.at.slice(0, 16)} ${signal.kind}${signal.pieceId ? ` ${signal.pieceId}` : ''}${signal.direction ? ` [${signal.direction}]` : ''}: ${signal.detail}`);
+          for (const example of info.bankExamples.slice(0, 20)) console.log(`bank ${example.verdict}: «${example.title}» ${example.why}`);
+          if (!info.signals.length) console.log('(no signals yet)');
+        });
+      }
+      if (rest[0] === 'videos') {
+        const info = await api('GET', `${repo}/style-videos`);
+        return out(info, () => {
+          if (info.problem) console.log(`PROBLEM: ${info.problem}`);
+          if (!info.items.length) return console.log('(no video references yet: the person adds them in Marketing > Estilo)');
+          for (const item of info.items) console.log(`${item.id}  ${item.favorite ? '★ ' : ''}${item.no ? '[NO: do not follow it] ' : ''}${item.state}${item.tags.length ? ` #${item.tags.join(' #')}` : ''}${item.why ? ` «${item.why}»` : ''}\n  ${item.sheetPath}`);
+        });
+      }
+      if (rest[0] === 'gusto') {
+        const taste = await api('GET', `${repo}/style-taste`);
+        return out(taste, () => {
+          console.log(taste.profile ? `PROFILE (approved by the person):\n${taste.profile}` : '(no approved taste profile yet)');
+          console.log(`votes: ${taste.votes.total} (${taste.votes.decided} with a winner)`);
+          if (taste.calibration) console.log(`critic agrees with the person: ${taste.calibration.withFavorites.agree}/${taste.calibration.withFavorites.asked} with favorites, ${taste.calibration.withoutFavorites.agree}/${taste.calibration.withoutFavorites.asked} without`);
+          for (const look of taste.looks.slice(0, 6)) console.log(`look: «${look.title}» ${look.options.find((option) => option.id === look.used)?.title ?? ''}`);
+        });
+      }
+      if (rest[0] === 'direcciones') {
+        const dirs = await api('GET', `${repo}/style-directions`);
+        return out(dirs, () => {
+          for (const problem of dirs.problems) console.log(`PROBLEM: ${problem}`);
+          for (const item of dirs.items.filter((entry) => entry.layer !== 'catalogo'))
+            console.log(
+              `${item.key}  ${item.isDefault ? '[DEFAULT] ' : ''}${item.roulette ? '' : '[not in the roulette] '}${item.name}: ${item.logic}${
+                item.design
+                  ? `\n  colors ${Object.entries(item.design.colores)
+                      .map(([role, hex]) => `${role} ${hex}`)
+                      .join(', ')} | fonts ${item.design.tipografias.titulares} / ${item.design.tipografias.texto}`
+                  : ''
+              }`,
+            );
+          console.log(`(+ ${dirs.items.filter((entry) => entry.layer === 'catalogo').length} of the catalog; the person manages them in Marketing > Estilo > Direcciones)`);
+        });
+      }
+      if (rest[0] !== 'referencias') usage('usage: ak estilo referencias | ak estilo direcciones | ak estilo gusto | ak estilo senales | ak estilo videos');
+      const info = await api('GET', `${repo}/style/references`);
+      return out(info, () => {
+        for (const problem of info.problems) console.log(`PROBLEM: ${problem}`);
+        if (!info.items.length) return console.log('(no style references yet: the person adds them in Marketing > Estilo)');
+        const rank = (item) => (item.no ? 2 : item.favorite ? 0 : 1);
+        for (const item of [...info.items].sort((a, b) => rank(a) - rank(b)))
+          console.log(
+            `${item.layer}:${item.id}  ${item.favorite ? '★ ' : ''}${item.no ? '[NO: do not follow it] ' : ''}${item.tags.length ? `#${item.tags.join(' #')} ` : ''}${item.why ? `«${item.why}» ` : ''}\n  ${item.absolute}${item.ficha ? `\n  ficha: ${item.ficha.vemos} | capa a tomar: ${item.ficha.capa}` : ''}`,
+          );
       });
     }
     case 'studio': {
@@ -1314,6 +1735,41 @@ async function main(rawArgv) {
           } else console.log(`FAILED: ${result.error}${result.title ? ` (the page showed «${result.title}» at ${result.finalUrl})` : ''}`);
         });
       }
+      if (rest[0] === 'imagen') {
+        const piece = process.env.AK_STUDIO_PIECE;
+        if (!piece) usage('inside the studio session only (AK_STUDIO_PIECE is not set): ' + shape);
+        if (!flags.tipo || !flags.prompt)
+          usage('usage: ak studio imagen --tipo foto|ilustracion|3d|recorte|textura|surreal|collage --prompt "<what to draw>" [--fondo transparente|opaco] [--ref recursos/x.png]... [--nombre n] [--formato 4:5|1:1|9:16] [--calidad low|medium|high]');
+        const fondo = { transparente: 'transparent', opaco: 'opaque' };
+        if (flags.fondo && !fondo[flags.fondo]) usage('--fondo is transparente or opaco');
+        const body = {
+          kind: flags.tipo,
+          prompt: flags.prompt,
+          ...(flags.fondo && { background: fondo[flags.fondo] }),
+          ...(flags.ref && { references: flags.ref }),
+          ...((flags.nombre || flags.name) && { name: flags.nombre || flags.name }),
+          ...(flags.formato && { format: flags.formato }),
+          ...(flags.tamano && { size: flags.tamano }),
+          ...(flags.calidad && { quality: flags.calidad }),
+        };
+        const result = await api('POST', `${repo}/design-studio/pieces/${enc(piece)}/images`, body);
+        return out(result, () =>
+          console.log(
+            `made: ${result.absolute}  (${result.kind}, ${result.size}${result.transparent ? ', transparent background' : ''}, ~${result.costUsd} USD; ${result.made} of ${result.max} for this piece) — open it with Read and use it from your composition (copy it to film/assets/ if the render needs it)`,
+          ),
+        );
+      }
+      if (rest[0] === 'recursos') {
+        const piece = rest[1] || process.env.AK_STUDIO_PIECE;
+        if (!piece) usage('usage: ak studio recursos [<piece>]');
+        const info = await api('GET', `${repo}/design-studio/pieces/${enc(piece)}/images`);
+        return out(info, () => {
+          if (info.problem) console.log(`PROBLEM: ${info.problem}`);
+          if (!info.items.length) return console.log('(no generated images yet: make one with `ak studio imagen --tipo ... --prompt ...`)');
+          console.log(`${info.items.length} of ${info.max} images`);
+          for (const item of info.items) console.log(`${item.file}  [${item.kind} · ${item.size}${item.transparent ? ' · transparent' : ''} · ~${item.costUsd} USD]  ${item.prompt.slice(0, 100)}\n  ${item.absolute}`);
+        });
+      }
       if (rest[0] === 'captures') {
         const piece = rest[1] || process.env.AK_STUDIO_PIECE;
         if (!piece) usage('usage: ak studio captures [<piece>]');
@@ -1380,6 +1836,21 @@ async function main(rawArgv) {
         return out(result, () => {
           console.log(result.ok ? (rest[0] === 'render' ? `rendered: ${result.output} (${Math.round(result.ms / 1000)} s)` : `snapshots: ${result.files.join(', ')} (open them with Read)`) : 'FAILED:');
           for (const line of result.tail || []) console.log(`  ${line}`);
+          for (const line of result.warnings || []) console.log(`  FONT WARNING: ${line}`);
+        });
+      }
+      if (rest[0] === 'voz') {
+        // La voz del video: la APP narra film/voz.json (gratis con Kokoro, o la voz de pago que la persona aprobo) y escribe film/voz/<escena>.wav y film/transcript.json. El agente nunca llama a un proveedor de voz.
+        const piece = process.env.AK_STUDIO_PIECE || rest[1];
+        if (!piece) usage('usage: ak studio voz [<piece>]  (inside the studio session the piece is implicit)');
+        const result = await api('POST', `${repo}/design-studio/pieces/${enc(piece)}/voice`, {});
+        return out(result, () => {
+          if (!result.transcript) return console.log(`${result.voice.engine === 'ninguna' ? 'the person chose no voice for this video: do not add one' : 'no voice'}`);
+          for (const scene of result.scenes) {
+            const fits = scene.sceneSeconds === null ? '' : scene.seconds > scene.sceneSeconds + 0.1 ? `  DOES NOT FIT: the scene lasts ${scene.sceneSeconds.toFixed(1)} s` : `  (scene ${scene.sceneSeconds.toFixed(1)} s)`;
+            console.log(`  ${scene.id}: ${scene.seconds.toFixed(2)} s${scene.reused ? ' (unchanged, reused)' : ''}${fits}  -> film/voz/${scene.id}.wav`);
+          }
+          console.log(`words with their time in the video: ${result.transcript} (the HyperFrames transcript shape: build the captions from it)`);
         });
       }
       if (rest[0] === 'pdf') {
@@ -1629,6 +2100,7 @@ async function main(rawArgv) {
           const before = await api('GET', base);
           const done = await api('POST', `${base}/comprar`, { wait: true, ...(flags.clip !== undefined && { clips: [flags.clip] }) });
           return out(done, () => {
+            if (done.state === 'awaiting-approval') return console.log(`${done.error}\nNothing was bought: the person approves it in the reel page. End your turn and say so; continue when it is bought.`);
             if (done.state === 'failed') usage(`the voice was not bought: ${done.error}`);
             const left = done.total - done.done;
             console.log(
@@ -1915,20 +2387,19 @@ async function main(rawArgv) {
           }
         }
         if (rest[0] === 'reel' && rest[1] === 'new') {
-          if (!rest[2]) usage('usage: ak marketing reel new "Title" [--seconds 15-90] [--brief "…"] [--editable]');
-          const item = await api('POST', `${repo}/marketing/reels`, { title: rest[2], ...(flags.editable && { kind: 'editable' }), ...(flags.seconds && { targetSeconds: Number(flags.seconds) }), ...(flags.brief && { brief: flags.brief }) });
-          return out(item, () => {
-            console.log(`reel created: ${item.id}`);
-            printReel(item);
-          });
+          // Un vídeo nuevo lo hace el estudio (spec `crear-sin-muros`): el shim ya no crea reels, y la app tampoco se lo permite a un agente (409).
+          process.exitCode = 1;
+          return console.error(
+            'A new video is made by the studio, not as a reel: the person asks for it in Marketing > «Crear» > «Vídeo» (the walkie has «Nueva pieza»). Tell them what you want it to say; `ak studio` lists the studio pieces. Here you only read and retouch the reels that already exist: `ak marketing reels`, `ak marketing reel montaje <reel> …`.',
+          );
         }
         if (rest[0] === 'reel') {
-          if (!rest[1]) usage('usage: ak marketing reel <id>  |  ak marketing reel new "Title"');
+          if (!rest[1]) usage('usage: ak marketing reel <id>');
           const item = await api('GET', `${repo}/marketing/reels/${enc(rest[1])}`);
           return out(item, () => printReel(item));
         }
         const items = await api('GET', `${repo}/marketing/reels`);
-        return out(items, () => (items.length ? items.forEach(printReel) : console.log('(no reels yet — create one with: ak marketing reel new "Title")')));
+        return out(items, () => (items.length ? items.forEach(printReel) : console.log('(no reels yet — a new video is made by the studio: the person asks for it in Marketing > Crear > Vídeo)')));
       }
       if (rest[0] === 'image') {
         if (!rest[1] || !flags.prompt) usage('usage: ak marketing image <post> --prompt "what the image shows" [--name a-1]');
@@ -2227,9 +2698,12 @@ async function main(rawArgv) {
           hint = null;
         }
       }
+      // La de los agentes críticos (plan «Evaluar y escuchar», fase 8): solo en el repo de ak, y nunca cambia lo que hace `move`.
+      const agentHint = rest[3] === 'revision' && !json ? await agentMoveHint(repo, rest[0], rest[1], rest[2]) : null;
       return out(fase, () => {
         printFase(fase);
         if (hint) console.log(hint);
+        if (agentHint) console.log(agentHint);
       });
     }
     case 'task': {
@@ -2247,9 +2721,223 @@ async function main(rawArgv) {
     }
     case 'ai': {
       const sub = rest[0];
+      if (sub === 'projects') {
+        const file = join(root, '.ak', 'projects.json');
+        let catalog = { defaultName: null, projects: [] };
+        if (existsSync(file)) {
+          try {
+            catalog = JSON.parse(readFileSync(file, 'utf8'));
+          } catch {
+            throw new ApiError(0, `${file} is not valid JSON. Do not repair it: tell the human.`);
+          }
+        }
+        const rows = [{ key: null, name: catalog.defaultName ?? 'Principal', appDir: '' }, ...(catalog.projects ?? []).map(({ key, name, appDir }) => ({ key, name, appDir }))];
+        return out(rows, () => {
+          for (const row of rows) console.log(`${row.key === null ? '(first, no --project)' : `--project ${row.key}`}  ${row.name}${row.appDir ? `  app: ${row.appDir}` : ''}`);
+        });
+      }
+      if (sub === 'agents') {
+        const UNITS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
+        const since = /^(\d+)\s*([smhd])$/.exec((flags.since ?? '7d').trim());
+        if (!since) usage('--since takes 30m, 1h or 7d');
+        const list = await api('GET', `${repo}/agents-catalog`);
+        const latest = await api('GET', `${repo}/agents-catalog/versions`).catch(() => ({}));
+        // Los avisos por versión (plan 2 de «Agentes bajo control», fase 13): la comparación congelada de la versión actual con la anterior, u «orientativa», y la barrera.
+        const watch = await api('GET', `${repo}/ai/agent-versions`).catch(() => ({ agents: [] }));
+        const watchOf = new Map(watch.agents.map((row) => [row.agent, row]));
+        const query = {
+          view: 'traces',
+          where: { from: new Date(Date.now() - Number(since[1]) * UNITS[since[2]]).toISOString(), to: new Date().toISOString(), includeAkEnvironments: true },
+          dimensions: ['agent'],
+          measures: [
+            { measure: 'count', aggregation: 'count' },
+            { measure: 'outcomeOk', aggregation: 'avg' },
+            { measure: 'cost', aggregation: 'sum' },
+            { measure: 'latency', aggregation: 'p50' },
+          ],
+          limit: 500,
+        };
+        const { result } = await api('GET', `${repo}/ai/metrics?query=${encodeURIComponent(JSON.stringify(query))}`).catch(() => ({ result: { rows: [] } }));
+        const byAgent = new Map(result.rows.filter((row) => typeof row.agent === 'string').map((row) => [row.agent, row]));
+        const merged = list.map((card) => {
+          const row = byAgent.get(card.id);
+          const w = watchOf.get(card.id);
+          const versionWatch = w ? { version: w.current.label, previous: w.previous?.label ?? null, status: w.status, worse: w.worse, text: w.text, help: w.help, failing: w.failing } : null;
+          return { ...card, version: latest[card.id]?.number ?? null, runs: row?.count_count ?? 0, success: row?.avg_outcomeOk ?? null, costUsd: row?.sum_cost ?? null, p50Ms: row?.p50_latency ?? null, versionWatch };
+        });
+        // `↓`: la versión actual empeora frente a la anterior (una sola comparación, a los 30 turnos); `12/30`: aún orientativa.
+        const mark = (a) => (!a.versionWatch || a.versionWatch.version !== `v${a.version}` ? '' : a.versionWatch.worse ? ' ↓' : a.versionWatch.status === 'indicative' ? ` ${Math.min(30, watchOf.get(a.id).current.turns)}/30` : '');
+        return out(merged, () => {
+          for (const a of merged)
+            console.log(
+              `${a.id.padEnd(30)}  ${a.name.padEnd(42)}  ${a.family.padEnd(11)}  ${a.harness.padEnd(9)}  ${a.version ? `v${a.version}${mark(a)}`.padEnd(10) : '-         '}  ${String(a.runs).padStart(5)} run(s)  ${a.success === null ? '   - ' : `${Math.round(a.success * 100)} %`.padStart(5)}  ${a.costUsd === null ? '       -' : `${a.costUsd.toFixed(4)} $eq`.padStart(10)}  ${a.p50Ms === null ? '-' : `${(a.p50Ms / 1000).toFixed(1)} s`}${a.critical ? '  critical' : ''}${a.status === 'retired' ? '  retired' : ''}${a.versionWatch?.worse ? `  ${a.versionWatch.help}` : ''}${a.versionWatch?.failing ? `  FAILING: ${a.versionWatch.failing.failures} of ${a.versionWatch.failing.turns} turns` : ''}`.trimEnd(),
+            );
+          console.log(`${merged.length} agent(s) · last ${flags.since ?? '7d'} (cost eq. = what it would cost on the API; with the subscription it is not billed) · ↓ = the current version got worse than the previous one (ak ai agent <id>); n/30 = too few turns to compare yet`);
+        });
+      }
+      if (sub === 'agents-diff') return agentsDiff(repo, flags, out);
+      if (sub === 'agent-check') return agentCheck(repo, rest[1], flags, out, json);
+      if (sub === 'agent-versions') {
+        if (!rest[1]) usage('usage: ak ai agent-versions <id>   (ak ai agents lists them)');
+        const { agent, versions } = await api('GET', `${repo}/agents-catalog/${encodeURIComponent(rest[1])}/versions`);
+        return out({ agent, versions }, () => {
+          if (versions.length === 0) return console.log(`(${agent}: no version seen yet: is the Agent Kanban repo chosen in Settings, and did the agent run since then?)`);
+          versions.forEach((v, i) => {
+            const before = versions[i - 1];
+            const changed = before ? Object.keys(v.components).filter((key) => v.components[key] !== before.components[key]) : [];
+            console.log(
+              `v${v.number}  ${v.firstSeenAt.slice(0, 19).replace('T', ' ')}  ${v.agentVersion}${v.commit ? `  ${v.commit}` : '  (no commit: the app did not run from the repo)'}  ${before ? (changed.length ? `changed: ${changed.join(', ')}` : 'same components (only learned context changed)') : 'first seen'}`,
+            );
+          });
+        });
+      }
+      if (sub === 'agent-learned') {
+        if (!rest[1]) usage('usage: ak ai agent-learned <id> [--days 30]   (ak ai agents lists them)');
+        const report = await api('GET', `${repo}/agents-catalog/${encodeURIComponent(rest[1])}/learned${flags.days ? `?days=${encodeURIComponent(flags.days)}` : ''}`);
+        return out(report, () => {
+          if (report.items.length === 0) return console.log(`(no lesson or memory went into its runs in the last ${report.days} days)`);
+          for (const item of report.items) {
+            console.log(`${item.id}  ${item.label}  ${item.editAt ? item.editAt.route : item.gone ? '(gone)' : '-'}  since ${item.firstSeen.slice(0, 10)}  until ${item.lastSeen.slice(0, 10)}  ${item.runs} run(s)`);
+            if (item.text) console.log(`  ↳ ${item.text.replace(/\s+/g, ' ').slice(0, 120)}`);
+            const { effect } = item;
+            const half = (side) => `${Math.round((side.rate ?? 0) * 100)}% (n=${side.n})`;
+            console.log(
+              `  ↳ effect, guidance only (${report.criterion}): ${effect.enough ? `with ${half(effect.with)} · without ${half(effect.without)}${effect.mixedVersions ? ' · mixes versions' : ''}` : `too few runs to compare (with n=${effect.with.n}, without n=${effect.without.n})`}`,
+            );
+          }
+          console.log(`${report.items.length} item(s) · last ${report.days} days · ak ai traces --agent ${rest[1]} --block <id> --ak lists the traces that carried one`);
+        });
+      }
+      if (sub === 'agent') {
+        if (!rest[1]) usage('usage: ak ai agent <id>   (ak ai agents lists them)');
+        const card = await api('GET', `${repo}/agents-catalog/${encodeURIComponent(rest[1])}`);
+        const here = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+        const absolute = join(here, card.sourcePath);
+        // La última comparación de su versión actual con la anterior (plan 2 de «Agentes bajo control», fase 13).
+        const watched = (await api('GET', `${repo}/ai/agent-versions`).catch(() => ({ agents: [] }))).agents.find((row) => row.agent === card.id) ?? null;
+        const pctOf = (value) => `${Math.round(value * 100)} %`;
+        const pOf = (p) => (p < 0.001 ? p.toExponential(1) : p.toPrecision(2));
+        const printWatch = () => {
+          if (!watched) return console.log('  versions: no turn with gen_ai.agent.version in the last 30 days');
+          console.log(`  version ${watched.current.label} (${watched.current.turns} turns)${watched.previous ? ` vs ${watched.previous.label} (${watched.previous.turns} turns)` : ' (the first one: nothing to compare)'}${watched.text ? `: ${watched.text}` : ''}`);
+          for (const r of watched.analysis?.results ?? []) {
+            if (r.status === 'insufficient' || !r.previous || !r.current) continue;
+            const value = r.criterion === 'coste' ? (side) => `${side.value.toFixed(4)} $` : (side) => pctOf(side.value);
+            const delta =
+              r.worsening === null
+                ? ''
+                : r.criterion === 'coste'
+                  ? `  ${r.worsening >= 0 ? '+' : ''}${Math.round(r.worsening * 100)} %`
+                  : `  ${r.worsening >= 0 ? '+' : ''}${Math.round(r.worsening * 100)} pts${r.ci95 ? ` (CI ${Math.round(r.ci95[0] * 100)} to ${Math.round(r.ci95[1] * 100)})` : ''}`;
+            console.log(`    ${r.criterion.padEnd(22)} ${value(r.previous)} → ${value(r.current)}${delta}${r.pAdjusted !== null ? `  p ${pOf(r.p)}, Holm ${pOf(r.pAdjusted)}` : ''}  ${r.status}`);
+          }
+          if (watched.failing) console.log(`  FAILING: ${watched.failing.failures} of ${watched.failing.turns} turns with a tool error or «no puedo» (more than 20 %: the guardrail does not wait for 30 turns)`);
+        };
+        // Los presupuestos de contexto de los últimos 7 días (plan 4 de «Agentes bajo control»): la mediana de cada bloque con presupuesto.
+        const budgetQuery = {
+          view: 'context',
+          where: { from: new Date(Date.now() - 7 * 86_400_000).toISOString(), to: new Date().toISOString(), includeAkEnvironments: true, filters: [{ field: 'agent', op: '=', value: card.id }] },
+          dimensions: ['block'],
+          measures: [
+            { measure: 'chars', aggregation: 'p50' },
+            { measure: 'budget', aggregation: 'max' },
+            { measure: 'count', aggregation: 'count' },
+            { measure: 'truncatedRate', aggregation: 'avg' },
+          ],
+          orderBy: [{ field: 'p50_chars', direction: 'desc' }],
+          limit: 100,
+        };
+        const budgets = (await api('GET', `${repo}/ai/metrics?query=${encodeURIComponent(JSON.stringify(budgetQuery))}`).catch(() => ({ result: { rows: [] } }))).result.rows.filter((row) => row.max_budget !== null);
+        const context = await api('GET', `${repo}/agents-catalog/${encodeURIComponent(card.id)}/context?days=30`).catch(() => null);
+        return out({ ...card, ...(existsSync(absolute) ? { sourcePath: absolute } : {}), versionWatch: watched, contextBudgets: budgets, context }, () => {
+          const target = card.defaultTarget;
+          console.log(`${card.id}  ${card.name}${card.critical ? '  [critical]' : ''}${card.status === 'retired' ? '  [retired]' : ''}`);
+          console.log(`  ${card.purpose}`);
+          console.log(`  family ${card.family} · harness ${card.harness} · output ${card.output}${card.internal ? ' · internal (Claude only)' : ''}`);
+          console.log(`  default ${target.provider} ${target.model}${target.effort ? ` · ${target.effort}` : ''}${card.limits ? ` · limits ${JSON.stringify(card.limits)}` : ''}`);
+          // El modelo de verdad sale de su ruta (plan 3 de «Agentes bajo control», fase 7): la de .ak/ai/routing/<id>.json, la copia de la app o la ficha.
+          if (card.route)
+            console.log(
+              `  modelo: ${card.route.target.provider}/${card.route.target.model ?? '-'}${card.route.target.effort ? ` · ${card.route.target.effort}` : ''}${Object.keys(card.route.target.limits ?? {}).length ? ` · ${JSON.stringify(card.route.target.limits)}` : ''} (${card.route.revision !== null ? `ruta r${card.route.revision}` : 'ficha'} · ${card.route.source})`,
+            );
+          console.log(`  tools ${Array.isArray(card.tools.native) ? card.tools.native.join(', ') : card.tools.native}${card.tools.mcp.length ? ` · mcp ${card.tools.mcp.map((m) => `${m.server} (${m.mode})`).join(', ')}` : ''}`);
+          console.log(`  launched from src/main/${card.launchedFrom}`);
+          console.log(`  card: ${existsSync(absolute) ? absolute : card.sourcePath + ' (in the Agent Kanban repo)'}`);
+          // Sus prompts en el registro del repo de Agent Kanban (plan 3 de «Agentes bajo control»): la versión en production y de dónde sale ahora.
+          const fromWhere = { ak: 'registro del repo de ak', stale: 'última lectura del registro', copy: 'copia de la app' };
+          for (const prompt of card.registryPrompts ?? [])
+            console.log(`  prompt ${prompt.name}  ${prompt.production === null ? 'not found' : `production v${prompt.production} (${fromWhere[prompt.source] ?? 'sin fuente'})`}${prompt.requiredVariables.length ? `  bloqueadas: ${prompt.requiredVariables.join(', ')}` : ''}`);
+          // Las sesiones que siguen con un prompt de sistema anterior al de production (plan 3 de «Agentes bajo control», fase 6): las que la app tiene abiertas o ha visto.
+          if (card.staleSessions !== undefined) console.log(`  sesiones abiertas con un prompt antiguo: ${card.staleSessions}`);
+          printWatch();
+          if (context?.hasRuns) {
+            const { growth, compactions, cache } = context;
+            const parts = [
+              growth?.summary ? growth.summary.charAt(0).toLowerCase() + growth.summary.slice(1) : null,
+              compactions?.sessions ? `compacta en el ${pctOf(compactions.rate)} de las sesiones (${compactions.compactedSessions} de ${compactions.sessions})` : null,
+              cache.ratio === null ? 'sin datos de caché' : `caché ${pctOf(cache.ratio)}`,
+            ];
+            console.log(`  Contexto (30 días): ${parts.filter(Boolean).join(' · ')}`);
+          }
+          if (budgets.length) console.log('  Presupuestos de contexto (7 días): median chars / budget');
+          for (const row of budgets)
+            console.log(
+              `    ${String(row.block).padEnd(44)} ${String(Math.round(row.p50_chars)).padStart(7)} / ${String(row.max_budget).padEnd(7)} ${row.count_count} turn(s)${row.p50_chars > row.max_budget ? '  OVER' : ''}${row.avg_truncatedRate ? `  cut in ${Math.round(row.avg_truncatedRate * 100)} %` : ''}`,
+            );
+        });
+      }
+      if (sub === 'agent-experiment') {
+        const id = rest[1];
+        if (!id) usage('usage: ak ai agent-experiment <id> [--dataset suite-<id>|capacidad-<id>|<other>] [--items a,b] [--repetitions 3] [--evaluators a,b] [--budget 3] [--estimate] [--no-wait]');
+        // Lanzado por una puerta (`ak ai gate run`, fase 8): su contexto viaja con el run.
+        let context = null;
+        if (process.env.AK_EXPERIMENT_CONTEXT) {
+          try {
+            const parsed = JSON.parse(process.env.AK_EXPERIMENT_CONTEXT);
+            context = { gate: parsed.gate ?? null, fase: parsed.fase ?? null, ...(parsed.plan ? { plan: parsed.plan } : {}), ...(parsed.launchedBy ? { launchedBy: parsed.launchedBy } : {}) };
+          } catch {
+            console.error('AK_EXPERIMENT_CONTEXT is not valid JSON: ignored');
+          }
+        }
+        const body = {
+          ...(flags.dataset ? { dataset: flags.dataset } : {}),
+          ...(flags.items ? { items: flags.items.split(',').filter(Boolean) } : {}),
+          ...(flags.repetitions ? { repetitions: Number(flags.repetitions) } : {}),
+          ...(flags.evaluators !== undefined ? { evaluators: flags.evaluators.split(',').filter(Boolean) } : {}),
+          ...(flags.budget ? { budgetUsd: Number(flags.budget) } : {}),
+          ...(context ? { context } : {}),
+        };
+        const route = `${repo}/agents-catalog/${encodeURIComponent(id)}/experiments`;
+        const estimate = await api('POST', `${route}/estimate`, body);
+        // Una suite barata cuesta milésimas: con menos de 0,1 se ven tres decimales.
+        const eq = (value) => `${(value ?? 0) === 0 ? '0' : (value ?? 0) < 0.1 ? value.toFixed(3) : String(Math.round(value * 100) / 100)}`.replace('.', ',') + ' $ eq.';
+        const line = `≈ ${eq(estimate.usd)} · ${estimate.executions} ejecuciones · tope ${eq(estimate.capUsd)}`;
+        const detail = `  ${estimate.agent}${estimate.versionNumber ? ` v${estimate.versionNumber}` : ''} · dataset ${estimate.dataset.id}@v${estimate.dataset.version} · ${estimate.items} caso(s) × ${estimate.repetitions} · ${estimate.maxConcurrency} a la vez · ${estimate.basis === 'history' ? 'lo medido en el último run' : 'lo que dice la ficha'}${estimate.evaluators.length ? ` · evaluadores ${estimate.evaluators.join(', ')}` : ' · sin evaluadores'}${estimate.warnings.length ? `\n  ${estimate.warnings.join('\n  ')}` : ''}`;
+        if (flags.estimate || estimate.exceedsCap) return out(estimate, () => console.log(`${line}\n${detail}\n${flags.estimate ? 'no se gastó nada' : 'NO se lanzó: pasa del tope (--budget lo sube)'}`));
+        if (!json) console.log(`${line}\n${detail}`);
+        const launched = await api('POST', route, { estimateId: estimate.estimateId });
+        const runId = launched.run.id;
+        if (flags['no-wait']) return out(launched, () => console.log(`lanzado ${runId} · ${launched.run.name} · ${launched.run.runName}  (ak ai experiment ${runId})`));
+        let detailRun;
+        for (;;) {
+          detailRun = await api('GET', `${repo}/ai/experiments/${encodeURIComponent(runId)}`);
+          if (['completed', 'stopped', 'failed', 'interrupted'].includes(detailRun.run.status)) break;
+          await new Promise((done) => setTimeout(done, 2000));
+        }
+        const r = detailRun.run;
+        const pct = (c) => (c.mean === null ? '-' : `${Math.round(c.mean * 100)} %`);
+        const criteria = (detailRun.summary?.criteria ?? []).map((c) => `${c.name} ${c.dataType === 'BOOLEAN' ? pct(c) : c.mean === null ? '-' : String(Math.round(c.mean * 100) / 100).replace('.', ',')}`);
+        const spent = (r.spend.taskUsd ?? 0) + (r.spend.evaluatorsUsd ?? 0);
+        return out(detailRun, () =>
+          console.log(
+            `${runId} · ${r.name} · ${r.runName} · ${r.status}${r.stopReason ? ` (${r.stopReason})` : ''} · ${r.counts.reported}/${r.counts.expected} ejecuciones · ${r.counts.taskErrors} con error · ${r.counts.traceMissing} sin traza · gasto ${eq(spent)} de ${eq(r.budget.capUsd)}${detailRun.summary ? ` · éxito ${pct(detailRun.summary.taskSuccess)}` : ''}${criteria.length ? ` · ${criteria.join(' · ')}` : ''}`,
+          ),
+        );
+      }
       if (sub === 'traces') {
         const query = new URLSearchParams();
-        for (const name of ['name', 'user', 'session', 'level', 'since', 'limit', 'cursor']) if (flags[name]) query.set(name, flags[name]);
+        for (const name of ['name', 'user', 'session', 'agent', 'block', 'level', 'env', 'since', 'limit', 'cursor']) if (flags[name]) query.set(name, flags[name]);
+        if (flags.ak) query.set('ak', '1');
         const page = await api('GET', `${repo}/ai/traces${query.size ? `?${query}` : ''}`);
         return out(page, () => {
           if (page.rows.length === 0) return console.log('(no traces: is the app connected in IA › Ajustes, and did it run since then?)');
@@ -2367,6 +3055,8 @@ async function main(rawArgv) {
                 .join(', ') || 'no labels'
             }${p.archived ? '  archived' : ''}`,
           );
+          // Un prompt de un agente de ak (plan 3 de «Agentes bajo control»): las variables que pone la app y que una versión no puede quitar, y quién lo usa.
+          if (p.locked) console.log(`bloqueadas: ${p.locked.requiredVariables.join(', ') || '—'}\ndueño: ${p.agents?.length ? p.agents.join(', ') : p.locked.owner}`);
           for (const v of p.versionList)
             console.log(
               `v${v.version}  ${v.labels.join(', ') || '-'}  ${v.createdBy}  ${v.createdAt.slice(0, 10)}${v.message ? `  ${v.message}` : ''}\n  ${v.path}\n  resolved: ${v.resolvedPath}${v.dependencies.length ? `\n  uses: ${v.dependencies.map((d) => `${d.name}@${d.version}`).join(', ')}` : ''}`,
@@ -2507,9 +3197,11 @@ async function main(rawArgv) {
         const list = await api('GET', `${repo}/ai/routes`);
         return out(list, () => {
           if (list.length === 0) return console.log('(no tasks yet: the app must ask ak for its model with ak.routing.route in its code)');
-          const model = (t) => (t ? `${t.provider}/${t.model}${t.params?.effort ? ` (${t.params.effort})` : ''}` : '-');
+          const model = (t) => (t ? `${t.provider}/${t.model}${(t.params?.effort ?? t.effort) ? ` (${t.params?.effort ?? t.effort})` : ''}` : '-');
+          // Las rutas de los agentes de ak (kind agent, plan 3 de «Agentes bajo control»): su destino dicho con el nombre real del modelo.
           for (const r of list) {
-            if (r.state === 'policy') console.log(`${r.task}  revision ${r.revision}  production ${model(r.production)}  candidate ${r.candidate ? `${model(r.candidate.target)} at ${r.candidate.trafficPct} %` : '-'}\n  ${r.path}`);
+            if (r.state === 'policy' && r.kind === 'agent') console.log(`${r.task}  agent  r${r.revision}  ${r.labels.production}${r.candidate ? `  candidate ${r.labels.candidate} at ${r.candidate.trafficPct} %` : ''}\n  ${r.path}`);
+            else if (r.state === 'policy') console.log(`${r.task}  product  revision ${r.revision}  production ${model(r.production)}  candidate ${r.candidate ? `${model(r.candidate.target)} at ${r.candidate.trafficPct} %` : '-'}\n  ${r.path}`);
             else if (r.state === 'invalid') console.log(`${r.task}  INVALID policy: ${r.invalid}\n  ${r.path}`);
             else if (r.state === 'seen') console.log(`${r.task}  no policy; the app uses ${model(r.seen.default)} from its code  (ak ai route adopt ${r.task})`);
             else console.log(`${r.task}  traced only: it does not ask ak for its model`);
@@ -2521,18 +3213,33 @@ async function main(rawArgv) {
         const task = action ? rest[2] : rest[1];
         if (!task) usage('usage: ak ai route <task>  |  ak ai route adopt|propose|withdraw|gate|check|live <task> ...');
         const base = `${repo}/ai/routes`;
-        const model = (t) => (t ? `${t.provider}/${t.model}${t.params?.effort ? ` (${t.params.effort})` : ''}` : '-');
-        const show = (r, extra = '') => console.log(`${r.task}  revision ${r.revision ?? '-'}  production ${model(r.production)}  candidate ${r.candidate ? `${model(r.candidate.target)} at ${r.candidate.trafficPct} %` : '-'}${extra}${r.path ? `\n  ${r.path}` : ''}`);
+        const model = (t) => (t ? `${t.provider}/${t.model}${(t.params?.effort ?? t.effort) ? ` (${t.params?.effort ?? t.effort})` : ''}` : '-');
+        const actorLabel = { app: 'la app', user: 'la persona', agent: 'un agente' };
+        const showAgent = (r) => console.log(`${r.labels.production} · r${r.revision} · ${actorLabel[r.lastActor] ?? r.lastActor ?? '-'}${r.candidate ? `\n  candidate ${r.labels.candidate} at ${r.candidate.trafficPct} %` : ''}${r.path ? `\n  ${r.path}` : ''}`);
+        const show = (r, extra = '') =>
+          r.kind === 'agent' && !extra
+            ? showAgent(r)
+            : console.log(`${r.task}  revision ${r.revision ?? '-'}  production ${model(r.production)}  candidate ${r.candidate ? `${model(r.candidate.target)} at ${r.candidate.trafficPct} %` : '-'}${extra}${r.path ? `\n  ${r.path}` : ''}`);
         if (action === 'adopt') {
           const r = await api('POST', base, { task });
           return out(r, () => show(r, '  (adopted: nothing changes for the app)'));
         }
         if (action === 'propose') {
-          if (!flags.provider || !flags.model) usage('usage: ak ai route propose <task> --provider <openai|anthropic> --model <model> [--effort low] [--max-output-tokens N] [--note "why"]');
+          if (!flags.provider || !flags.model) usage('usage: ak ai route propose <task> --provider <openai|anthropic|claude|codex> --model <model> [--effort low] [--max-output-tokens N] [--max-turns N] [--max-budget-usd N] [--timeout-min N] [--note "why"]');
+          // La ruta de un agente de ak va a una CLI (`claude`|`codex`) con sus limites; la de un producto, a una API (`openai`|`anthropic`) con sus parametros.
+          const agentRoute = flags.provider === 'claude' || flags.provider === 'codex';
+          const limits = {};
+          if (flags['max-turns']) limits.maxTurns = Number(flags['max-turns']);
+          if (flags['max-budget-usd']) limits.maxBudgetUsd = Number(flags['max-budget-usd']);
+          if (flags['timeout-min']) limits.timeoutMs = Math.round(Number(flags['timeout-min']) * 60_000);
+          if (agentRoute && flags['max-output-tokens']) usage('--max-output-tokens is for product routes: the route of an agent takes --max-turns, --max-budget-usd and --timeout-min');
+          if (!agentRoute && Object.keys(limits).length) usage('--max-turns, --max-budget-usd and --timeout-min are for the routes of agents (--provider claude|codex)');
           const params = {};
           if (flags.effort) params.effort = flags.effort;
           if (flags['max-output-tokens']) params.maxOutputTokens = Number(flags['max-output-tokens']);
-          const target = { provider: flags.provider, model: flags.model, ...(Object.keys(params).length ? { params } : {}) };
+          const target = agentRoute
+            ? { provider: flags.provider, model: flags.model, ...(flags.effort ? { effort: flags.effort } : {}), ...(Object.keys(limits).length ? { limits } : {}) }
+            : { provider: flags.provider, model: flags.model, ...(Object.keys(params).length ? { params } : {}) };
           const r = await api('POST', `${base}/${encodeURIComponent(task)}/candidate`, { target, note: flags.note });
           return out(r, () => {
             show(r, '  (candidate at 0 %: the person sends traffic and promotes)');
@@ -2544,7 +3251,7 @@ async function main(rawArgv) {
           return out(r, () => show(r, '  (candidate withdrawn)'));
         }
         if (action === 'check') {
-          const started = await api('POST', `${base}/${encodeURIComponent(task)}/checks`, {});
+          const started = await api('POST', `${base}/${encodeURIComponent(task)}/checks`, { launchedBy: flags['launched-by'] === 'user' ? 'user' : 'agent' });
           // Como `ak ai gate run`: el comando se ejecuta en la raíz del árbol de trabajo desde el que se llama (sube hasta el directorio con `.git`).
           let cwd = process.cwd();
           for (let dir = cwd; ; dir = dirname(dir)) {
@@ -2579,7 +3286,7 @@ async function main(rawArgv) {
           }
           const VERDICT_LABEL = { 'no-regression': 'No regression', regression: 'Regression', inconclusive: 'Inconclusive', 'not-comparable': 'Not comparable' };
           return out(check, () => {
-            if (check.status === 'done') console.log(`${VERDICT_LABEL[check.verdict] ?? check.verdict} · ${check.headline}\n  ${check.rowsPath}`);
+            if (check.status === 'done') console.log(`${VERDICT_LABEL[check.verdict] ?? check.verdict} · ${check.headline}${check.rowsPath ? `\n  ${check.rowsPath}` : ''}`);
             else if (check.status === 'failed' || check.status === 'abandoned') console.log(`The check ${check.status === 'failed' ? 'failed' : 'was abandoned'}: ${check.error}`);
             else console.log(`The check is still ${check.status}: ak ai route ${task} will show it when it ends`);
             if (flags.strict && check.verdict === 'regression') process.exitCode = 1;
@@ -2685,7 +3392,7 @@ async function main(rawArgv) {
           const who = view.reference.kind === 'person' ? 'the person' : `agent ${view.reference.name}`;
           console.log(`${view.evaluatorId} (v${view.version ?? '?'}) · criterion ${view.configId ?? '-'} · reference: ${who}`);
           console.log(view.set ? `frozen set: ${view.set.datasetId} v${view.set.version} · ${view.set.cases} cases` : 'frozen set: none yet (the person freezes the annotations in the Calibración tab of the evaluator)');
-          console.log(`${view.unfrozen} annotations not frozen · ${view.expiringSoon} expire within 7 days (retention ${view.retentionDays} days)`);
+          console.log(`${view.unfrozen} annotations not frozen`);
           if (view.queue) console.log(`calibration queue: ${view.queue.id} · ${view.queue.pending} pending · ${view.queue.completed} completed`);
           if (view.live) console.log(`live: ${view.live.n} pairs · ${view.live.primary.name} ${view.live.primary.value === null ? 'n/a' : view.live.primary.value} ${view.live.primary.label ?? ''} (${view.live.sufficiency})`);
           const last = view.lastMeasure;
@@ -2895,10 +3602,12 @@ async function main(rawArgv) {
       }
       if (sub === 'dataset-from-traces') {
         const [id, ...traceIds] = rest.slice(1);
-        if (!id || traceIds.length === 0) usage('usage: ak ai dataset-from-traces <datasetId> <traceId>... [--mask all|none]');
-        const created = await api('POST', `${repo}/ai/datasets/${encodeURIComponent(id)}/from-traces`, { traces: traceIds, mask: flags.mask ?? 'all' });
+        if (!id || traceIds.length === 0) usage('usage: ak ai dataset-from-traces <datasetId> <traceId>... [--mask all|none] [--as-case [--fixture <name>]]');
+        if (flags.fixture && !flags['as-case']) usage('--fixture goes with --as-case');
+        const asCase = flags['as-case'] ? { fixture: flags.fixture ?? null } : undefined;
+        const created = await api('POST', `${repo}/ai/datasets/${encodeURIComponent(id)}/from-traces`, { traces: traceIds, mask: flags.mask ?? 'all', ...(asCase ? { asCase } : {}) });
         return out(created, () => {
-          console.log(`v${created.version}: ${created.added} added from traces  ${created.activeItems} active\n  ${created.itemsPath}`);
+          console.log(`v${created.version}: ${created.added} ${asCase ? 'regression case(s)' : 'added'} from traces  ${created.activeItems} active\n  ${created.itemsPath}`);
           const found = Object.entries(created.findings ?? {}).map(([kind, count]) => `${count} ${kind}`);
           if (found.length > 0) console.log(`personal data found: ${found.join(', ')}${flags.mask === 'none' ? ' (NOT masked)' : ' (masked)'}`);
           for (const item of created.rejected ?? []) console.log(`skipped ${item.traceId}: ${item.reason}`);
@@ -2935,13 +3644,30 @@ async function main(rawArgv) {
       }
       if (sub === 'compare') {
         const [base, candidate] = [rest[1], rest[2]];
-        if (!base || !candidate) usage('usage: ak ai compare <baselineRunId|approved:<baselineId>> <candidateRunId>');
-        const view = await api('GET', `${repo}/ai/experiments/compare?${new URLSearchParams({ baseline: base, candidate })}`);
+        if (!base || !candidate) usage('usage: ak ai compare <baselineRunId|approved:<baselineId>> <candidateRunId> [--decide-by mean|passAll|passAny]');
+        const decideBy = flags['decide-by'];
+        if (decideBy !== undefined && !['mean', 'passAll', 'passAny'].includes(decideBy)) usage('--decide-by is mean (default), passAll (pass^k: regression) or passAny (pass@k: capability)');
+        const view = await api('GET', `${repo}/ai/experiments/compare?${new URLSearchParams({ baseline: base, candidate, ...(decideBy && { decideBy }) })}`);
         return out(view, () => {
           const f = (value) => (value === null || value === undefined ? '-' : String(Math.round(value * 100) / 100).replace('.', ','));
           const line = (c) =>
             `${c.name} ${f(c.baseline.mean)} → ${f(c.candidate.mean)}${c.delta === null ? '' : ` · ${c.delta >= 0 ? '+' : '−'}${f(Math.abs(c.delta))}${c.ci95 ? ` (${f(c.ci95[0])} a ${f(c.ci95[1])})` : ''}`} · ${CRITERION_VERDICT[c.verdict]} · ↗ ${c.movement.better} ↘ ${c.movement.worse}${c.reason && c.verdict !== 'better' && c.verdict !== 'worse' ? `\n    ${c.reason}` : ''}`;
-          for (const c of [...view.criteria, view.taskSuccess, view.latency, view.cost]) console.log(line(c));
+          // pass^k y pass@k de un criterio BOOLEAN con repeticiones: «pass^3 0,93 → 0,67 (−0,27, IC −0,52 a −0,01) empeora · pass@3 …». Con --decide-by, la que decide lleva « · decide».
+          const f2 = (value) => (value === null || value === undefined ? '-' : value.toFixed(2).replace('.', ','));
+          const sgn = (value) => `${value >= 0 ? '+' : '−'}${f2(Math.abs(value))}`;
+          const passKWord = (d) => (d.verdict === 'insufficient' ? `insuficiente: ${d.paired} casos (hacen falta 10)` : d.verdict === 'no-clear-change' ? 'sin diferencia clara' : CRITERION_VERDICT[d.verdict]);
+          const passKPart = (p, kind) => {
+            const d = kind === 'all' ? p.deltaAll : p.deltaAny;
+            const rates = p[kind];
+            const name = kind === 'all' ? `pass^${p.k}` : `pass@${p.k}`;
+            const decides = decideBy === (kind === 'all' ? 'passAll' : 'passAny');
+            if (p.verdict === 'not-comparable') return `${name} ${p.reason}`;
+            return `${name} ${f2(rates.baseline.rate)} → ${f2(rates.candidate.rate)}${d.delta === null ? '' : ` (${sgn(d.delta)}${d.ci95 ? `, IC ${sgn(d.ci95[0])} a ${sgn(d.ci95[1])}` : ''})`} ${passKWord(d)}${decides ? ' · decide' : ''}`;
+          };
+          for (const c of [...view.criteria, view.taskSuccess, view.latency, view.cost]) {
+            console.log(line(c));
+            if (c.passK) console.log(`    ${passKPart(c.passK, 'all')} · ${passKPart(c.passK, 'any')}${c.passK.missing > 0 ? ` · ${c.passK.missing} out: the judge failed in a repetition` : ''}`);
+          }
           console.log(`${view.headline}\n  ${view.items.common} comparable, ${view.items.changed} changed case, ${view.items.onlyBaseline} only in the baseline, ${view.items.onlyCandidate} only in the candidate\n  rows: ${view.rowsPath}`);
         });
       }
