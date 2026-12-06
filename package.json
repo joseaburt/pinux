@@ -26,8 +26,8 @@
     "eval:relay": "node packages/agents/evals/relay-continuation/run.mjs",
     "smoke:relay": "pnpm --filter @pinux/integration-tests smoke:relay",
     "smoke:universe": "pnpm --filter @pinux/integration-tests smoke:universe",
-    "docs:dev": "cd docs && npx -y mint@4.3.137 dev",
-    "docs:check": "cd docs && npx -y mint@4.3.137 validate && npx -y mint@4.3.137 broken-links --check-anchors"
+    "docs:dev": "pnpm --filter @pinux/website dev",
+    "docs:check": "pnpm --filter @pinux/website build && pnpm --filter @pinux/website check:links"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
