@@ -13,7 +13,12 @@ import { getMDXComponents } from "@/components/mdx";
 import { basePath, gitConfig } from "@/lib/shared";
 import { source } from "@/lib/source";
 
-export default async function Page(props: PageProps<"/[[...slug]]">) {
+/** The params of this route, written out so lint does not need the types `next typegen` generates. */
+interface PageParams {
+  params: Promise<{ slug?: string[] }>;
+}
+
+export default async function Page(props: PageParams) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
@@ -43,7 +48,7 @@ export function generateStaticParams() {
   return source.generateParams();
 }
 
-export async function generateMetadata(props: PageProps<"/[[...slug]]">): Promise<Metadata> {
+export async function generateMetadata(props: PageParams): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();

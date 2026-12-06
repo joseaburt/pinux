@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import type { Metadata } from "next";
 import { Provider } from "@/components/provider";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
     "A local harness for Claude Code, Codex or any agent: your accounts, their sessions and what they may touch.",
 };
 
-export default function Layout({ children }: LayoutProps<"/">) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
