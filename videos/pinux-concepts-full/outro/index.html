@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+      @font-face{font-family:"Inter";font-weight:100 900;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+      @font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #17171D; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .ground { position: absolute; inset: 0; background: #17171D; }
+      #lockup { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #iconbox { position: absolute; left: 680px; top: 300px; width: 200px; height: 200px; }
+      #word { position: absolute; left: 910px; top: 300px; font-family: "Space Grotesk", sans-serif; font-weight: 700;
+        font-size: 170px; line-height: 200px; letter-spacing: -4px; color: #F4F4F6; }
+      #line { position: absolute; left: 0; width: 1920px; top: 580px; text-align: center; font-family: "Inter", sans-serif;
+        font-size: 48px; color: #F4F4F6; }
+      #line b { font-weight: 400; color: #A6A6B0; }
+      #meta { position: absolute; left: 0; width: 1920px; top: 680px; text-align: center; font-family: "IBM Plex Mono", monospace;
+        font-size: 30px; letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; }
+      #meta span { color: #FF833B; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="ground" class="clip ground" data-start="0" data-duration="6" data-track-index="0"></div>
+      <div id="lockup" class="clip" data-start="0" data-duration="6" data-track-index="1">
+        <div id="iconbox"><svg id="icon" width="100%" height="100%" viewBox="0 0 689 689" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_i_401_190)">
+<g clip-path="url(#clip0_401_190)">
+<rect width="689" height="689" rx="172" fill="#17171D"/>
+<mask id="mask0_401_190" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-254" y="64" width="879" height="879">
+<path d="M273.4 134C273.4 95.3401 242.06 64 203.4 64H167.6C128.94 64 97.6 95.3402 97.6 134V345.6C97.6 384.26 66.2599 415.6 27.5999 415.6H-184C-222.66 415.6 -254 446.94 -254 485.6V521.4C-254 560.06 -222.66 591.4 -184 591.4H27.6C66.2599 591.4 97.6 622.74 97.6 661.4V873C97.6 911.66 128.94 943 167.6 943H203.4C242.06 943 273.4 911.66 273.4 873V661.4C273.4 622.74 304.74 591.4 343.4 591.4H555C593.66 591.4 625 560.06 625 521.4V485.6C625 446.94 593.66 415.6 555 415.6H343.4C304.74 415.6 273.4 384.26 273.4 345.6V134Z" fill="white"/>
+<path d="M-13.6214 180.069C-40.9581 152.733 -85.2797 152.733 -112.616 180.069L-137.931 205.384C-165.267 232.72 -165.267 277.042 -137.931 304.379L11.693 454.003C39.0297 481.339 39.0297 525.661 11.693 552.998L-137.931 702.621C-165.267 729.958 -165.267 774.28 -137.931 801.616L-112.616 826.931C-85.2796 854.267 -40.9581 854.267 -13.6214 826.931L136.002 677.307C163.339 649.97 207.661 649.97 234.997 677.307L384.621 826.931C411.958 854.267 456.279 854.267 483.616 826.931L508.93 801.616C536.267 774.28 536.267 729.958 508.93 702.621L359.307 552.997C331.97 525.661 331.97 481.339 359.307 454.002L508.931 304.379C536.267 277.042 536.267 232.72 508.93 205.384L483.616 180.069C456.279 152.733 411.958 152.733 384.621 180.069L234.997 329.693C207.661 357.03 163.339 357.03 136.002 329.693L-13.6214 180.069Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_401_190)">
+<rect x="-693.5" y="-375.5" width="1520.67" height="1520.67" fill="#FF833B"/>
+</g>
+<path d="M69 450L96.5 521" stroke-width="37" stroke="black"/>
+<path d="M168 408L195.5 479" stroke-width="37" stroke="black"/>
+<path d="M82 600.5C131.833 619.5 237 628.6 259 513" stroke-width="28" stroke="black"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_401_190" x="-39" y="0" width="728" height="727" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-39" dy="38"/>
+<feGaussianBlur stdDeviation="83.75"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.101885 0 0 0 0 0.17152 0 0 0 0 0.498268 0 0 0 0.04 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_401_190"/>
+</filter>
+<clipPath id="clip0_401_190">
+<rect width="689" height="689" rx="172" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+</div>
+        <div id="word">pinux</div>
+        <div id="line"><b>un núcleo pequeño.</b> todo lo demás se enchufa.</div>
+        <div id="meta">código abierto <span>·</span> MIT <span>·</span> docs/concepts</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#iconbox", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, 0.1);
+      tl.fromTo("#word", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.3);
+      tl.fromTo("#line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.1);
+      tl.fromTo("#meta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.9);
+      tl.to("#lockup", { opacity: 0, duration: 0.8, ease: "power2.in" }, 5.2);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
