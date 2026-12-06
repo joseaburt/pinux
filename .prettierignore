@@ -8,3 +8,5 @@ CHANGELOG.md
 *.md
 .github
 base-harness
+# Prettier only parses MDX 1; the docs site is MDX 3 and `mint validate` checks it
+*.mdx

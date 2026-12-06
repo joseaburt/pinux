@@ -1,6 +1,10 @@
-# Concepts
+---
+title: "Concepts"
+description: "The vocabulary and the six ideas behind every pinux package."
+icon: "lightbulb"
+---
 
-pinux is a set of npm packages for AI agents. The core, [`@pinux/harness`](../packages/harness), does nothing on its own:
+pinux is a set of npm packages for AI agents. The core, [`@pinux/harness`](/reference/harness), does nothing on its own:
 everything useful is a **module** plugged into it. This page is the vocabulary and the six ideas behind it.
 
 ## The six principles
@@ -32,7 +36,7 @@ everything useful is a **module** plugged into it. This page is the vocabulary a
 
 - `@pinux/universe`: the model (universe, zones, protected paths), `.pinux/universe.json`, typed errors and events, and the `Confinement` Port.
 - `@pinux/universe-srt`: the Plug that encloses the CLI process with [Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime).
-- Every session runs inside its universe. **This changes 0.1.0 behaviour**: see [security model](./security-model.md).
+- Every session runs inside its universe. **This changes 0.1.0 behaviour**: see [security model](/universe/security-model).
 
 ## What 0.1.0 ships
 
@@ -45,6 +49,6 @@ everything useful is a **module** plugged into it. This page is the vocabulary a
 ## What is not there yet
 
 Memory (0.3.0), a model router, Plugs for API keys, REST/SDK for a frontend, Skills and MCP, and moving
-a session from one provider to another. They are planned; see the [roadmap](../specs/base-harness-nucleo-del-framework/README.md).
+a session from one provider to another. They are planned; see the [roadmap](/roadmap).
 
-Read next: [Security model](./security-model.md) · [Architecture](./architecture.md) · [Writing a Plug](./writing-a-plug.md) · [Responsible use](./responsible-use.md)
+Read next: [Security model](/universe/security-model) · [Architecture](/architecture) · [Writing a Plug](/providers/writing-a-plug) · [Responsible use](/responsible-use)

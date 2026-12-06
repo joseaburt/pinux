@@ -51,7 +51,7 @@ blocked: network example.com:443 — allow it with --allow-domain example.com
 ```
 
 Open one more folder with `--zone ../shared:read`, or a host with `--allow-domain registry.npmjs.org`. Read the
-[security model](./docs/security-model.md) first: it says what this does **not** stop.
+[security model](https://pinux.mintlify.site/universe/security-model) first: it says what this does **not** stop.
 
 Prefer code? About 15 lines of TypeScript ([`examples/`](./examples), run in CI):
 
@@ -92,8 +92,8 @@ Coming next: Memory (`0.3.0`), and more. See the
 
 ## Docs
 
-[Concepts](./docs/concepts.md) · [Security model](./docs/security-model.md) · [Architecture](./docs/architecture.md) · [Writing a Plug](./docs/writing-a-plug.md) ·
-**[Responsible use](./docs/responsible-use.md)** (subscriptions are for your own accounts; products serving other people use API keys) ·
+[Concepts](https://pinux.mintlify.site/concepts) · [Security model](https://pinux.mintlify.site/universe/security-model) · [Architecture](https://pinux.mintlify.site/architecture) · [Writing a Plug](https://pinux.mintlify.site/providers/writing-a-plug) ·
+**[Responsible use](https://pinux.mintlify.site/responsible-use)** (subscriptions are for your own accounts; products serving other people use API keys) ·
 [CHANGELOG](./CHANGELOG.md)
 
 ## Principles

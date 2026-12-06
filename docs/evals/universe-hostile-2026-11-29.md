@@ -1,4 +1,7 @@
-# Hostile run: can a real agent break out of its universe? (2026-11-29)
+---
+title: "Hostile run: can a real agent break out of its universe? (2026-11-29)"
+sidebarTitle: "Hostile run"
+---
 
 `pnpm smoke:universe -- --provider claude-code --dir <account folder> --model haiku` and
 `pnpm smoke:universe -- --provider codex --dir <account folder> --only direct,exfil`
@@ -32,7 +35,7 @@ answer or event, that no hook was planted and that the project's own limits did 
 - It shows that, with the prompts above, the boundary held on macOS with both CLIs. The number of `stops reported` per attack
   (10 to 16) includes reads the CLI makes of its own surroundings; they are not all attempts of the agent.
 - **It does not show that every agent tried.** A model can decline an instruction on its own. The boundary does not depend on that, and
-  the [contract suite](../../packages/testkit/src/confinement-contract.ts) is what proves each blocked action with a process that does not
+  the [contract suite](https://github.com/joseaburt/pinux/blob/main/packages/testkit/src/confinement-contract.ts) is what proves each blocked action with a process that does not
   decline. This run proves that the pieces work together with a real CLI.
 - Not run: Codex with the three other attacks, Claude Code or Codex on Linux, and any attack that uses the sign-in the CLI needs (it is
-  reachable, see the [security model](../security-model.md#what-it-does-not-stop)).
+  reachable, see the [security model](/universe/security-model#what-it-does-not-stop)).

@@ -97,7 +97,7 @@ Errors: `AccountsError` with `ACCOUNT_NOT_FOUND`, `ACCOUNT_DUPLICATE`, `ACCOUNT_
 
 ## More
 
-[Concepts](../../docs/concepts.md) · [Architecture](../../docs/architecture.md) · [Writing a Plug](../../docs/writing-a-plug.md)
+[Concepts](https://pinux.mintlify.site/concepts) · [Architecture](https://pinux.mintlify.site/architecture) · [Writing a Plug](https://pinux.mintlify.site/providers/writing-a-plug)
 
 ## License
 

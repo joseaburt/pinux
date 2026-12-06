@@ -1,4 +1,7 @@
-# ADR 0002: Dependency container
+---
+title: "ADR 0002: Dependency container"
+sidebarTitle: "0002 · Dependency container"
+---
 
 - Status: accepted
 - Date: 2026-11-28

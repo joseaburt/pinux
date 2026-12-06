@@ -46,7 +46,7 @@ command. Each package has its own changelog; this one tells the story of the rel
 
 - macOS and Linux. Windows is not guaranteed.
 - Subscriptions are for your own accounts, on your own machine; a product that serves other people uses API keys (see
-  [Responsible use](./docs/responsible-use.md)).
+  [Responsible use](https://pinux.mintlify.site/responsible-use)).
 - Codex was verified with fake CLIs and measured formats only: the installed `codex` did not answer on the machine used for the
   real checks. The Codex terms of use are not verified.
 - A relay costs more tokens on the first turn on the new account (measured: about 2.5x the cache written by a normal turn).

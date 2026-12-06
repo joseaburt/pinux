@@ -91,7 +91,7 @@ No token is read, stored or printed. Emails are masked by default. The sign-in i
 
 ## Responsible use
 
-Subscriptions are for your own accounts, on your own machine. A product that serves other people uses API keys. See [Responsible use](../../docs/responsible-use.md) for what the providers' terms say.
+Subscriptions are for your own accounts, on your own machine. A product that serves other people uses API keys. See [Responsible use](https://pinux.mintlify.site/responsible-use) for what the providers' terms say.
 
 ## License
 

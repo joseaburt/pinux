@@ -1,7 +1,10 @@
-# Measurement: where the Universe boundary goes (2026-11-28)
+---
+title: "Measurement: where the Universe boundary goes (2026-11-28)"
+sidebarTitle: "Universe boundary"
+---
 
-Spike for [ADR 0003](../adr/0003-universe-boundary.md). The scripts are in
-[`tests/spikes/universe-boundary/`](../../tests/spikes/universe-boundary/).
+Spike for [ADR 0003](/adr/0003-universe-boundary). The scripts are in
+[`tests/spikes/universe-boundary/`](https://github.com/joseaburt/pinux/tree/main/tests/spikes/universe-boundary).
 
 ## Setup
 

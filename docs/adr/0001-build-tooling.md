@@ -1,4 +1,7 @@
-# ADR 0001: Build tooling
+---
+title: "ADR 0001: Build tooling"
+sidebarTitle: "0001 · Build tooling"
+---
 
 - Status: accepted
 - Date: 2026-11-28

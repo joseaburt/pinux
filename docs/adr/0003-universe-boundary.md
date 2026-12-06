@@ -1,8 +1,11 @@
-# ADR 0003: Where the Universe boundary goes
+---
+title: "ADR 0003: Where the Universe boundary goes"
+sidebarTitle: "0003 · Where the Universe boundary goes"
+---
 
 - Status: accepted (the sign-in limit below was accepted by the maintainer on 2026-11-28)
 - Date: 2026-11-28
-- Evidence: [measurements of 2026-11-28](../evals/universe-boundary-2026-11-28.md)
+- Evidence: [measurements of 2026-11-28](/evals/universe-boundary-2026-11-28)
 
 ## Context
 

@@ -1,4 +1,8 @@
-# Responsible use
+---
+title: "Responsible use"
+description: "Subscriptions are for your own accounts, on your own machine. What the providers' terms say."
+icon: "scale"
+---
 
 pinux can run your **own** Claude Code and Codex subscriptions, several at once, and move a conversation from one to another when an
 account reaches its limit. That is a personal tool. Read this before using it.
@@ -42,7 +46,7 @@ Terms change. These quotes are a snapshot, not legal advice.
 ## Running an agent safely
 
 Using your own subscriptions is one thing; letting an agent act on your machine is another. Since 0.2.0 an agent runs inside a
-[universe](./security-model.md) by default. `--dangerously-skip-universe` removes it: use it only inside something already isolated
+[universe](/universe/security-model) by default. `--dangerously-skip-universe` removes it: use it only inside something already isolated
 (a disposable container or virtual machine), and say why. On your own laptop it is almost never the right answer: open the one
 folder the agent needs with `--zone` instead.
 

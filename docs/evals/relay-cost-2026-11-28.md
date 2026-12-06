@@ -1,4 +1,7 @@
-# Measurement: what a relay costs (2026-11-28)
+---
+title: "Measurement: what a relay costs (2026-11-28)"
+sidebarTitle: "Relay cost"
+---
 
 `pnpm smoke:relay -- --provider claude-code --a <account A> --b <account B> --model haiku`
 

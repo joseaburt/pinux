@@ -1,4 +1,7 @@
-# Eval: relay-continuation (2026-11-28)
+---
+title: "Eval: relay-continuation (2026-11-28)"
+sidebarTitle: "Relay continuation"
+---
 
 Question: after a relay in the middle of an answer, does the model **continue** without redoing what was already done?
 

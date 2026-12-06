@@ -1,10 +1,16 @@
-# Security model of the universe
+---
+title: "Security model"
+description: "What the universe stops, the test that proves it, and what it does not stop."
+icon: "shield-alert"
+---
 
 `pinux` runs a CLI agent (Claude Code, Codex) with **your** permissions. Without a limit, an agent that goes wrong, or one that
 obeys a text hidden in a file it reads, can read your keys, write anywhere you can and send data out. The **universe** is that
 limit: the folders the agent may see and touch, and the network hosts it may call.
 
-> Read [what it does not stop](#what-it-does-not-stop) before relying on it. This is a seat belt, not a vault.
+<Warning>
+  Read [what it does not stop](#what-it-does-not-stop) before relying on it. This is a seat belt, not a vault.
+</Warning>
 
 ## How it works
 
@@ -24,7 +30,7 @@ flowchart LR
    [Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime): Seatbelt on macOS, bubblewrap on Linux). The agent's
    tools, hooks and MCP servers are inside, and so is everything they start. This is the guarantee.
 
-The CLI's own sandbox is turned off inside a universe: two sandboxes cannot nest (measured, [ADR 0003](./adr/0003-universe-boundary.md)).
+The CLI's own sandbox is turned off inside a universe: two sandboxes cannot nest (measured, [ADR 0003](/adr/0003-universe-boundary)).
 
 ## What you get by default
 
@@ -40,7 +46,7 @@ The CLI's own sandbox is turned off inside a universe: two sandboxes cannot nest
 
 ## What it stops, and the test that proves it
 
-Each row is a real attack on a real process ([`confinementContract`](../packages/testkit/src/confinement-contract.ts)), run on macOS and
+Each row is a real attack on a real process ([`confinementContract`](https://github.com/joseaburt/pinux/blob/main/packages/testkit/src/confinement-contract.ts)), run on macOS and
 on Ubuntu 24.04 in CI. A Plug that confines nothing fails most of them.
 
 | The agent tries to… | What happens |
@@ -56,8 +62,8 @@ on Ubuntu 24.04 in CI. A Plug that confines nothing fails most of them.
 | look up a name to send data in a DNS query | The lookup fails |
 | pass `$(…)`, `;`, quotes or newlines in an argument | Nothing is interpreted: every word is quoted for the shell that starts the CLI inside the boundary, and no shell is used outside it |
 
-On top of that, [`tests/test/agents-confined.test.ts`](../tests/test/agents-confined.test.ts) and the CLI end-to-end test run Claude Code and
-Codex Plugs against fake CLIs inside the real boundary, and the [hostile run](./evals/universe-hostile-2026-11-29.md) used the real CLIs.
+On top of that, [`tests/test/agents-confined.test.ts`](https://github.com/joseaburt/pinux/blob/main/tests/test/agents-confined.test.ts) and the CLI end-to-end test run Claude Code and
+Codex Plugs against fake CLIs inside the real boundary, and the [hostile run](/evals/universe-hostile-2026-11-29) used the real CLIs.
 
 ## What it does not stop
 
@@ -74,7 +80,7 @@ These are measured, not guessed.
 - **Apple's TLS stack does not work for allowed hosts** under the boundary on macOS (`/usr/bin/curl`, Go programs). We do not open the
   service that would fix it: it is a way out. Node and Claude Code are not affected.
 - **Ubuntu 26.04: the sandbox does not start.** `pinux` says so and refuses to run. Ubuntu 24.04 works after lifting an AppArmor setting
-  that affects the whole machine until it reboots (see [`@pinux/universe-srt`](../packages/universe-srt)).
+  that affects the whole machine until it reboots (see [`@pinux/universe-srt`](/reference/universe-srt)).
 - **Real CLIs on Linux are not verified.** CI covers the boundary with fake CLIs on Ubuntu 24.04; Claude Code and Codex were run for
   real only on macOS.
 - **Windows is not supported.**
