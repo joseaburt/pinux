@@ -1,0 +1,45 @@
+---
+title: "Claude Code"
+description: "The @pinux/claude-code Plug: lets pinux manage your claude subscriptions and run sessions on them."
+icon: "bot"
+---
+
+```bash
+npm install @pinux/claude-code
+```
+
+```ts
+import { Harness } from "@pinux/harness";
+import { accountsModule } from "@pinux/accounts";
+import { claudeCode } from "@pinux/claude-code";
+
+const harness = await Harness.create({ modules: [accountsModule()], plugs: [claudeCode()] });
+```
+
+Requires the `claude` CLI. Set `PINUX_CLAUDE_BIN` or pass `claudeCode({ bin })` to choose the program.
+
+## What it reads, and what it never reads
+
+| | |
+| --- | --- |
+| **Identity** | Only `oauthAccount.emailAddress`, `organizationName` and `organizationType` from `.claude.json` (inside the folder, or `~/.claude.json` for the default `~/.claude`). **Tokens are never read** |
+| **Sign in** | `claude auth login` with `CLAUDE_CONFIG_DIR` pointing at the account folder |
+| **Usage** | The `cachedUsageUtilization` that Claude Code already writes in `.claude.json` (5-hour and 7-day windows). It refreshes only while that account works, and a reading that belongs to another account (the login changed) is discarded. No API is called |
+| **Activity** | Sessions are the `projects/*/*.jsonl` files |
+| **Discovery** | `~/.claude*` folders that have a `projects/` directory (backups are skipped) |
+
+## How it runs a turn
+
+`claude -p --output-format stream-json --verbose --include-partial-messages`, with `--session-id` on the first turn and `--resume`
+after, and `--permission-prompts none` (nobody can answer a prompt in a headless turn). The prompt goes through stdin.
+`modelUsage` is the running total of the session, so the turn is the difference.
+
+## How it moves a session
+
+The [relay](/agents/relay) moves `projects/<cwd-slug>/<id>.jsonl` and its helper folder between account folders. A fork rewrites
+only the exact `"sessionId"` field.
+
+<Warning>
+  Subscriptions are for your own accounts, on your own machine. A product that serves other people uses API keys. See
+  [Responsible use](/responsible-use).
+</Warning>

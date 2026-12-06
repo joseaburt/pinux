@@ -1,0 +1,46 @@
+---
+title: "Codex"
+description: "The @pinux/codex Plug: lets pinux manage your codex subscriptions and run sessions on them."
+icon: "terminal"
+---
+
+```bash
+npm install @pinux/codex
+```
+
+```ts
+import { Harness } from "@pinux/harness";
+import { accountsModule } from "@pinux/accounts";
+import { codex } from "@pinux/codex";
+
+const harness = await Harness.create({ modules: [accountsModule()], plugs: [codex()] });
+```
+
+Requires the `codex` CLI. Set `PINUX_CODEX_BIN` or pass `codex({ bin })` to choose the program.
+
+<Note>
+  The `0.1.0` checks of this Plug used fake CLIs and measured formats: the installed `codex` did not answer on the test machine.
+  Later, the [hostile run](/evals/universe-hostile-2026-11-29) ran a real Codex inside its universe for two attacks. OpenAI's terms
+  for using Codex programmatically with a ChatGPT plan are **not verified**. See [Responsible use](/responsible-use).
+</Note>
+
+## What it reads, and what it never reads
+
+| | |
+| --- | --- |
+| **Signed in?** | Known only because `auth.json` **exists**. The file is never opened (it holds the tokens), so there is no email to show: the identity is "Codex session detected" |
+| **Sign in** | `codex login` with `CODEX_HOME` pointing at the account folder |
+| **Usage** | The last `rate_limits` event in the newest rollout of `<CODEX_HOME>/sessions/YYYY/MM/DD/`. The window of 300 minutes is the 5-hour one and the window of 10 080 minutes the 7-day one. Checked against codex `0.169.0-alpha.11.1` |
+| **Activity** | Sessions are the `rollout-*.jsonl` files |
+| **Discovery** | `~/.codex*` folders that have a `sessions/` directory |
+
+## How it runs a turn
+
+`codex exec --json` (and `codex exec resume <id>` after the first turn). The session id is the `thread_id` Codex reports. The
+sandbox is the most restrictive one that matches the permission mode (default read-only). A "model not supported for a ChatGPT
+account" message is a configuration error, not a signed-out account.
+
+## How it moves a session
+
+The [relay](/agents/relay) moves `sessions/YYYY/MM/DD/rollout-…-<id>.jsonl` between account folders, keeping name and date
+folder. A fork rewrites only the `id` fields of the first line. `auth.json` is never touched.

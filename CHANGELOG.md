@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- A documentation site in `docs/`, built with Mintlify: quickstart, guides for accounts, sessions, the relay and the universe,
+  a reference page per package and for the `pinux` command, and the architecture, ADRs and evals.
+
 ### Fixed
 
 - `@pinux/accounts`: removing an account now forgets its cool-down, pause and tokens, and a new account always starts clean, so

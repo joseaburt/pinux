@@ -1,0 +1,137 @@
+---
+title: "Accounts"
+description: "Register, enable, order and inspect the Claude Code and Codex subscriptions you own."
+icon: "users"
+---
+
+An **account** is one subscription, kept in its own CLI config folder (`~/.claude-work`, `~/.codex`…). The Accounts module
+registers those folders and reads what each CLI already recorded about them. The provider Plugs
+([Claude Code](/providers/claude-code), [Codex](/providers/codex)) know how to read each one.
+
+<Warning>
+  Personal use: subscriptions are for your own accounts, on your own machine. A product that serves other people should use API
+  keys. See [Responsible use](/responsible-use).
+</Warning>
+
+## Register an account
+
+<Tabs>
+  <Tab title="CLI">
+    ```bash
+    pinux accounts discover                           # account folders on this machine that are not registered
+    pinux accounts add claude-code work --dir ~/.claude-work   # a folder where the CLI is already signed in
+    pinux accounts add claude-code side               # a new folder: opens the CLI's own sign-in
+    pinux accounts                                    # state, 5 h and 7 d usage, sessions
+    ```
+  </Tab>
+  <Tab title="TypeScript">
+    ```bash
+    npm install @pinux/harness @pinux/accounts @pinux/claude-code @pinux/codex
+    ```
+
+    ```ts
+    import { Harness } from "@pinux/harness";
+    import { accountsModule, AccountsPort } from "@pinux/accounts";
+    import { claudeCode } from "@pinux/claude-code";
+
+    const harness = await Harness.create({ modules: [accountsModule()], plugs: [claudeCode()] });
+    const accounts = harness.get(AccountsPort);
+
+    // A folder where `claude` is already signed in…
+    await accounts.add({ provider: "claude-code", label: "work", configDir: "~/.claude-work" });
+    // …or a new one: the folder is created and the sign-in command comes back.
+    const { login } = await accounts.add({ provider: "claude-code", label: "side" });
+
+    await accounts.list();   // [{ id: "claude-code-work", order: 1, enabled: true, … }, …]
+    await accounts.health("claude-code-work"); // { loggedIn: true, identity: { email, plan }, problems: [] }
+    ```
+  </Tab>
+</Tabs>
+
+- With a folder, `add` checks that it belongs to the provider. Without one, it creates `<home>/accounts/<id>` (`0700`) and returns
+  the login command. Run it without a shell.
+- `remove` unregisters an account and forgets its cool-downs and tokens. **It never deletes the folder.**
+- The default folders (`~/.claude`, `~/.codex`) are used only if you register them, and their environment never carries
+  `CLAUDE_CONFIG_DIR` / `CODEX_HOME` (setting it would move `.claude.json` and look signed out).
+
+## Read usage, never estimate it
+
+`usage(id)` returns the 5-hour and 7-day windows **as the CLI recorded them**: `percent`, `resetsAt`, `expired`, and when the
+reading was taken (`fetchedAt`). If there is no reading, it says why:
+
+```ts
+await accounts.usage("claude-code-work");
+// { status: "ok", fetchedAt, fiveHour: { percent, resetsAt, expired } | null, sevenDay: { … } | null, source }
+// or { status: "unavailable", reason, source }
+```
+
+A window with `expired: true` has already reset: its `percent` is old and the real one is unknown. pinux never fills the gap with
+an estimate.
+
+`activity(id)` gives the sessions and the last activity of the account's folder. `tokenUsage(id)` gives the tokens per model
+(`input`, `output`, `cacheRead`, `cacheWrite`) that pinux recorded, turn by turn.
+
+## Health
+
+`health(id)` says whether the account is signed in, who it is, and what is wrong with it:
+
+| Problem | Meaning |
+| --- | --- |
+| `no-directory` | The folder does not exist |
+| `no-login` | The CLI is not signed in there |
+| `not-writable` | pinux cannot write in the folder |
+| `duplicate-identity` | Another registered account is the same subscription |
+
+## Security
+
+- No tokens are read, stored, copied or sent. Only the visible identity (email, organization, plan) is read.
+- `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY` and `CODEX_API_KEY` are removed from
+  every child environment, so a CLI never bills an API key by accident.
+- A sentinel test plants fake credentials in every file and variable and checks they never appear in any output, event or state
+  file.
+
+## A complete program
+
+Lists your accounts and what is on this machine. Run it with `node examples/01-list-accounts.ts`; it runs in CI.
+
+```ts examples/01-list-accounts.ts expandable
+// List your accounts and what is on this machine. Run: node examples/01-list-accounts.ts
+import { AccountsPort, accountsModule } from "@pinux/accounts";
+import { claudeCode } from "@pinux/claude-code";
+import { codex } from "@pinux/codex";
+import { Harness } from "@pinux/harness";
+
+const harness = await Harness.create({
+  modules: [accountsModule()],
+  plugs: [claudeCode(), codex()],
+});
+const accounts = harness.get(AccountsPort);
+
+for (const account of await accounts.list()) {
+  const health = await accounts.health(account.id);
+  const usage = await accounts.usage(account.id);
+  const five =
+    usage.status === "ok" && usage.fiveHour
+      ? `${String(Math.round(usage.fiveHour.percent))}% of 5 h`
+      : "usage unknown";
+  console.log(`${account.id}: ${health.loggedIn ? "signed in" : "signed out"}, ${five}`);
+}
+
+for (const found of await accounts.discover()) {
+  console.log(
+    `Not registered yet: ${found.provider} ${found.configDir} (${found.loggedIn ? "signed in" : "signed out"})`,
+  );
+}
+await harness.stop();
+```
+
+## Next
+
+<Columns cols={2}>
+  <Card title="The pool" icon="shuffle" href="/accounts/pool">
+    How pinux picks the account for each session, and when it sets one aside.
+  </Card>
+  <Card title="Reference" icon="book" href="/reference/accounts">
+    Every method, event and error of `@pinux/accounts`.
+  </Card>
+</Columns>

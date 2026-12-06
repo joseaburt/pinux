@@ -1,0 +1,49 @@
+---
+title: "@pinux/testkit"
+sidebarTitle: "testkit"
+description: "The contract suites every Plug passes, fake CLIs, and a pass-through Confinement for tests."
+icon: "flask-conical"
+---
+
+<Note>
+  `@pinux/testkit` is **private** for now: it lives in the repository and is not published to npm. Use it from a clone or a fork.
+</Note>
+
+The contract suites are what make providers interchangeable: Claude Code and Codex pass the same battery, and so must yours.
+They run with [Vitest](https://vitest.dev/).
+
+## Contract suites
+
+| Suite | Port | Package of the Port |
+| --- | --- | --- |
+| `accountProviderContract` | `AccountProviderPort` | `@pinux/accounts` |
+| `usageReaderContract` | `UsageReaderPort` | `@pinux/accounts` |
+| `agentRuntimeContract` | `AgentRuntimePort` | `@pinux/agents` |
+| `sessionMoverContract` | `SessionMoverPort` | `@pinux/agents` |
+| `confinementContract` | `ConfinementPort` | `@pinux/universe` |
+
+```ts
+import { accountProviderContract } from "@pinux/testkit";
+
+accountProviderContract("my-provider", async () => ({
+  provider: myAccountProvider,
+  loggedInDir, loggedOutDir, unrelatedDir, missingDir, // temporary folders with fake data
+  discoverable: [loggedInDir, loggedOutDir],
+  configEnvVar: "MY_CLI_HOME",
+  sentinel: "SENTINEL-never-leaks", // planted in every credential file: it must never come out
+}));
+```
+
+`confinementContract` is a battery of real attacks on real processes: reading and writing outside, secrets, the project's own
+limits, links, a path swapped while it is opened, shells and grandchildren, a host that is not allowed, a direct connection that
+skips the proxy, a name lookup, odd arguments. A Plug that confines nothing fails most of it.
+
+## Fakes
+
+| Export | What it is |
+| --- | --- |
+| `FakeCli` | A fake `claude` or `codex` in a temporary folder: it plays the turns you script and logs how it was called. **No test ever calls a real model** |
+| `FAKE_CLAUDE_BIN` · `FAKE_CODEX_BIN` | The programs to put on the `PATH` in place of the real ones |
+| `passThroughConfinement` · `passThroughConfinementPlug` | A `Confinement` that encloses nothing and says so, for tests that are not about the boundary. Never use it where the boundary matters |
+
+See [Writing a Plug](/providers/writing-a-plug) for the whole path.

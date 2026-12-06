@@ -1,0 +1,67 @@
+---
+title: "@pinux/accounts"
+sidebarTitle: "accounts"
+description: "Every method, Port, event and error of the Accounts module."
+icon: "users"
+---
+
+```bash
+npm install @pinux/harness @pinux/accounts
+```
+
+Guides: [Accounts](/accounts/overview) · [The pool](/accounts/pool).
+
+## `AccountsPort`
+
+| Method | Behavior |
+| --- | --- |
+| `add({ provider, label, configDir? })` | With a folder: validates it belongs to the provider. Without: creates `<home>/accounts/<id>` (`0700`) and returns the login command |
+| `remove(id)` | Unregisters. **Never deletes the folder** |
+| `list()` / `get(id)` | Accounts in preference order |
+| `enable(id)` / `disable(id)` / `reorder(id, position)` | Change availability and order (1-based) |
+| `health(id)` | Signed in?, identity, problems (`no-directory`, `no-login`, `not-writable`, `duplicate-identity`) |
+| `loginCommand(id)` | Program, arguments and environment to sign in. Run it without a shell |
+| `processEnv(id, base?)` | Clean environment for a child process of that account |
+| `discover()` | Folders that look like accounts and are not registered |
+| `usage(id)` | The 5-hour and 7-day windows as the CLI recorded them (`percent`, `resetsAt`, `expired`) and when (`fetchedAt`). If there is no reading: `{ status: "unavailable", reason }`. **Never estimated** |
+| `activity(id)` | `{ sessions, lastActivityAt }` of the account's folder |
+| `tokenUsage(id)` / `setTokenUsage(id, dict)` / `recordTokenUsage(id, model, delta)` | Tokens per model (`input`, `output`, `cacheRead`, `cacheWrite`). `set` overwrites (reset or import); `record` adds, safely across processes |
+
+## `AccountPoolPort`
+
+| Method | Behavior |
+| --- | --- |
+| `acquire({ provider, pin?, exclude? })` | `{ accountId, provider, env }`, or `null` when no account can take it |
+| `reportLimit(id, { kind, message })` | Sets the account aside until the reset time read from `message` |
+| `reportSuccess(id)` | The account worked: clears its cool-down |
+| `status()` | Per account: `state` (`ready`, `warning`, `cooling`, `paused`, `disabled`, `logged-out`), `until?`, `cooldown?` |
+| `pause(id, until?)` / `resume(id)` | Keep an account for yourself; bring it back now. `resume` returns what it lifted: `{ pause?, cooldown?, auth? }` |
+| `firstAvailableAt(provider)` | The earliest time an account of this provider is usable again, or `null` if one already is (or none will) |
+
+## Out Ports (for Plugs)
+
+| Port | What it is for | Contract suite |
+| --- | --- | --- |
+| `AccountProviderPort` | Where an account lives, who is signed in, how to sign in, the clean environment, discovery | `accountProviderContract` |
+| `UsageReaderPort` | The quota windows and activity the CLI already stores | `usageReaderContract` |
+| `AccountSelectorPort` | The strategy that picks an account. Optional: replaces the default | — |
+
+Helpers for Plug authors: `isDirectory`, `pathExists`, `stripBillingEnv`, `normalizePath`, `slugify`, `detectQuota`,
+`parseResetTime`. See [Writing a Plug](/providers/writing-a-plug).
+
+## Events
+
+| Event | Payload |
+| --- | --- |
+| `accounts.added` | `{ account, provider }` |
+| `accounts.removed` · `accounts.enabled` · `accounts.disabled` | `{ account }` |
+| `accounts.reordered` | `{ order }` |
+| `accounts.cooldown.started` | `{ account, kind: "limit" \| "account" \| "auth", until }` |
+| `accounts.cooldown.ended` · `accounts.resumed` | `{ account }` |
+| `accounts.paused` | `{ account, until }` |
+| `accounts.tokens.recorded` | `{ account, model }` |
+
+## Errors
+
+`AccountsError`, with a stable `code`: `ACCOUNT_NOT_FOUND`, `ACCOUNT_DUPLICATE`, `ACCOUNT_DIR_DUPLICATE`, `INVALID_LABEL`,
+`INVALID_CONFIG_DIR`, `INVALID_POSITION`, `UNKNOWN_PROVIDER`, `DUPLICATE_PROVIDER`, `INVALID_TOKEN_USAGE`.

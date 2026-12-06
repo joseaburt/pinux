@@ -1,0 +1,73 @@
+---
+title: "pinux"
+sidebarTitle: "Overview"
+description: "A local harness for Claude Code, Codex or any agent: your accounts, their sessions and what they may touch."
+icon: "house"
+---
+
+pinux runs **around** a CLI agent while it works on your machine. It does not replace Claude Code or Codex: it decides which of
+your accounts it runs on, keeps its session going when that account hits a limit, and sets the folders and hosts it may reach.
+
+<Note>
+  **Status: pre-1.0 (`0.x`).** Expect breaking changes until `1.0`. Node.js 22+, macOS and Linux. Windows is not supported.
+</Note>
+
+## What you get
+
+<Columns cols={3}>
+  <Card title="Accounts" icon="users" href="/accounts/overview">
+    Register, order and pause your Claude Code and Codex subscriptions. See the 5 h and 7 d windows as each CLI recorded them.
+  </Card>
+  <Card title="Sessions with relay" icon="repeat" href="/agents/relay">
+    When an account runs out, the same conversation continues on another one. A tool that may have run is never repeated.
+  </Card>
+  <Card title="Universe" icon="shield" href="/universe/overview">
+    The agent sees the folder you start it in and calls only its provider. The operating system enforces it.
+  </Card>
+</Columns>
+
+## Try it
+
+<Columns cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install the `pinux` command, register an account and chat, in under 5 minutes.
+  </Card>
+  <Card title="Concepts" icon="lightbulb" href="/concepts">
+    Harness, modules, Ports and Plugs: the vocabulary behind every package.
+  </Card>
+</Columns>
+
+## How it fits
+
+```mermaid
+flowchart LR
+  P["Your product<br/>or the pinux CLI"] --> H["Harness + modules"]
+  H --> V["Providers<br/>Claude Code · Codex"]
+```
+
+*The harness is the core; products are built on it; providers plug in below.*
+
+## Packages
+
+| Package | What it does |
+| --- | --- |
+| [`@pinux/harness`](/reference/harness) | The core: container, modules, Ports and Plugs, typed events, stable errors, safe state |
+| [`@pinux/accounts`](/reference/accounts) | Register, order and pause accounts; usage windows and tokens per model; the pool that distributes work |
+| [`@pinux/agents`](/reference/agents) | Sessions turn by turn with a CLI agent, on the account the pool picks, with the relay |
+| [`@pinux/universe`](/reference/universe) | The universe of a session: folders, zones, allowed hosts, protected paths |
+| [`@pinux/universe-srt`](/reference/universe-srt) | The Plug that makes the operating system enforce it, with Sandbox Runtime |
+| [`@pinux/claude-code`](/providers/claude-code) | The Claude Code Plug |
+| [`@pinux/codex`](/providers/codex) | The Codex Plug |
+| [`@pinux/cli`](/reference/cli) | The `pinux` command |
+
+## Principles
+
+- **Hexagonal by design.** Ports and adapters, so every piece can be plugged in or out.
+- **Tested, not trusted.** Unit, integration and e2e tests, contract suites per Port, evals for anything non-deterministic. Tests never call a real model.
+- **Safe by default.** No credentials are read, stored or copied; a test plants fake ones and checks they never leak.
+- **Incremental value.** [SemVer](https://semver.org/) releases; each one ships something usable.
+
+<Warning>
+  Subscriptions are for **your own accounts, on your own machine**. A product that serves other people uses API keys. Read
+  [Responsible use](/responsible-use).
+</Warning>

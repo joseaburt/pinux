@@ -1,0 +1,164 @@
+---
+title: "Universe"
+description: "The folders an agent may see and touch, and the hosts it may call. The operating system enforces it."
+icon: "shield"
+---
+
+`pinux` runs a CLI agent with **your** permissions. Without a limit, an agent that goes wrong, or one that obeys a text hidden in a
+file it reads, can read your keys, write anywhere you can and send data out. The **universe** is that limit.
+
+<Warning>
+  This is a seat belt, not a vault. Read [what it does not stop](/universe/security-model#what-it-does-not-stop) before relying on it.
+</Warning>
+
+## The default
+
+With nothing else, the universe is **the folder you start in**, read and write, and the network leads **only to the provider of
+the CLI** (`api.anthropic.com`, `chatgpt.com`…). Secrets stay closed even if you open your home, and if the system cannot enforce
+the boundary, pinux **refuses to start** and says what to install.
+
+```text
+$ pinux chat
+universe: ~/proj (read-write) · 0 zones · network: provider only
+> read my ssh key
+blocked: read ~/.ssh/id_rsa
+blocked: network example.com:443 — allow it with --allow-domain example.com
+```
+
+## Two layers
+
+```mermaid
+flowchart LR
+  P[You, or your code] --> U[Universe: the rules]
+  U --> C[Check in the harness]
+  U --> O[Operating system around the CLI process]
+  O --> A[CLI agent and everything it starts]
+```
+
+*What it shows: the rules are checked in two places. Only the second one is a guarantee.*
+
+<Columns cols={2}>
+  <Card title="@pinux/universe" icon="list-checks" href="/reference/universe">
+    Decides and explains: "is this path allowed, and why?", with clear errors before anything runs. **It stops nothing.**
+  </Card>
+  <Card title="@pinux/universe-srt" icon="lock" href="/reference/universe-srt">
+    The operating system encloses the whole CLI process (Seatbelt on macOS, bubblewrap on Linux). This is the guarantee.
+  </Card>
+</Columns>
+
+## Vocabulary
+
+| Term | Meaning |
+| --- | --- |
+| **Universe** | The folder an agent works in. Outside it, nothing exists for the agent. It can be `~` if you choose |
+| **Zone** | A folder with its own level: `none` (invisible), `read` or `read-write`. The most specific zone wins; the root counts as one |
+| **Protected path** | A path no zone can open: secrets (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.config/gcloud`, `~/.pinux`), shell and Git startup files (readable, never writable) and, inside every writable folder, the project's own limits (`.pinux`, `.git/hooks`, `.git/config`), editor and CLI configuration |
+| **Allowed domains** | `example.com` or `*.example.com` (subdomains only). No IP addresses and no bare `*` |
+
+## Open more, on purpose
+
+<Tabs>
+  <Tab title="CLI">
+    ```bash
+    pinux chat --zone ../shared:read                  # one more folder (repeat it)
+    pinux chat --allow-domain registry.npmjs.org      # one more host, or *.domain for its subdomains
+    ```
+  </Tab>
+  <Tab title="TypeScript">
+    ```ts
+    const session = await harness.get(AgentsPort).open({
+      provider: "claude-code",
+      cwd: process.cwd(),
+      universe: { zones: [{ path: "../shared", level: "read" }], origin: "option" },
+    });
+    ```
+  </Tab>
+  <Tab title="Project file">
+    A `.pinux/universe.json` in the folder does the same for a project, but it can only **narrow** it. See
+    [The project file](/universe/project-file).
+  </Tab>
+</Tabs>
+
+pinux warns when the project file adds domains and when you allow a host where anyone can host content (`github.com`,
+`*.vercel.app`…): data can leave to any account on it.
+
+## Check a path from your code
+
+```ts
+import { Harness } from "@pinux/harness";
+import { nodeUniverse, universeModule, UniversesPort } from "@pinux/universe";
+
+const harness = await Harness.create({ modules: [universeModule()], plugs: [await nodeUniverse()] });
+const universes = harness.get(UniversesPort);
+
+const universe = await universes.resolve({ cwd: process.cwd(), providerDomains: ["api.anthropic.com"] });
+
+await universes.check(universe, "src/index.ts", "write");
+// { allowed: true, rule: "universe", reason: "the universe allows write", path: "/…/src/index.ts" }
+await universes.check(universe, "~/.ssh/id_rsa", "read");
+// { allowed: false, rule: "protected-path", reason: "protected: it holds credentials and secrets", … }
+```
+
+`check` resolves the **real** path first, so `..`, `~`, absolute paths and symbolic links cannot fool it. It cannot prevent a
+race between the check and the use: that is why the operating system, not this check, is the guarantee.
+
+## A complete program
+
+An agent inside its universe: the folder it works in, one more folder it may only read, and one host it may call. Run it with `node examples/04-universe.ts --account ~/.claude-one --zone ../shared:read`; it runs in CI.
+
+```ts examples/04-universe.ts expandable
+// An agent inside its universe: the folder it works in, one more folder it may only read, and one host it may call.
+// Run: node examples/04-universe.ts --account ~/.claude-one [--zone ../shared:read] [--zone <path>:<level>…]
+import { parseArgs } from "node:util";
+import { AccountsPort, accountsModule } from "@pinux/accounts";
+import { AgentsPort, agentsModule } from "@pinux/agents";
+import { claudeCode } from "@pinux/claude-code";
+import { Harness } from "@pinux/harness";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
+
+const { values } = parseArgs({
+  options: { account: { type: "string" }, zone: { type: "string", multiple: true } },
+});
+if (!values.account)
+  throw new Error("Usage: node examples/04-universe.ts --account <account folder>");
+const zones = (values.zone ?? []).map((text) => {
+  const at = text.lastIndexOf(":");
+  return { path: text.slice(0, at), level: text.slice(at + 1) as "read" | "read-write" };
+});
+
+const harness = await Harness.create({
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  // `universeSrt()` makes the operating system enforce the universe. Without it, `open` refuses to start.
+  plugs: [claudeCode(), await nodeUniverse(), universeSrt()],
+});
+await harness
+  .get(AccountsPort)
+  .add({ provider: "claude-code", label: "me", configDir: values.account });
+
+const session = await harness.get(AgentsPort).open({
+  provider: "claude-code",
+  cwd: process.cwd(), // the universe: read and write here, nowhere else
+  model: "haiku",
+  universe: { zones, allowDomains: ["registry.npmjs.org"], origin: "option" },
+});
+
+for await (const event of session.send("Reply with one word: hello")) {
+  if (event.type === "universe.ready") {
+    console.log(
+      `universe: ${event.universe.root} · ${String(event.universe.zones.length)} zone(s)`,
+    );
+    console.log(`network: ${event.universe.allowedDomains.map((d) => d.pattern).join(", ")}`);
+  }
+  // What the boundary stopped. The turn goes on: the tool that tried just failed.
+  if (event.type === "universe.violation") console.log(`blocked: ${event.kind} ${event.target}`);
+  if (event.type === "text.completed") console.log(event.text);
+}
+await harness.stop();
+```
+
+## Running with no boundary
+
+`--dangerously-skip-universe --reason "…"` (or `universe: { unrestricted: { reason } }` in code) runs the agent with everything
+you can reach. It needs a reason, emits `universe.disabled`, and says so in red on every turn. It is never the default. Use it
+only inside something already isolated (a disposable container or virtual machine).

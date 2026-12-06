@@ -1,0 +1,76 @@
+---
+title: "@pinux/agents"
+sidebarTitle: "agents"
+description: "Every method, Port, event and error of the Agents module."
+icon: "message-square"
+---
+
+```bash
+npm install @pinux/harness @pinux/accounts @pinux/agents
+```
+
+Guides: [Sessions](/agents/sessions) · [The relay](/agents/relay).
+
+## `AgentsPort`
+
+| Method | Behavior |
+| --- | --- |
+| `open(options)` | A new `Session`. Options below |
+| `resume(ref, options?)` | Picks a session up again from its `SessionRef`. Options default to what was remembered for it |
+| `list()` | Remembered sessions (id, account, folder, title), newest first |
+
+### `open` options
+
+<ResponseField name="provider" type="string" required>`claude-code`, `codex`, or the id of your own Plug.</ResponseField>
+<ResponseField name="cwd" type="string" required>The working folder. By default, also the universe.</ResponseField>
+<ResponseField name="model" type="string">Model name as the CLI takes it (`haiku`, `gpt-5`…). Default: the CLI's own.</ResponseField>
+<ResponseField name="effort" type="string">Reasoning effort as the CLI takes it.</ResponseField>
+<ResponseField name="permissionMode" type={'"plan" | "acceptEdits" | "bypassPermissions"'}>Passed on to the CLI as it is.</ResponseField>
+<ResponseField name="systemPrompt" type="string">Added to the CLI's system prompt on the first turn (Claude Code only).</ResponseField>
+<ResponseField name="accountId" type="string">Use this account. Without it the pool picks one. A pinned account is never replaced.</ResponseField>
+<ResponseField name="universe" type="UniverseOptions">What the agent may see, touch and call. Remembered with the session and kept when it moves to another account. `{ unrestricted: { reason } }` runs with no boundary, on purpose.</ResponseField>
+
+## `Session` and `Turn`
+
+| | |
+| --- | --- |
+| `session.send(text, { signal? })` | A `Turn`. Iterate it for `AgentEvent`s, or `await turn.result` (never rejects) |
+| `session.ref` | `{ provider, accountId, sessionId, started }`, serializable. `sessionId` is `null` until the first turn of a Codex session |
+| `turn.result` | `{ ok, text, usage, durationMs, accountId, failure?, violations? }`. A failed turn has `ok: false` and `failure: { kind, message, resetsAt?, earliestResetAt?, pendingPrompt? }` |
+
+## `AgentEvent`
+
+| `type` | Fields |
+| --- | --- |
+| `turn.started` | `accountId`, `sessionId` |
+| `text.delta` · `text.completed` | `text` |
+| `tool.started` | `id`, `name`, `input` |
+| `tool.completed` | `id`, `name`, `output`, `isError` |
+| `usage` | `model`, `tokens` (this turn, never the session total) |
+| `account.relayed` | `from`, `to`, `reason`, `continuity` |
+| `universe.ready` | `universe` |
+| `universe.violation` | What the boundary stopped |
+| `turn.completed` | `text`, `durationMs` |
+| `turn.failed` | `kind`, `message`, … |
+
+Every event carries `at` (ISO time).
+
+## Out Ports (for Plugs)
+
+| Port | What it is for | Contract suite |
+| --- | --- | --- |
+| `AgentRuntimePort` | Run one turn with the CLI (`runTurn` yields normalized events and ends with `done`) and classify its failures (`classify`) | `agentRuntimeContract` |
+| `SessionMoverPort` | Carry a session between account folders (`has`, `move`). Needed for the relay | `sessionMoverContract` |
+
+Helpers for Plug authors: `spawnLines`, `findExecutable`, `createFailureClassifier`, `transferSession` (the copy, advance, nothing
+to do or fork rules). See [Writing a Plug](/providers/writing-a-plug).
+
+## Events on the harness bus
+
+`agents.session.opened`, `agents.turn.started`, `agents.turn.completed`, `agents.turn.failed`, `agents.account.relayed`. They
+carry the provider, the account and the session id, **never the text**.
+
+## Errors
+
+`AgentsError`, with a stable `code`: `NO_ACCOUNT_AVAILABLE`, `UNKNOWN_PROVIDER`, `SESSION_NOT_FOUND`, `INVALID_SESSION_REF`,
+`DUPLICATE_RUNTIME`.

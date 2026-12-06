@@ -1,0 +1,166 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "aspen",
+  "name": "pinux",
+  "description": "A local harness for Claude Code, Codex or any agent: your accounts, their sessions and what they may touch.",
+  "colors": {
+    "primary": "#FF833B",
+    "light": "#FF833B",
+    "dark": "#E8641A"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "/"
+  },
+  "favicon": "/favicon.svg",
+  "icons": {
+    "library": "lucide"
+  },
+  "fonts": {
+    "heading": {
+      "family": "Space Grotesk",
+      "weight": 700
+    },
+    "body": {
+      "family": "Inter",
+      "weight": 400
+    }
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#17171D"
+    }
+  },
+  "appearance": {
+    "default": "dark"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": {
+      "theme": {
+        "light": "github-light",
+        "dark": "github-dark"
+      }
+    }
+  },
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude", "cursor", "vscode"]
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/joseaburt/pinux"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["index", "quickstart", "concepts", "responsible-use"]
+          },
+          {
+            "group": "Accounts",
+            "pages": ["accounts/overview", "accounts/pool"]
+          },
+          {
+            "group": "Agents",
+            "pages": ["agents/sessions", "agents/relay"]
+          },
+          {
+            "group": "Universe",
+            "pages": ["universe/overview", "universe/project-file", "universe/security-model"]
+          },
+          {
+            "group": "Providers",
+            "pages": ["providers/claude-code", "providers/codex", "providers/writing-a-plug"]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "icon": "square-terminal",
+        "groups": [
+          {
+            "group": "Command line",
+            "pages": ["reference/cli"]
+          },
+          {
+            "group": "Packages",
+            "pages": [
+              "reference/harness",
+              "reference/accounts",
+              "reference/agents",
+              "reference/universe",
+              "reference/universe-srt",
+              "reference/testkit"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Project",
+        "icon": "compass",
+        "groups": [
+          {
+            "group": "Design",
+            "pages": ["architecture", "roadmap"]
+          },
+          {
+            "group": "Decisions (ADR)",
+            "pages": [
+              "adr/0001-build-tooling",
+              "adr/0002-dependency-container",
+              "adr/0003-universe-boundary"
+            ]
+          },
+          {
+            "group": "Evals and measurements",
+            "pages": [
+              "evals/relay-continuation-2026-11-28",
+              "evals/relay-cost-2026-11-28",
+              "evals/universe-boundary-2026-11-28",
+              "evals/universe-hostile-2026-11-29"
+            ]
+          },
+          {
+            "group": "Releases",
+            "pages": ["releases/v0.1.0"]
+          }
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "GitHub",
+          "icon": "github",
+          "href": "https://github.com/joseaburt/pinux"
+        },
+        {
+          "anchor": "Changelog",
+          "icon": "history",
+          "href": "https://github.com/joseaburt/pinux/blob/main/CHANGELOG.md"
+        },
+        {
+          "anchor": "Contributing",
+          "icon": "git-pull-request",
+          "href": "https://github.com/joseaburt/pinux/blob/main/CONTRIBUTING.md"
+        }
+      ]
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/joseaburt/pinux"
+    }
+  },
+  "seo": {
+    "indexing": "navigable"
+  }
+}

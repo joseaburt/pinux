@@ -1,0 +1,68 @@
+---
+title: "The pool"
+description: "How pinux picks the account for each session, sets one aside after a real limit, and brings it back."
+icon: "shuffle"
+---
+
+The **pool** chooses which account a session works with and keeps score of limits and pauses. `pinux chat` and the
+[Agents](/agents/sessions) module use it for you; you can also use it directly.
+
+```ts
+import { AccountPoolPort } from "@pinux/accounts";
+
+const pool = harness.get(AccountPoolPort);
+const lease = await pool.acquire({ provider: "claude-code" }); // { accountId, provider, env } or null
+// run the CLI with lease.env … and tell the pool what happened:
+await pool.reportLimit(lease.accountId, { kind: "limit", message: cliErrorText });
+await pool.status(); // [{ id, state: "ready" | "warning" | "cooling" | "paused" | "disabled" | "logged-out", until?, cooldown?, … }]
+await pool.pause("claude-code-work", new Date("2026-11-28T18:00")); // keep one for yourself
+await pool.resume("claude-code-work"); // back now: { pause?, cooldown?, auth? } tells what was lifted
+```
+
+## How it chooses
+
+- **Round-robin, least recently used first.** `lastUsedAt` is written when an account is chosen, inside the state lock, so two
+  simultaneous calls (even from two processes) get different accounts.
+- **Above 75 % of a window goes to the end of the queue.** It is never skipped for a percentage, only after a real limit.
+- `pin` always means that account (never replaced); `exclude` lists accounts to avoid.
+- The strategy is a Port (`AccountSelectorPort`): add a Plug to replace the default.
+
+## When an account is set aside
+
+```mermaid
+flowchart LR
+  R[ready] -- "real limit message" --> C[cooling]
+  C -- "reset time reached" --> R
+  R -- "pause" --> P[paused]
+  P -- "resume" --> R
+  C -- "resume" --> R
+```
+
+*What it shows: an account only leaves the queue after a real limit or a pause, and comes back by itself or with `resume`.*
+
+- **Cool-down until the reset time read from the CLI's message** (`detectQuota`, `parseResetTime`: formats seen in claude
+  2.1.318 and codex 0.166.0).
+- Without a readable time: 30 min for a limit, 6 h for a billing problem, 30 min for a signed-out account. The account comes back
+  by itself.
+- A `cooling` status says why in `cooldown: { kind: "limit" | "account", message? }` (`account` = unusable subscription, billing).
+- **`resume` brings an account back now**: it lifts its pause, its cool-down and its signed-out hold (for example after paying an
+  overdue bill). An account that is still unusable fails again and is set aside again.
+- **Removing an account forgets its pool state and its tokens**, and a new account always starts clean, so a reused id never
+  inherits a cool-down.
+
+From the terminal:
+
+```bash
+pinux accounts pause claude-code-work --until 18:00   # keep it for yourself; sessions on it move to another
+pinux accounts resume claude-code-work                # back now, and says what it lifted
+```
+
+## Events
+
+`accounts.cooldown.started`, `accounts.cooldown.ended`, `accounts.paused`, `accounts.resumed`.
+
+```ts
+harness.events.on("accounts.cooldown.started", ({ account, until }) => {
+  console.log(`${account} rests until ${until}`);
+});
+```

@@ -1,0 +1,153 @@
+---
+title: "The relay"
+description: "When an account runs out mid-task, the same conversation continues on another account of the same provider."
+icon: "repeat"
+---
+
+When the account of a session reaches its limit, is paused, is cooling down or is signed out **before** the turn, the next turn
+continues **the same conversation** on another account of the same provider. No `/login`, and no repeated tool.
+
+```ts
+for await (const e of session.send("Keep going with the report")) {
+  if (e.type === "account.relayed") console.log(`Switched account: ${e.from} → ${e.to} (this turn may be slower and cost more)`);
+}
+```
+
+In the terminal, `pinux chat` announces it:
+
+```text
+Switched account: claude-code-work → claude-code-personal. This reply may be slower and use more tokens.
+```
+
+## Step by step
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Agents
+  participant Pool
+  participant A as Account A
+  participant B as Account B
+  You->>Agents: session.send(text)
+  Agents->>A: run the CLI (resume the session)
+  A-->>Agents: "usage limit reached"
+  Agents->>Pool: reportLimit(A), acquire(not A)
+  Pool-->>Agents: B
+  Agents->>B: copy the session (verified, never overwrites)
+  Agents->>B: run the CLI (resume), text or continuation
+  B-->>You: the answer, with account.relayed
+```
+
+<Steps>
+  <Step title="Set the account aside and pick another">
+    The pool sets the account aside (`reportLimit`) and picks another one (`acquire`, excluding the ones already tried).
+  </Step>
+  <Step title="Move the session, never overwrite it">
+    The session is copied to that account, **verified and without ever overwriting history**: copy, advance, nothing to do, or
+    **fork** with a new id when both copies had advanced (`continuity: "forked"`). Only transcripts move, never credentials.
+  </Step>
+  <Step title="Continue without repeating">
+    If the turn failed before saying anything, the **same text** is sent again. If it was cut halfway, a continuation message
+    carries what was already said. **A tool that was started without a result is treated as possibly executed**, and the message
+    asks the agent to check the state before repeating it; one that finished is never repeated.
+  </Step>
+  <Step title="Or give your text back">
+    Without another account (or when the account is pinned with `accountId`) the turn ends with
+    `failure: { kind: "no-account-available", earliestResetAt, pendingPrompt }`: it says when the first account comes back and
+    gives your text back.
+  </Step>
+</Steps>
+
+## Moving a session never overwrites history
+
+```mermaid
+flowchart TB
+  Q{"Is the session<br/>in the destination?"}
+  Q -- no --> C["copy"]
+  Q -- "it is a prefix of the source" --> A["advance"]
+  Q -- "the source is a prefix of it,<br/>or identical" --> N["nothing to do"]
+  Q -- "both advanced" --> F["fork: a new id,<br/>nothing is overwritten"]
+```
+
+## The `account.relayed` event
+
+| Field | Values |
+| --- | --- |
+| `from`, `to` | The account ids |
+| `reason` | `limit`, `billing`, `paused`, `cooldown`, `signed-out`, `disabled` |
+| `continuity` | `session-moved`, `forked`, `fresh-start` |
+
+## Try it with two accounts
+
+Account A is paused after the first turn and the second turn goes on in B. Run it with `node examples/02-chat-with-relay.ts --a ~/.claude-one --b ~/.claude-two`; it runs in CI.
+
+```ts examples/02-chat-with-relay.ts expandable
+// Two accounts, one conversation. Account A is paused after the first turn and the second turn goes on in B.
+// Run: node examples/02-chat-with-relay.ts --a ~/.claude-one --b ~/.claude-two
+// The agent runs inside its universe: this folder. `--zone <path>:<read|read-write>` lets it see one more (repeat it).
+import { parseArgs } from "node:util";
+import { AccountPoolPort, AccountsPort, accountsModule } from "@pinux/accounts";
+import { AgentsPort, agentsModule } from "@pinux/agents";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
+import { claudeCode } from "@pinux/claude-code";
+import { Harness } from "@pinux/harness";
+
+const { values } = parseArgs({
+  options: {
+    a: { type: "string" },
+    b: { type: "string" },
+    zone: { type: "string", multiple: true },
+  },
+});
+const zones = (values.zone ?? []).map((text) => {
+  const at = text.lastIndexOf(":");
+  return { path: text.slice(0, at), level: text.slice(at + 1) as "read" | "read-write" };
+});
+if (!values.a || !values.b)
+  throw new Error(
+    "Usage: node examples/02-chat-with-relay.ts --a <account folder> --b <another account folder>",
+  );
+
+const harness = await Harness.create({
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), await nodeUniverse(), universeSrt()],
+});
+const accounts = harness.get(AccountsPort);
+await accounts.add({ provider: "claude-code", label: "a", configDir: values.a });
+await accounts.add({ provider: "claude-code", label: "b", configDir: values.b });
+
+const session = await harness.get(AgentsPort).open({
+  provider: "claude-code",
+  cwd: process.cwd(),
+  model: "haiku",
+  universe: { zones, origin: "option" },
+});
+console.log(
+  `> Remember the word PINEAPPLE.\n${(await session.send("Remember the word PINEAPPLE. Reply only: ok").result).text}`,
+);
+
+await harness.get(AccountPoolPort).pause(session.ref.accountId); // as if its limit was reached
+
+console.log("> Which word?");
+for await (const event of session.send(
+  "Which word did I ask you to remember? Reply only with that word.",
+)) {
+  if (event.type === "account.relayed")
+    console.log(
+      `(Switched account: ${event.from} → ${event.to}. This reply may be slower and use more tokens.)`,
+    );
+  if (event.type === "text.completed") console.log(event.text);
+}
+await harness.stop();
+```
+
+## Limits and cost
+
+- A turn is relayed at most once per account of the provider. Only one process follows a session at a time (a lock in the state
+  store).
+- Only between accounts of the **same provider**. Moving a session from Claude Code to Codex is not supported.
+- **It costs more on the first turn on the new account**, because the CLI rereads the session: 29 301 cache-write tokens against
+  11 763 for a normal turn, about 2.5x, measured with two real accounts. See [the measurement](/evals/relay-cost-2026-11-28).
+- Quality of the continuation (Claude Code, haiku): no repeated side effect 6/6, continues without restarting 5/6. See
+  [the eval](/evals/relay-continuation-2026-11-28).

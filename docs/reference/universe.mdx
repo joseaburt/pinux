@@ -1,0 +1,62 @@
+---
+title: "@pinux/universe"
+sidebarTitle: "universe"
+description: "The Universe module: the model, the project file, the path check, typed errors and events, and the Confinement Port."
+icon: "shield"
+---
+
+```bash
+npm install @pinux/harness @pinux/universe
+```
+
+Guides: [Universe](/universe/overview) · [The project file](/universe/project-file) · [Security model](/universe/security-model).
+
+<Warning>
+  **This package is the first layer, not a sandbox.** It decides and explains; it does not stop a process. The operating system
+  enforces the universe through a `Confinement` Plug such as [`@pinux/universe-srt`](/reference/universe-srt).
+</Warning>
+
+## `UniversesPort`
+
+| Method | Behavior |
+| --- | --- |
+| `resolve(input)` | Builds the universe of a session from the folder, the project file, the options and the defaults |
+| `check(universe, path, access)` | Says whether `path` is allowed for `read` or `write`, and why: `{ allowed, rule, reason, path }`. It looks at the real path, so `..`, `~` and links cannot fool it |
+| `assert(universe, path, access)` | Like `check`, but throws `UNIVERSE_ESCAPE` when the path is not allowed |
+| `report(violation)` | Records something the boundary stopped, as a `universe.violation` event |
+
+`nodeUniverse()` returns the Plugs for Node (the file system lookups and the project file). Add it with `universeModule()`.
+
+## What `check` does and does not do
+
+- It resolves the **real** path first. A link that points nowhere yet is followed to its target, because writing to it would create
+  that file.
+- It treats Unicode spellings of one name as one name, and ignores case where the file system does.
+- It refuses to **write** a file that has more than one name (a hard link): it cannot tell where the write would land.
+- It cannot prevent a race between the check and the use (a path swapped for a link in between). That is why the operating
+  system, not this check, is the guarantee.
+
+## Ports
+
+| Port | Kind | What it is for |
+| --- | --- | --- |
+| `UniversesPort` | In | The module, above |
+| `PathResolverPort` | Out | The file system lookups |
+| `UniverseSourcePort` | Out | The project's universe file |
+| `ConfinementPort` | Out | Makes the operating system enforce a universe on a process. Contract suite: `confinementContract` |
+
+## Errors
+
+`UniverseError`, with a stable `code`:
+
+| Code | When |
+| --- | --- |
+| `UNIVERSE_CONFIG_INVALID` | A file, option or domain cannot be used. `details` has the `file` and `field` |
+| `UNIVERSE_ESCAPE` | `Universes.assert` found a path that is not allowed |
+| `CONFINEMENT_UNAVAILABLE` | This system cannot enforce a boundary (used by `Confinement` Plugs) |
+
+## Events
+
+`universe.resolved`, `universe.violation` (`Universes.report` emits it) and `universe.disabled` (`{ reason }`).
+
+Windows is not supported.

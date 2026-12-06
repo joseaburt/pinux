@@ -1,0 +1,30 @@
+---
+title: "Roadmap"
+description: "What each release ships, and what is planned. Each version delivers something usable."
+icon: "map"
+---
+
+pinux follows [SemVer](https://semver.org/) and stays on `0.x` until the public API is stable. Each release ships something you
+can use and demonstrate.
+
+| Module | What it does | Release |
+| --- | --- | --- |
+| **Core** (`Harness`) | Container, module contract, Ports and Plugs, events, configuration and errors | `0.1.0` |
+| **Accounts** | Add and remove accounts, usage, tokens per model, the pool and the relay. Claude Code and Codex subscriptions | `0.1.0` |
+| **Agents** (minimal) | Sessions turn by turn with a CLI agent (Claude Code, Codex), which already creates its own subagents | `0.1.0` |
+| TypeScript API + CLI | Everything above, from code and from the terminal | `0.1.0` |
+| **Universe** | The universe folder, zones with access levels and allowed hosts, enforced by the operating system | `0.2.0` |
+| **Memory** | Short and long term, working, semantic, episodic and procedural memory, local or in the cloud | `0.3.0` |
+| **Model Router** | Pick the model for the task so you do not overspend, with the last word for you | to be decided |
+| **Agents** (full) + API-key Plugs | An API to create agents and subagents with API keys: a Claude Agent SDK Plug and a deepagents Plug (any provider, OpenRouter too), installed on demand | to be decided |
+| **Skills** and **MCP** | A standard API to manage skills (the open `SKILL.md` format) and MCP servers | to be decided |
+| REST + SDK | Use the harness from a frontend | to be decided |
+
+## Not supported
+
+- Moving a session from one provider to another (Claude Code to Codex, or back).
+- Windows.
+
+The full plan, in Spanish, lives in the
+[specs](https://github.com/joseaburt/pinux/tree/main/specs/base-harness-nucleo-del-framework). Ideas and bugs go to
+[GitHub issues](https://github.com/joseaburt/pinux/issues).

@@ -1,0 +1,111 @@
+---
+title: "Quickstart"
+description: "Register an account and talk to an agent that keeps going when the account runs out. Under 5 minutes."
+icon: "rocket"
+---
+
+## Before you start
+
+- Node.js 22 or later, on macOS or Linux.
+- The `claude` CLI (and/or `codex`) installed and **already signed in**. pinux never signs in for you and never reads a token.
+- On Linux, the packages the universe needs: see [Requirements](/reference/universe-srt#requirements).
+
+## From the terminal
+
+<Steps>
+  <Step title="Install the command">
+    ```bash
+    npm install -g @pinux/cli
+    ```
+  </Step>
+  <Step title="Find the accounts on this machine">
+    ```bash
+    pinux accounts discover
+    ```
+
+    It lists the account folders that are not registered yet, with the command to add each.
+  </Step>
+  <Step title="Register one">
+    ```bash
+    pinux accounts add claude-code work --dir ~/.claude
+    ```
+
+    Without `--dir`, pinux creates a new folder and opens the CLI's own sign-in.
+  </Step>
+  <Step title="Check the state and the usage">
+    ```bash
+    pinux accounts
+    ```
+
+    State, usage of the 5 h and 7 d windows (and when each resets), age of the data and sessions.
+  </Step>
+  <Step title="Talk to it">
+    ```bash
+    pinux chat --model haiku
+    ```
+  </Step>
+</Steps>
+
+With a second account, the conversation continues there by itself when the first one reaches its limit:
+
+```text
+$ pinux accounts add claude-code personal --dir ~/.claude-personal
+$ pinux chat
+> Remember the word PINEAPPLE
+ok
+Switched account: claude-code-work → claude-code-personal. This reply may be slower and use more tokens.
+> Which word?
+PINEAPPLE
+```
+
+The agent runs **inside a universe**: the folder you start in, with the network open only to its provider. pinux says what the
+boundary stops:
+
+```text
+universe: ~/proj (read-write) · 0 zones · network: provider only
+blocked: read ~/.ssh/id_rsa
+blocked: network example.com:443 — allow it with --allow-domain example.com
+```
+
+Open one more folder with `--zone ../shared:read`, or a host with `--allow-domain registry.npmjs.org`. Read the
+[security model](/universe/security-model) first: it says what this does **not** stop.
+
+## From TypeScript
+
+The same, as a library. Install the packages you need:
+
+```bash
+npm install @pinux/harness @pinux/accounts @pinux/agents @pinux/claude-code @pinux/universe @pinux/universe-srt
+```
+
+```ts
+import { Harness } from "@pinux/harness";
+import { accountsModule } from "@pinux/accounts";
+import { agentsModule, AgentsPort } from "@pinux/agents";
+import { claudeCode } from "@pinux/claude-code";
+import { nodeUniverse, universeModule } from "@pinux/universe";
+import { universeSrt } from "@pinux/universe-srt";
+
+const harness = await Harness.create({
+  modules: [accountsModule(), universeModule(), agentsModule()],
+  plugs: [claudeCode(), await nodeUniverse(), universeSrt()],
+});
+const session = await harness.get(AgentsPort).open({ provider: "claude-code", cwd: process.cwd(), model: "haiku" });
+for await (const event of session.send("Reply with one word: hello")) {
+  if (event.type === "text.delta") process.stdout.write(event.text);
+}
+await harness.stop();
+```
+
+More runnable programs, run in CI, are in [`examples/`](https://github.com/joseaburt/pinux/tree/main/examples).
+
+## Next
+
+<Columns cols={2}>
+  <Card title="Accounts" icon="users" href="/accounts/overview">
+    Order, pause and inspect your accounts.
+  </Card>
+  <Card title="The relay" icon="repeat" href="/agents/relay">
+    What happens, step by step, when an account runs out mid-task.
+  </Card>
+</Columns>

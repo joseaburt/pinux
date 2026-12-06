@@ -1,0 +1,114 @@
+---
+title: "@pinux/harness"
+sidebarTitle: "harness"
+description: "The core: a container that wires modules to Plugs through typed Ports, with typed events, stable errors and a safe state store."
+icon: "box"
+---
+
+The core does nothing on its own; other packages (`@pinux/accounts`, `@pinux/agents`…) are modules built on it.
+
+```bash
+npm install @pinux/harness
+```
+
+## A module, a Plug and a harness
+
+```ts examples/00-hello-module.ts
+// A module, a Plug and a Harness in about 25 lines.
+// Run it with: node examples/00-hello-module.ts (after `pnpm build`).
+import { Harness, bind, defineModule, definePlug, inPort, one, outPort } from "@pinux/harness";
+
+interface Greeter {
+  greet(name: string): string;
+}
+interface Voice {
+  say(text: string): string;
+}
+
+const GreeterPort = inPort<Greeter>("hello.Greeter"); // what the module offers
+const VoicePort = outPort<Voice>("hello.Voice"); // what the module needs
+
+const HelloModule = defineModule({
+  name: "hello",
+  requires: [one(VoicePort)],
+  provides: [GreeterPort],
+  setup: (ctx) => ({
+    provides: [bind(GreeterPort, { greet: (name) => ctx.plug(VoicePort).say(`Hello, ${name}!`) })],
+  }),
+});
+
+const loud = definePlug({
+  name: "loud",
+  provides: [bind(VoicePort, { say: (t) => t.toUpperCase() })],
+});
+
+const harness = await Harness.create({ modules: [HelloModule], plugs: [loud] });
+console.log(harness.get(GreeterPort).greet("Ada"));
+await harness.stop();
+```
+
+It prints `HELLO, ADA!`. Forget the Plug and `Harness.create` fails before anything starts:
+
+```text
+Module "hello" needs a plug for port "hello.Voice". Add one to Harness.create({ plugs: [...] }).
+```
+
+## Glossary
+
+| Name | What it is |
+| --- | --- |
+| `Harness` | The container. `Harness.create({ modules, plugs, home? })` validates, builds and starts; `get(port)` returns an implementation; `stop()` shuts down in reverse order |
+| `Module` | A functionality with its Ports (`defineModule`). Declares `provides`, `requires`, `dependsOn`, and a `setup` that may return `start` / `stop` |
+| `Port` | A typed contract identified by name. `inPort` = what a module offers; `outPort` = what it needs from outside |
+| `Plug` | An implementation of out Ports (`definePlug`): a provider, a store… |
+| `Requirement` | How many Plugs a module needs for an out Port: `one`, `many` or `optional` |
+| `EventBus` | `harness.events`: `on`, `off`, `onAny("accounts.*")`, `stream()`, `emit`. Payload strings are masked for secrets |
+| `EventMap` | Interface of event names to payloads. Add yours by augmenting it (below) |
+| `StateStore` | Port for persisted state (`read`, `write`, `update`). Default Plug: JSON files in the harness home |
+| `HarnessError` | Every error, with a stable `code` |
+
+## How it starts
+
+```mermaid
+flowchart TB
+  C["Harness.create"] --> V{"Plugs, modules,<br/>cycles OK?"}
+  V -- no --> E["Error with its code<br/>says what to add"]
+  V -- yes --> S["setup in order"] --> R["start in order"] --> U["harness.get(Port)"]
+  U --> X["stop in reverse order"]
+```
+
+*What it shows: everything is checked before anything runs.* Why the container is hand-written:
+[ADR 0002](/adr/0002-dependency-container).
+
+## Typed events
+
+```ts
+declare module "@pinux/harness" {
+  interface EventMap {
+    "accounts.cooldown.started": { account: string; kind: "limit" | "account" | "auth"; until: string };
+  }
+}
+
+harness.events.on("accounts.cooldown.started", ({ account, until }) => { /* typed */ });
+```
+
+## State on disk
+
+The harness keeps its data in `PINUX_HOME`, or `~/.pinux` (the `home` option wins over both).
+
+- Folders are `0700`, files `0600`; writes are atomic and guarded by a lock across processes.
+- Every file is `{ "version": n, "data": … }`. A file that does not match its schema throws `INVALID_STATE` with its path and is
+  **never repaired or overwritten**.
+- The harness never reads or stores credentials.
+
+## Error codes
+
+| Code | When |
+| --- | --- |
+| `DUPLICATE_MODULE` · `DUPLICATE_PLUG` · `DUPLICATE_PORT` | Two of the same name |
+| `MISSING_MODULE` · `MISSING_PLUG` · `AMBIGUOUS_PLUG` · `UNKNOWN_PORT` | Something a module needs is missing, or there is more than one |
+| `MODULE_CYCLE` · `INVALID_MODULE` | The modules cannot be ordered, or one is malformed |
+| `MODULE_START_FAILED` · `MODULE_STOP_FAILED` · `HARNESS_STOPPED` | Lifecycle |
+| `INVALID_STATE` · `STATE_LOCKED` · `INVALID_KEY` | The state store |
+
+Define your own errors by extending `PinuxError` with your own code union.

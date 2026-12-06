@@ -1,0 +1,36 @@
+---
+title: "The project file"
+description: "Narrow the universe of a project and add the hosts it needs with .pinux/universe.json."
+icon: "file-cog"
+---
+
+A project can describe its own universe in `.pinux/universe.json`, in the working folder. pinux does not search parent folders.
+
+```json .pinux/universe.json
+{
+  "version": 1,
+  "level": "read-write",
+  "zones": [
+    { "path": "docs", "level": "read" },
+    { "path": "vendor", "level": "none" }
+  ],
+  "allowedDomains": ["registry.npmjs.org"]
+}
+```
+
+## Rules
+
+- `level` is required when `zones` is not empty. **Unknown fields are errors**, so a typo cannot silently drop a rule.
+- A project file can **narrow** the project folder and **add domains**. It cannot open a folder outside the project or a protected
+  path: a cloned repository must not widen what your agent sees. Only an option or code can do that.
+- The agent cannot edit this file: `.pinux/` is read-only inside every writable folder.
+- `pinux chat` says where each allowed domain comes from, and warns when the project file adds domains.
+
+## Precedence
+
+Options and code, then the project file, then the defaults.
+
+## When the file is wrong
+
+A file that cannot be used fails **when the session opens**, before the first message, with `UNIVERSE_CONFIG_INVALID`. Its
+`details` name the `file` and the `field`. The `pinux` command exits with code `78`.
