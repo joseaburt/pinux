@@ -1,0 +1,9 @@
+# Generated: voice (local Kokoro TTS from SCRIPT.md), audio metadata, renders, and HyperFrames local state
+assets/voice/
+audio_meta.json
+audio_engine_meta.json
+audio_request.json
+renders/
+.hyperframes/
+.media/
+node_modules/

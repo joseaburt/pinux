@@ -14,3 +14,5 @@ base-harness
 website/out
 website/.next
 website/.source
+# HyperFrames video projects: generated compositions, verified by `hyperframes check`
+videos/
