@@ -1,0 +1,7 @@
+[
+  {
+    "cmd": "pnpm docs:dev",
+    "description": "Documentation site (docs/)",
+    "url": { "url": "http://localhost:4310", "integrated-browser": true }
+  }
+]
