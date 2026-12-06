@@ -2,11 +2,11 @@
   "name": "@pinux/website",
   "version": "0.0.0",
   "private": true,
-  "description": "The pinux documentation site (Next.js + Fumadocs). Content lives in ../docs.",
+  "description": "The pinux documentation site, for local use (Next.js + Fumadocs). Content lives in ../docs.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 4310",
     "build": "next build",
     "start": "serve out",
     "typecheck": "next typegen && tsc --noEmit",

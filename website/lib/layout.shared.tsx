@@ -1,17 +1,13 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { basePath, gitConfig } from "./shared";
+import { gitConfig } from "./shared";
 
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: (
         <>
-          <img src={`${basePath}/logo/light.svg`} alt="pinux" className="h-6 w-auto dark:hidden" />
-          <img
-            src={`${basePath}/logo/dark.svg`}
-            alt="pinux"
-            className="hidden h-6 w-auto dark:block"
-          />
+          <img src="/logo/light.svg" alt="pinux" className="h-6 w-auto dark:hidden" />
+          <img src="/logo/dark.svg" alt="pinux" className="hidden h-6 w-auto dark:block" />
         </>
       ),
     },

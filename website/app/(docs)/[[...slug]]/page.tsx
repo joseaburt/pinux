@@ -10,7 +10,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
-import { basePath, gitConfig } from "@/lib/shared";
+import { gitConfig } from "@/lib/shared";
 import { source } from "@/lib/source";
 
 /** The params of this route, written out so lint does not need the types `next typegen` generates. */
@@ -24,7 +24,7 @@ export default async function Page(props: PageParams) {
   if (!page) notFound();
 
   const MDX = page.data.body;
-  const markdownUrl = `${basePath}/llms.mdx${page.url === "/" ? "/index" : page.url}.md`;
+  const markdownUrl = `/llms.mdx${page.url === "/" ? "/index" : page.url}.md`;
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>

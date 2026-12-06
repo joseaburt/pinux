@@ -5,7 +5,6 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const out = join(import.meta.dirname, "..", "out");
-const base = process.env.PAGES_BASE_PATH ?? "";
 
 const files = (await readdir(out, { recursive: true })).filter((file) => file.endsWith(".html"));
 const html = new Map(
@@ -26,12 +25,7 @@ const broken = [];
 for (const [file, text] of html) {
   for (const [, href] of text.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
     if (!href.startsWith("/") || href.startsWith("//")) continue;
-    const [pathWithBase, anchor] = href.split("#");
-    if (!pathWithBase.startsWith(base)) {
-      broken.push(`${file}: ${href} (outside ${base || "/"})`);
-      continue;
-    }
-    const path = pathWithBase.slice(base.length) || "/";
+    const [path = "/", anchor] = href.split("#");
     const found = target(path);
     if (!found) broken.push(`${file}: ${href}`);
     else if (anchor && found.endsWith(".html") && !html.get(found)?.includes(`id="${anchor}"`))
