@@ -24,3 +24,6 @@ yarn-error.log*
 .env*.local
 .vercel
 next-env.d.ts
+
+# videos copied from ../videos/*/renders by scripts/copy-videos.mjs (generated)
+/public/videos/

@@ -6,8 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 4310",
-    "build": "next build",
+    "dev": "node scripts/copy-videos.mjs && next dev --port 4310",
+    "build": "node scripts/copy-videos.mjs && next build",
     "start": "serve out",
     "typecheck": "next typegen && tsc --noEmit",
     "check:links": "node scripts/check-links.mjs"
