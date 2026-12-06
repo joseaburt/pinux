@@ -1,0 +1,188 @@
+<template>
+<style>
+@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+#root{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;font-family:"Inter",sans-serif;color:#F4F4F6;}
+#root .f14-bg{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#17171D;}
+
+/* concept label */
+#root .f14-lab{position:absolute;left:120px;top:96px;width:820px;}
+#root .f14-kick{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;line-height:34px;letter-spacing:.14em;text-transform:uppercase;color:#FF833B;}
+#root .f14-def{margin-top:14px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:48px;line-height:54px;letter-spacing:-0.02em;text-transform:lowercase;color:#F4F4F6;white-space:nowrap;}
+
+/* diagram */
+#root #f14-dia{position:absolute;left:1140px;top:250px;width:684px;height:560px;}
+#root .f14-bd{position:absolute;left:0;top:0;overflow:visible;}
+#root .f14-bd rect{fill:none;stroke:#A6A6B0;stroke-width:2;stroke-dasharray:1 1;stroke-dashoffset:1;}
+#root .f14-fill{position:absolute;left:0;top:0;width:100%;height:100%;background:#24252C;}
+#root .f14-box{position:absolute;}
+#root .f14-bxtxt{position:absolute;left:24px;top:0;right:12px;bottom:0;display:flex;flex-direction:column;justify-content:center;}
+#root .f14-name{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:32px;line-height:38px;color:#F4F4F6;white-space:pre;}
+#root .f14-lvl{margin-top:8px;font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:28px;line-height:34px;color:#A6A6B0;}
+#root #f14-chip{margin-top:12px;position:relative;width:192px;height:40px;border:1px solid #FF833B;}
+#root #f14-chip span{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;color:#F4F4F6;}
+#root .f14-line{position:absolute;background:#A6A6B0;}
+#root #f14-pill{position:absolute;left:26px;top:320px;width:330px;height:56px;}
+#root #f14-pill .f14-pt{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;color:#F4F4F6;}
+#root #f14-fchip{position:absolute;left:28px;top:-22px;height:44px;padding:0 14px;background:#17171D;display:flex;align-items:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;letter-spacing:.14em;text-transform:uppercase;color:#FF833B;white-space:nowrap;}
+#root #f14-plug{position:absolute;left:213px;top:414px;width:258px;height:52px;box-sizing:border-box;background:#17171D;border:2px solid #FF833B;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;color:#F4F4F6;white-space:nowrap;}
+#root #f14-blocked{position:absolute;left:0;top:520px;height:40px;padding-left:16px;border-left:2px solid #FF833B;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:28px;line-height:40px;color:#FF833B;white-space:nowrap;}
+
+/* code panel */
+#root #f14-panel{position:absolute;left:120px;top:260px;width:984px;box-sizing:border-box;background:#24252C;border:1px solid #2F3038;padding:18px 18px 22px 18px;}
+#root #f14-file{font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:28px;line-height:34px;color:#A6A6B0;margin-bottom:12px;}
+#root .f14-ln{display:block;width:100%;height:45px;font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:30px;line-height:45px;color:#F4F4F6;white-space:pre;}
+</style>
+
+<div id="root" data-composition-id="14-the-universe" data-start="0" data-duration="20.159" data-width="1920" data-height="1080">
+  <div class="clip f14-bg" data-start="0" data-duration="20.159" data-track-index="0"></div>
+
+  <!-- concept label: changes in place -->
+  <div class="f14-lab" id="f14-lab1"><div class="f14-kick">Universe</div><div class="f14-def">lo que tu agente ve</div></div>
+  <div class="f14-lab" id="f14-lab2"><div class="f14-kick">Zone</div><div class="f14-def">una carpeta con su nivel</div></div>
+  <div class="f14-lab" id="f14-lab3"><div class="f14-kick">Confinement</div><div class="f14-def">el sistema lo cumple</div></div>
+
+  <!-- diagram -->
+  <div id="f14-dia">
+    <svg class="f14-bd" id="f14-frame" width="684" height="440" viewBox="0 0 684 440"><rect id="f14-bdF" x="1" y="1" width="682" height="438" pathLength="1"/></svg>
+    <div id="f14-fchip">Port: Confinement</div>
+
+    <div class="f14-box" id="f14-boxA" style="left:36px;top:70px;width:310px;height:150px;">
+      <div class="f14-fill" id="f14-fillA"></div>
+      <svg class="f14-bd" width="310" height="150" viewBox="0 0 310 150"><rect id="f14-bdA" x="1" y="1" width="308" height="148" pathLength="1"/></svg>
+      <div class="f14-bxtxt" id="f14-txtA"><div class="f14-name">~/proj</div><div class="f14-lvl">read-write</div></div>
+    </div>
+
+    <div class="f14-line" id="f14-linkAB" style="left:346px;top:144px;width:34px;height:2px;transform-origin:0% 50%;"></div>
+    <div class="f14-line" id="f14-linkAP" style="left:190px;top:220px;width:2px;height:100px;transform-origin:50% 0%;"></div>
+
+    <div class="f14-box" id="f14-boxB" style="left:380px;top:70px;width:268px;height:150px;">
+      <div class="f14-fill" id="f14-fillB"></div>
+      <svg class="f14-bd" width="268" height="150" viewBox="0 0 268 150"><rect id="f14-bdB" x="1" y="1" width="266" height="148" pathLength="1"/></svg>
+      <div class="f14-bxtxt" id="f14-txtB">
+        <div class="f14-name" id="f14-nameB">../shared</div>
+        <div id="f14-chip"><span id="f14-sNone">none</span><span id="f14-sRead">read</span><span id="f14-sRw">read-write</span></div>
+      </div>
+    </div>
+
+    <div id="f14-pill">
+      <div class="f14-fill" id="f14-fillP"></div>
+      <svg class="f14-bd" width="330" height="56" viewBox="0 0 330 56"><rect id="f14-bdP" x="1" y="1" width="328" height="54" pathLength="1"/></svg>
+      <div class="f14-pt" id="f14-txtP">api.anthropic.com</div>
+    </div>
+
+    <div id="f14-plug">universeSrt()</div>
+    <div id="f14-blocked">blocked: read ~/.ssh/id_rsa</div>
+  </div>
+
+  <!-- code panel -->
+  <div id="f14-panel">
+    <div id="f14-file">session.ts</div>
+    <span class="f14-ln">const session = await harness.get(AgentsPort).open({</span>
+    <span class="f14-ln">  provider: "claude-code",</span>
+    <span class="f14-ln">  cwd: process.cwd(),</span>
+    <span class="f14-ln">  universe: {</span>
+    <span class="f14-ln">    <span id="f14-tkZones">zones</span>: [{ path: "../shared", level: "read" }],</span>
+    <span class="f14-ln">    <span id="f14-tkDom">allowDomains</span>: ["registry.npmjs.org"],</span>
+    <span class="f14-ln">    origin: "option",</span>
+    <span class="f14-ln">  },</span>
+    <span class="f14-ln">});</span>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+  (function () {
+    window.__timelines = window.__timelines || {};
+    var O = "#FF833B", M = "#A6A6B0", C = "#F4F4F6";
+    var tl = gsap.timeline({ paused: true });
+
+    gsap.set("#f14-dia", { scale: 1.18, transformOrigin: "100% 0%" });
+
+    // helpers
+    function draw(sel, t, dur, color) {
+      tl.fromTo(sel, { strokeDashoffset: 1, stroke: color }, { strokeDashoffset: 0, stroke: color, duration: dur, ease: "power2.inOut" }, t);
+    }
+    function stroke(sel, t, from, to, dur) {
+      tl.fromTo(sel, { stroke: from }, { stroke: to, duration: dur || 0.35, ease: "power2.out", immediateRender: false }, t);
+    }
+    function fade(sel, t, dur) {
+      tl.fromTo(sel, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: dur || 0.5, ease: "power3.out" }, t);
+    }
+
+    /* ---------- concept label (swaps in place) ---------- */
+    tl.fromTo("#f14-lab1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.05);
+    tl.fromTo("#f14-lab1", { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.35, ease: "power3.in", immediateRender: false }, 4.6);
+    tl.fromTo("#f14-lab2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.75);
+    tl.fromTo("#f14-lab2", { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: 0.35, ease: "power3.in", immediateRender: false }, 9.4);
+    tl.fromTo("#f14-lab3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 9.55);
+
+    /* ---------- scene 1: universe (0.0 - 4.7) ---------- */
+    tl.fromTo("#f14-fillA", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power3.out" }, 0.8);
+    draw("#f14-bdA", 0.6, 0.8, O);
+    fade("#f14-txtA", 1.0, 0.5);
+    stroke("#f14-bdA", 2.6, O, M, 0.4);
+
+    tl.fromTo("#f14-linkAP", { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: "power3.out" }, 2.55);
+    tl.fromTo("#f14-fillP", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power3.out" }, 2.9);
+    draw("#f14-bdP", 2.9, 0.7, O);
+    fade("#f14-txtP", 3.3, 0.5);
+    stroke("#f14-bdP", 5.3, O, M, 0.4);
+
+    /* ---------- scene 2: zone (4.7 - 9.5) ---------- */
+    tl.fromTo("#f14-linkAB", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 5.35);
+    tl.fromTo("#f14-fillB", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power3.out" }, 5.5);
+    draw("#f14-bdB", 5.5, 0.7, O);
+    fade("#f14-nameB", 5.9, 0.45);
+    fade("#f14-chip", 6.85, 0.3);
+
+    // level chip cycles on the spoken words: none -> read -> read-write -> read
+    tl.fromTo("#f14-nameB", { opacity: 1 }, { opacity: 0.35, duration: 0.2, ease: "power2.out", immediateRender: false }, 6.9);
+    tl.fromTo("#f14-nameB", { opacity: 0.35 }, { opacity: 1, duration: 0.25, ease: "power2.out", immediateRender: false }, 7.3);
+
+    tl.fromTo("#f14-sNone", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, 7.28);
+    tl.fromTo("#f14-sRead", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 7.3);
+    tl.fromTo("#f14-sRead", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, 8.08);
+    tl.fromTo("#f14-sRw", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 8.1);
+    tl.fromTo("#f14-sRw", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.out", immediateRender: false }, 8.68);
+    tl.fromTo("#f14-sRead", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out", immediateRender: false }, 8.7);
+
+    stroke("#f14-bdB", 10.2, O, M, 0.4);
+    tl.fromTo("#f14-chip", { borderColor: O }, { borderColor: M, duration: 0.4, ease: "power2.out", immediateRender: false }, 10.2);
+
+    /* ---------- scene 3: confinement (9.5 - 14.7) ---------- */
+    draw("#f14-bdF", 10.4, 1.9, O);
+    tl.fromTo("#f14-fchip", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 10.8);
+    stroke("#f14-bdF", 13.6, O, C, 0.5);
+    tl.fromTo("#f14-fchip", { color: O }, { color: C, duration: 0.5, ease: "power2.out", immediateRender: false }, 13.6);
+
+    tl.fromTo("#f14-plug", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 13.0);
+    tl.fromTo("#f14-plug", { borderColor: O }, { borderColor: C, duration: 0.5, ease: "power2.out", immediateRender: false }, 14.7);
+
+    /* ---------- scene 4: the open call (14.7 - 19.7) ---------- */
+    tl.fromTo("#f14-dia", { scale: 1.18 }, { scale: 1, duration: 0.9, ease: "power3.inOut", immediateRender: false }, 14.7);
+    tl.fromTo("#f14-panel", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 14.7);
+    tl.fromTo(".f14-ln", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "power2.out", stagger: 0.14 }, 14.85);
+
+    // the voice names a token: it lights orange, the matching diagram part with it
+    tl.fromTo("#f14-tkZones", { color: C }, { color: O, duration: 0.25, ease: "power2.out", immediateRender: false }, 16.2);
+    tl.fromTo("#f14-tkZones", { color: O }, { color: C, duration: 0.25, ease: "power2.out", immediateRender: false }, 16.7);
+    stroke("#f14-bdB", 16.2, M, O, 0.25);
+    stroke("#f14-bdB", 16.7, O, M, 0.25);
+
+    tl.fromTo("#f14-tkDom", { color: C }, { color: O, duration: 0.25, ease: "power2.out", immediateRender: false }, 16.7);
+    tl.fromTo("#f14-tkDom", { color: O }, { color: C, duration: 0.25, ease: "power2.out", immediateRender: false }, 17.55);
+    stroke("#f14-bdP", 16.7, M, O, 0.25);
+    stroke("#f14-bdP", 17.55, O, M, 0.25);
+
+    tl.fromTo("#f14-blocked", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power2.out" }, 17.6);
+
+    tl.to({}, { duration: 0.001 }, 19.658); // pad timeline to the frame duration
+
+    window.__timelines["14-the-universe"] = tl;
+  })();
+  </script>
+</div>
+</template>

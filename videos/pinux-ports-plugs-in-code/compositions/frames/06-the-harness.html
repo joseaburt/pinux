@@ -1,0 +1,163 @@
+<template>
+  <div id="root" data-composition-id="06-the-harness" data-start="0" data-duration="9.663" data-width="1920" data-height="1080">
+    <style>
+      @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+      @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+      @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+      @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; font-family: "Inter", sans-serif; }
+      #f06-ground { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #17171D; }
+
+      #f06-kicker { position: absolute; left: 120px; top: 96px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 36px; letter-spacing: 0.14em; text-transform: uppercase; color: #FF833B; }
+      #f06-def { position: absolute; left: 120px; top: 138px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 48px; line-height: 58px; letter-spacing: -0.02em; text-transform: lowercase; color: #F4F4F6; white-space: nowrap; }
+
+      #f06-panel { position: absolute; left: 120px; top: 280px; width: 1200px; height: 280px; background: #24252C; border: 1px solid #2F3038; box-sizing: border-box; }
+      #f06-file { position: absolute; left: 40px; top: 26px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 36px; color: #A6A6B0; }
+      #f06-code { position: absolute; left: 40px; top: 94px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; line-height: 45px; color: #F4F4F6; }
+      .f06-line { white-space: pre; height: 45px; }
+      .f06-tok { color: #F4F4F6; }
+
+      #f06-checks { position: absolute; left: 1380px; top: 280px; width: 444px; height: 280px; }
+      #f06-checks-head { position: absolute; left: 0; top: 0; width: 444px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 40px; letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; }
+      .f06-row { position: absolute; left: 0; width: 444px; height: 60px; border-top: 1px solid #2F3038; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; color: #A6A6B0; }
+      .f06-row svg { display: block; margin-right: 8px; }
+      #f06-row1 { top: 40px; }
+      #f06-row2 { top: 100px; }
+      #f06-row3 { top: 160px; }
+      #f06-row4 { top: 220px; }
+      .f06-box { fill: none; stroke: #2F3038; stroke-width: 2; }
+      .f06-tick { fill: none; stroke: #F4F4F6; stroke-width: 4; stroke-linecap: square; stroke-dasharray: 34; stroke-dashoffset: 34; }
+      #f06-dot { width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box; border: 2px solid #6E6E78; background: transparent; margin-right: 6px; }
+
+      #f06-console { position: absolute; left: 120px; top: 610px; width: 1200px; height: 210px; background: #24252C; border: 1px solid #2F3038; box-sizing: border-box; }
+      #f06-console-label { position: absolute; left: 40px; top: 22px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 36px; letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; }
+      #f06-out { position: absolute; left: 40px; top: 72px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 112px; line-height: 112px; color: #FF833B; white-space: pre; }
+    </style>
+
+    <div id="f06-ground" class="clip" data-start="0" data-duration="9.663" data-track-index="0"></div>
+
+    <div id="f06-kicker">Harness</div>
+    <div id="f06-def">junta módulos y plugs</div>
+
+    <div id="f06-panel">
+      <div id="f06-file">main.ts</div>
+      <div id="f06-code">
+        <div class="f06-line" id="f06-l1"></div>
+        <div class="f06-line" id="f06-l2"></div>
+        <div class="f06-line" id="f06-l3"></div>
+      </div>
+    </div>
+
+    <div id="f06-checks">
+      <div id="f06-checks-head">check</div>
+      <div class="f06-row" id="f06-row1"><span class="f06-name">plugs</span>
+        <svg width="36" height="36" viewBox="0 0 36 36"><rect class="f06-box" x="1" y="1" width="34" height="34"/><path class="f06-tick" id="f06-tick1" d="M8 19 L15 26 L28 10"/></svg></div>
+      <div class="f06-row" id="f06-row2"><span class="f06-name">módulos</span>
+        <svg width="36" height="36" viewBox="0 0 36 36"><rect class="f06-box" x="1" y="1" width="34" height="34"/><path class="f06-tick" id="f06-tick2" d="M8 19 L15 26 L28 10"/></svg></div>
+      <div class="f06-row" id="f06-row3"><span class="f06-name">ciclos</span>
+        <svg width="36" height="36" viewBox="0 0 36 36"><rect class="f06-box" x="1" y="1" width="34" height="34"/><path class="f06-tick" id="f06-tick3" d="M8 19 L15 26 L28 10"/></svg></div>
+      <div class="f06-row" id="f06-row4"><span class="f06-name" id="f06-startname">start</span><div id="f06-dot"></div></div>
+    </div>
+
+    <div id="f06-console">
+      <div id="f06-console-label">output</div>
+      <div id="f06-out"></div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      (function () {
+        var CREAM = "#F4F4F6", MUTED = "#A6A6B0", ORANGE = "#FF833B";
+
+        function build(el, segs) {
+          var chars = [], toks = {};
+          segs.forEach(function (s) {
+            var host = el;
+            if (s.tok) {
+              host = document.createElement("span");
+              host.className = "f06-tok";
+              el.appendChild(host);
+              toks[s.tok] = host;
+            }
+            for (var i = 0; i < s.text.length; i++) {
+              var c = document.createElement("span");
+              c.textContent = s.text.charAt(i);
+              host.appendChild(c);
+              chars.push(c);
+            }
+          });
+          return { chars: chars, toks: toks };
+        }
+
+        var l1 = build(document.getElementById("f06-l1"), [
+          { text: "const harness = await Harness.create({ " },
+          { text: "modules", tok: "modules" },
+          { text: ": [HelloModule]," }
+        ]);
+        var l2 = build(document.getElementById("f06-l2"), [
+          { text: "  " },
+          { text: "plugs", tok: "plugs" },
+          { text: ": [loud] });" }
+        ]);
+        var l3 = build(document.getElementById("f06-l3"), [
+          { text: "harness.get(GreeterPort).greet(" },
+          { text: "\"Ada\"", tok: "ada" },
+          { text: ");" }
+        ]);
+        var out = build(document.getElementById("f06-out"), [{ text: "HELLO, ADA!" }]);
+
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        function type(chars, at, each) {
+          tl.fromTo(chars, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", stagger: each }, at);
+        }
+        function lit(tok, at, to, first) {
+          var vars = { color: to, duration: 0.2, ease: "power3.out" };
+          if (first) {
+            tl.fromTo(tok, { color: CREAM }, vars, at);
+          } else {
+            tl.fromTo(tok, { color: ORANGE }, { color: CREAM, duration: 0.2, ease: "power3.out", immediateRender: false }, at);
+          }
+        }
+
+        // Scene 1 (0.0-2.1): label, panel, Harness.create line
+        tl.fromTo("#f06-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.0);
+        tl.fromTo("#f06-def", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1);
+        tl.fromTo("#f06-panel", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+
+        type(l1.chars, 0.9, 0.0097);
+        type(l2.chars, 1.5, 0.013);
+        lit(l1.toks.modules, 1.5, ORANGE, true);
+        lit(l1.toks.modules, 1.85, ORANGE, false);
+        lit(l2.toks.plugs, 1.85, ORANGE, true);
+        lit(l2.toks.plugs, 2.5, ORANGE, false);
+
+        // Scene 2 (2.1-4.7): checks tick, start dot turns orange
+        tl.fromTo("#f06-checks-head", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.1);
+        tl.fromTo(["#f06-row1", "#f06-row2", "#f06-row3"], { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", stagger: 0.1 }, 2.2);
+        [["1", 2.6], ["2", 2.85], ["3", 3.1]].forEach(function (p) {
+          tl.fromTo("#f06-tick" + p[0], { strokeDashoffset: 34 }, { strokeDashoffset: 0, duration: 0.3, ease: "power3.out" }, p[1]);
+          tl.fromTo("#f06-row" + p[0] + " .f06-name", { color: MUTED }, { color: CREAM, duration: 0.3, ease: "power3.out" }, p[1]);
+        });
+        tl.fromTo("#f06-row4", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 3.3);
+        tl.fromTo("#f06-dot", { backgroundColor: "rgba(255,131,59,0)", borderColor: "#6E6E78" }, { backgroundColor: ORANGE, borderColor: ORANGE, duration: 0.3, ease: "power3.out" }, 3.8);
+        tl.fromTo("#f06-startname", { color: MUTED }, { color: CREAM, duration: 0.3, ease: "power3.out" }, 3.8);
+        tl.fromTo("#f06-dot", { backgroundColor: ORANGE, borderColor: ORANGE }, { backgroundColor: MUTED, borderColor: MUTED, duration: 0.4, ease: "power3.out", immediateRender: false }, 5.3);
+
+        // Scene 3 (4.7-9.2): greet line, console output
+        type(l3.chars, 5.7, 0.021);
+        lit(l3.toks.ada, 6.5, ORANGE, true);
+        lit(l3.toks.ada, 6.85, ORANGE, false);
+        tl.fromTo("#f06-console", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 6.4);
+        type(out.chars, 6.9, 0.04);
+
+        // keep the timeline as long as the frame
+        tl.to({}, { duration: 0.001 }, 9.162);
+
+        window.__timelines["06-the-harness"] = tl;
+      })();
+    </script>
+  </div>
+</template>

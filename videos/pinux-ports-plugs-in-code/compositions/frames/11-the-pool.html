@@ -1,0 +1,197 @@
+<template id="11-the-pool-template">
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; }
+    #root .f11-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #17171D; }
+
+    #root .f11-kicker {
+      position: absolute; left: 120px; top: 96px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #FF833B; line-height: 1;
+    }
+    #root .f11-def {
+      position: absolute; left: 120px; top: 146px;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 48px;
+      letter-spacing: -0.02em; line-height: 1.1; text-transform: lowercase; color: #F4F4F6;
+    }
+
+    /* code panel (left, ~60%) */
+    #root .f11-panel {
+      position: absolute; left: 120px; top: 300px; width: 1040px; height: 540px;
+      background: #24252C; border: 1px solid #2F3038; box-sizing: border-box;
+    }
+    #root .f11-file {
+      position: absolute; left: 40px; top: 22px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; color: #A6A6B0; line-height: 1;
+    }
+    #root .f11-code { position: absolute; left: 40px; top: 84px; }
+    #root .f11-ln {
+      display: block; width: max-content; height: 54px; line-height: 54px; white-space: pre;
+      font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; color: #F4F4F6;
+    }
+    #root .f11-gap { margin-top: 40px; }
+    #root .f11-cm { color: #A6A6B0; }
+
+    /* pool diagram (right, ~40%) */
+    #root .f11-pool {
+      position: absolute; left: 1240px; top: 300px; width: 584px; height: 540px;
+      border: 1px solid #2F3038; box-sizing: border-box;
+    }
+    #root .f11-plabel {
+      position: absolute; left: 16px; top: 24px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; line-height: 1;
+    }
+    #root .f11-col { position: absolute; top: 130px; width: 168px; height: 188px; }
+    #root .f11-c0 { left: 16px; }
+    #root .f11-c1 { left: 208px; }
+    #root .f11-c2 { left: 400px; }
+    #root .f11-chip {
+      position: absolute; left: 0; top: 0; width: 168px; height: 88px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      background: #24252C; border: 1px solid #2F3038; color: #F4F4F6;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 32px;
+      letter-spacing: -0.02em; text-transform: lowercase; line-height: 1;
+    }
+    #root .f11-age {
+      position: absolute; left: 0; top: 142px; width: 168px; text-align: center;
+      font-family: "Inter", sans-serif; font-weight: 400; font-size: 28px; line-height: 1.2; color: #A6A6B0;
+      white-space: nowrap;
+    }
+    #root .f11-head {
+      position: absolute; left: 16px; top: 236px; width: 552px; text-align: center;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; line-height: 1;
+    }
+    #root .f11-lease {
+      position: absolute; left: 0; top: -52px; width: 168px; text-align: center;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #F4F4F6; line-height: 1;
+    }
+    #root .f11-rule { position: absolute; left: 16px; top: 350px; width: 552px; height: 1px; background: #2F3038; transform-origin: 0 50%; }
+    #root .f11-cool {
+      position: absolute; left: 16px; top: 480px; box-sizing: border-box; padding: 8px 14px;
+      border: 1px solid #2F3038; background: #24252C;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; line-height: 1.1; white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="11-the-pool" data-start="0" data-duration="12.095" data-width="1920" data-height="1080">
+    <div class="clip f11-bg" data-start="0" data-duration="12.095" data-track-index="0"></div>
+
+    <div class="f11-kicker" id="f11-kicker">Pool</div>
+    <div class="f11-def" id="f11-def">elige con qué cuenta trabajar</div>
+
+    <div class="f11-panel" id="f11-panel">
+      <div class="f11-file">pool.ts</div>
+      <div class="f11-code">
+        <span class="f11-ln" id="f11-l1">const pool = harness.get(AccountPoolPort);</span>
+        <span class="f11-ln f11-gap" id="f11-l2">const <span id="f11-kl">lease</span> = await pool.<span id="f11-ka">acquire</span>(</span>
+        <span class="f11-ln" id="f11-l3">  { provider: "claude-code" });</span>
+        <span class="f11-ln f11-cm" id="f11-l4">  // { accountId, provider, env }</span>
+        <span class="f11-ln f11-gap" id="f11-l5">await pool.<span id="f11-kr">reportLimit</span>(lease.accountId,</span>
+        <span class="f11-ln" id="f11-l6">  { kind: "limit", message: cliErrorText });</span>
+      </div>
+    </div>
+
+    <div class="f11-pool" id="f11-pool">
+      <div class="f11-plabel" id="f11-plabel">AccountPoolPort</div>
+
+      <div class="f11-col f11-c0" id="f11-col-w">
+        <div class="f11-chip" id="f11-chip-w">work</div>
+        <div class="f11-age" id="f11-age-w">hace 2 h</div>
+      </div>
+      <div class="f11-col f11-c1" id="f11-col-p">
+        <div class="f11-lease" id="f11-lease">lease</div>
+        <div class="f11-chip" id="f11-chip-p">personal</div>
+        <div class="f11-age" id="f11-age-p">hace 13 h</div>
+      </div>
+      <div class="f11-col f11-c2" id="f11-col-s">
+        <div class="f11-chip" id="f11-chip-s">side</div>
+        <div class="f11-age" id="f11-age-s">hace 5 min</div>
+      </div>
+
+      <div class="f11-head" id="f11-head">último uso</div>
+      <div class="f11-rule" id="f11-rule"></div>
+      <div class="f11-cool" id="f11-cool">cooling · vuelve sola</div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      (function () {
+        var tl = gsap.timeline({ paused: true });
+        var E = "power3.out";
+        var CREAM = "#F4F4F6", FIRE = "#FF833B", MUTED = "#A6A6B0", PANEL = "#24252C", INK = "#17171D", HAIR = "#2F3038";
+        var HID = "inset(0 100% 0 0)", SHOW = "inset(0 0% 0 0)";
+
+        function wipe(sel, at, dur) {
+          tl.fromTo(sel, { clipPath: HID }, { clipPath: SHOW, duration: dur, ease: "steps(" + Math.round(dur * 40) + ")" }, at);
+        }
+        function lit(sel, on, off) {
+          tl.fromTo(sel, { color: CREAM }, { color: FIRE, duration: 0.2, ease: E, immediateRender: false }, on);
+          if (off) tl.fromTo(sel, { color: FIRE }, { color: CREAM, duration: 0.25, ease: E, immediateRender: false }, off);
+        }
+        function scan(sel, at) {
+          tl.fromTo(sel, { borderColor: HAIR }, { borderColor: MUTED, duration: 0.2, ease: E, immediateRender: false }, at);
+          tl.fromTo(sel, { borderColor: MUTED }, { borderColor: HAIR, duration: 0.25, ease: E, immediateRender: false }, at + 0.25);
+        }
+
+        // Scene 1 (0.0 - 2.4): label, the three chips with their last use, first code line
+        tl.fromTo("#f11-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 0.05);
+        tl.fromTo("#f11-def", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 0.2);
+        tl.fromTo("#f11-pool", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: E }, 0.2);
+        tl.fromTo("#f11-plabel", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 0.25);
+        tl.fromTo("#f11-col-w", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0.3);
+        tl.fromTo("#f11-col-p", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0.4);
+        tl.fromTo("#f11-col-s", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0.5);
+        tl.fromTo("#f11-head", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 1.2);
+        tl.fromTo("#f11-panel", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0.8);
+        wipe("#f11-l1", 1.4, 0.7);
+
+        // Scene 2 (2.4 - 6.7): acquire types, the pool looks at each chip, the oldest one is leased
+        wipe("#f11-l2", 2.5, 0.8);
+        wipe("#f11-l3", 3.3, 0.7);
+        wipe("#f11-l4", 4.0, 0.6);
+        lit("#f11-ka", 2.9, 4.7);
+        scan("#f11-chip-w", 3.6);
+        scan("#f11-chip-p", 3.95);
+        scan("#f11-chip-s", 4.3);
+
+        lit("#f11-kl", 4.8, 6.7);
+        tl.fromTo("#f11-chip-p", { y: 0 }, { y: -18, duration: 0.6, ease: E, immediateRender: false }, 4.8);
+        tl.fromTo("#f11-chip-p",
+          { backgroundColor: PANEL, color: CREAM, borderColor: HAIR },
+          { backgroundColor: FIRE, color: INK, borderColor: FIRE, duration: 0.4, ease: E, immediateRender: false }, 4.8);
+        tl.fromTo("#f11-age-p", { color: MUTED }, { color: CREAM, duration: 0.4, ease: E, immediateRender: false }, 4.9);
+        tl.fromTo("#f11-chip-w", { opacity: 1 }, { opacity: 0.45, duration: 0.5, ease: E, immediateRender: false }, 5.0);
+        tl.fromTo("#f11-chip-s", { opacity: 1 }, { opacity: 0.45, duration: 0.5, ease: E, immediateRender: false }, 5.0);
+        tl.fromTo("#f11-lease", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 5.3);
+
+        // Scene 3 (6.7 - 11.6): reportLimit types, the chip is set aside and cools down
+        wipe("#f11-l5", 6.7, 0.9);
+        wipe("#f11-l6", 7.6, 0.9);
+        lit("#f11-kr", 6.9);
+
+        tl.fromTo("#f11-lease", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: E, immediateRender: false }, 9.0);
+        tl.fromTo("#f11-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: E }, 9.0);
+        tl.fromTo("#f11-age-p", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: E, immediateRender: false }, 9.1);
+        tl.fromTo("#f11-chip-p", { y: -18 }, { y: 0, duration: 0.7, ease: E, immediateRender: false }, 9.1);
+        tl.fromTo("#f11-chip-p",
+          { backgroundColor: FIRE, color: INK, borderColor: FIRE },
+          { backgroundColor: PANEL, color: MUTED, borderColor: HAIR, duration: 0.6, ease: E, immediateRender: false }, 9.1);
+        tl.fromTo("#f11-col-p", { y: 0, opacity: 1 }, { y: 250, opacity: 0.55, duration: 0.8, ease: "power3.inOut", immediateRender: false }, 9.1);
+        tl.fromTo("#f11-chip-w", { opacity: 0.45 }, { opacity: 1, duration: 0.5, ease: E, immediateRender: false }, 9.4);
+        tl.fromTo("#f11-chip-s", { opacity: 0.45 }, { opacity: 1, duration: 0.5, ease: E, immediateRender: false }, 9.4);
+        tl.fromTo("#f11-cool", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.6, ease: E }, 9.6);
+
+        window.__timelines["11-the-pool"] = tl;
+      })();
+    </script>
+  </div>
+</template>

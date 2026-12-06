@@ -1,0 +1,130 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; font-family: "Inter", sans-serif; }
+    #root .f13-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #17171D; }
+
+    .f13-label { position: absolute; left: 120px; top: 96px; }
+    .f13-kicker { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 34px; letter-spacing: 0.14em; text-transform: uppercase; color: #FF833B; }
+    .f13-def { margin-top: 12px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; text-transform: lowercase; color: #F4F4F6; white-space: nowrap; }
+
+    .f13-strip-label { position: absolute; left: 120px; top: 236px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 34px; letter-spacing: 0.14em; text-transform: uppercase; color: #A6A6B0; }
+    .f13-seg { position: absolute; top: 282px; height: 84px; box-sizing: border-box; background: #24252C; border: 1px solid #2F3038; }
+    .f13-bub { position: absolute; height: 20px; background: #2F3038; }
+    .f13-bub-u { left: 18px; top: 16px; width: 96px; }
+    .f13-bub-a { right: 18px; bottom: 16px; width: 170px; }
+    .f13-tag { position: absolute; top: 380px; box-sizing: border-box; height: 40px; padding: 0 14px; display: flex; align-items: center; border: 1px solid #2F3038; color: #A6A6B0; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: 0.02em; white-space: pre; }
+    .f13-limit { opacity: 0; }
+    .f13-conn { position: absolute; left: 1362px; top: 322px; width: 54px; height: 2px; background: #FF833B; transform-origin: 0 50%; }
+    #f13-seg5 { border: 2px solid #FF833B; }
+    #f13-seg5 .f13-bub { background: #FF833B; opacity: .55; }
+
+    .f13-code { position: absolute; left: 120px; top: 470px; width: 1366px; height: 245px; box-sizing: border-box; background: #24252C; border: 1px solid #2F3038; }
+    .f13-file { position: absolute; left: 44px; top: 18px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 34px; color: #A6A6B0; }
+    .f13-lines { position: absolute; left: 44px; top: 72px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; line-height: 45px; color: #F4F4F6; }
+    .f13-ln { display: block; width: fit-content; white-space: pre; height: 45px; }
+
+    .f13-cons { position: absolute; left: 120px; top: 752px; width: 880px; height: 138px; box-sizing: border-box; background: #24252C; border: 1px solid #2F3038; }
+    .f13-cons-l { position: absolute; left: 44px; top: 14px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 34px; color: #A6A6B0; }
+    .f13-out { position: absolute; left: 44px; top: 66px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; line-height: 45px; color: #F4F4F6; white-space: pre; display: flex; }
+    .f13-prompt { color: #A6A6B0; margin-right: 16px; }
+    .f13-outtxt { display: block; width: fit-content; white-space: pre; }
+
+    .f13-note { position: absolute; left: 1060px; top: 790px; width: 740px; }
+    .f13-rule { width: 36px; height: 2px; background: #FF833B; margin-bottom: 18px; }
+    .f13-note-t { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 36px; letter-spacing: 0.14em; text-transform: uppercase; color: #F4F4F6; white-space: nowrap; }
+  </style>
+
+  <div id="root" data-composition-id="13-the-relay" data-start="0" data-duration="10.324" data-width="1920" data-height="1080">
+    <div class="clip f13-bg" data-start="0" data-duration="10.324" data-track-index="0"></div>
+
+    <div class="f13-label" id="f13-label">
+      <div class="f13-kicker">Relay</div>
+      <div class="f13-def">la conversación sigue en otra cuenta</div>
+    </div>
+
+    <div class="f13-strip-label" id="f13-slabel">Session</div>
+
+    <div class="f13-seg" id="f13-seg1" style="left:120px;width:300px"><div class="f13-bub f13-bub-u"></div><div class="f13-bub f13-bub-a"></div></div>
+    <div class="f13-seg" id="f13-seg2" style="left:434px;width:300px"><div class="f13-bub f13-bub-u"></div><div class="f13-bub f13-bub-a"></div></div>
+    <div class="f13-seg" id="f13-seg3" style="left:748px;width:300px"><div class="f13-bub f13-bub-u"></div><div class="f13-bub f13-bub-a"></div></div>
+    <div class="f13-seg" id="f13-seg4" style="left:1062px;width:300px"><div class="f13-bub f13-bub-u"></div><div class="f13-bub f13-bub-a"></div></div>
+
+    <div class="f13-tag" id="f13-tag1" style="left:120px">work</div>
+    <div class="f13-tag" id="f13-tag2" style="left:434px">work</div>
+    <div class="f13-tag" id="f13-tag3" style="left:748px">work</div>
+    <div class="f13-tag" id="f13-tag4" style="left:1062px">work<span class="f13-limit" id="f13-limit"> · limit</span></div>
+
+    <div class="f13-conn" id="f13-conn"></div>
+    <div class="f13-seg" id="f13-seg5" style="left:1416px;width:384px"><div class="f13-bub f13-bub-u"></div><div class="f13-bub f13-bub-a"></div></div>
+    <div class="f13-tag" id="f13-tag5" style="left:1416px;color:#FF833B;border-color:#FF833B">personal</div>
+
+    <div class="f13-code" id="f13-code">
+      <div class="f13-file">relay.ts</div>
+      <div class="f13-lines">
+        <span class="f13-ln" id="f13-l1">for await (const e of session.send("Keep going with the report")) {</span>
+        <span class="f13-ln" id="f13-l2">  if (e.type === "<span id="f13-tok">account.relayed</span>") console.log(`${e.from} → ${e.to}`);</span>
+        <span class="f13-ln" id="f13-l3">}</span>
+      </div>
+    </div>
+
+    <div class="f13-cons" id="f13-cons">
+      <div class="f13-cons-l">console</div>
+      <div class="f13-out"><span class="f13-prompt">›</span><span class="f13-outtxt" id="f13-outtxt">claude-code-work → claude-code-personal</span></div>
+    </div>
+
+    <div class="f13-note" id="f13-note">
+      <div class="f13-rule"></div>
+      <div class="f13-note-t">mismo bucle · mismo código</div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+    var HID = "inset(0 100% 0 0)", SHOW = "inset(0 0% 0 0)";
+    var ORANGE = "#FF833B", MUTED = "#A6A6B0", HAIR = "#2F3038", CREAM = "#F4F4F6";
+
+    // Scene 1 — label and the session strip (visible within 0.5s)
+    tl.fromTo("#f13-label", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.0);
+    tl.fromTo("#f13-slabel", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 0.1);
+    ["#f13-seg1", "#f13-seg2", "#f13-seg3", "#f13-seg4"].forEach(function (s, i) {
+      tl.fromTo(s, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1 + i * 0.1);
+    });
+    ["#f13-tag1", "#f13-tag2", "#f13-tag3", "#f13-tag4"].forEach(function (s, i) {
+      tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 0.35 + i * 0.1);
+    });
+
+    // "la cuenta se agota" ~2.1s: work tag turns orange with "limit"
+    tl.fromTo("#f13-tag4", { color: MUTED, borderColor: HAIR }, { color: ORANGE, borderColor: ORANGE, duration: 0.3, ease: "power3.out", immediateRender: false }, 2.1);
+    tl.fromTo("#f13-seg4", { borderColor: HAIR }, { borderColor: ORANGE, duration: 0.3, ease: "power3.out", immediateRender: false }, 2.1);
+    tl.fromTo("#f13-limit", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power3.out" }, 2.1);
+
+    // Scene 2 — the code types; the event line is the focal
+    tl.fromTo("#f13-code", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.4);
+    tl.fromTo("#f13-l1", { clipPath: HID }, { clipPath: SHOW, duration: 0.55, ease: "steps(67)" }, 2.5);
+    tl.fromTo("#f13-l2", { clipPath: HID }, { clipPath: SHOW, duration: 0.6, ease: "steps(71)" }, 2.95);
+    tl.fromTo("#f13-l3", { clipPath: HID }, { clipPath: SHOW, duration: 0.1, ease: "steps(1)" }, 3.5);
+    // the relay token lights orange; the work tag settles back to muted
+    tl.fromTo("#f13-tok", { color: CREAM }, { color: ORANGE, duration: 0.2, ease: "power3.out" }, 3.1);
+    tl.fromTo("#f13-tag4", { color: ORANGE, borderColor: ORANGE }, { color: MUTED, borderColor: HAIR, duration: 0.3, ease: "power3.out", immediateRender: false }, 3.1);
+    tl.fromTo("#f13-seg4", { borderColor: ORANGE }, { borderColor: HAIR, duration: 0.3, ease: "power3.out", immediateRender: false }, 3.1);
+    // console prints the relay
+    tl.fromTo("#f13-cons", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.45);
+    tl.fromTo("#f13-outtxt", { clipPath: HID }, { clipPath: SHOW, duration: 0.7, ease: "steps(39)" }, 3.65);
+
+    // Scene 3 — the conversation continues on the other account
+    tl.fromTo("#f13-tok", { color: ORANGE }, { color: CREAM, duration: 0.3, ease: "power3.out", immediateRender: false }, 6.0);
+    tl.fromTo("#f13-conn", { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, 6.05);
+    tl.fromTo("#f13-seg5", { clipPath: HID, opacity: 0 }, { clipPath: SHOW, opacity: 1, duration: 0.7, ease: "power3.out" }, 6.1);
+    tl.fromTo("#f13-tag5", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 6.4);
+    tl.fromTo("#f13-note", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 7.9);
+
+    window.__timelines["13-the-relay"] = tl;
+  </script>
+</template>

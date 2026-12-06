@@ -1,0 +1,93 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; }
+    #root .clip { position: absolute; inset: 0; }
+    #f07-bg { background: #17171D; }
+
+    #f07-label { position: absolute; left: 120px; top: 96px; }
+    #f07-kicker { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: #FF833B; line-height: 1.2; }
+    #f07-def { margin-top: 14px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 48px; line-height: 1.15; letter-spacing: -0.02em; text-transform: lowercase; color: #F4F4F6; }
+
+    #f07-code { position: absolute; left: 120px; top: 290px; width: 1680px; height: 170px; background: #24252C; border: 1px solid #2F3038; box-sizing: border-box; }
+    .f07-chrome { position: absolute; left: 32px; top: 22px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: #A6A6B0; line-height: 1.2; }
+    #f07-codeline { position: absolute; left: 32px; top: 88px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; line-height: 1.5; white-space: pre; color: #F4F4F6; }
+    #f07-codetype { display: inline-block; }
+    #f07-plugs { color: #FF833B; }
+
+    #f07-console { position: absolute; left: 120px; top: 500px; width: 1680px; height: 250px; background: #24252C; border: 1px solid #2F3038; box-sizing: border-box; }
+    #f07-err { position: absolute; left: 32px; top: 84px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 32px; line-height: 1.6; white-space: pre; color: #F4F4F6; }
+    .f07-line { display: inline-block; }
+    .f07-br { display: block; height: 0; }
+    .f07-tok { position: relative; display: inline-block; color: #F4F4F6; }
+    .f07-ul { position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: #FF833B; transform-origin: 0 50%; }
+
+    #f07-tag { position: absolute; left: 120px; top: 798px; display: inline-block; padding: 12px 24px; border: 1px solid #FF833B; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: #FF833B; line-height: 1.2; }
+  </style>
+
+  <div id="root" data-composition-id="07-a-missing-plug" data-start="0" data-duration="8.681" data-width="1920" data-height="1080">
+    <div id="f07-bg" class="clip" data-start="0" data-duration="8.681" data-track-index="0"></div>
+
+    <div id="f07-label">
+      <div id="f07-kicker">Harness</div>
+      <div id="f07-def">comprueba antes de arrancar</div>
+    </div>
+
+    <div id="f07-code">
+      <div class="f07-chrome">main.ts</div>
+      <div id="f07-codeline"><span id="f07-codetype">await Harness.create({ modules: [HelloModule], <span id="f07-plugs">plugs: []</span> });</span></div>
+    </div>
+
+    <div id="f07-console">
+      <div class="f07-chrome">Console</div>
+      <div id="f07-err"><span id="f07-l1" class="f07-line">Module <span id="f07-t-mod" class="f07-tok">"hello"<span id="f07-u-mod" class="f07-ul"></span></span> needs a plug for port <span id="f07-t-port" class="f07-tok">"hello.Voice"<span id="f07-u-port" class="f07-ul"></span></span>.</span><span class="f07-br"></span><span id="f07-l2" class="f07-line">Add one to Harness.create({ <span id="f07-t-plugs" class="f07-tok">plugs: [...]<span id="f07-u-plugs" class="f07-ul"></span></span> }).</span></div>
+    </div>
+
+    <div id="f07-tag">antes de arrancar · nada se ejecutó</div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        var E = "power3.out";
+        var ORANGE = "#FF833B", CREAM = "#F4F4F6";
+
+        // Scene 1: label + create line typing, plugs: [] orange
+        tl.fromTo("#f07-label", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0);
+        tl.fromTo("#f07-code", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: E }, 0);
+        tl.fromTo("#f07-console", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: E }, 0.3);
+        tl.fromTo("#f07-codetype", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.75, ease: "steps(60)" }, 0.1);
+
+        // Scene 2: error types in the console
+        // the code token returns to cream when the error lights the next one
+        tl.fromTo("#f07-plugs", { color: ORANGE }, { color: CREAM, duration: 0.4, ease: E }, 2.2);
+        tl.fromTo("#f07-l1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "steps(52)" }, 2.3);
+        tl.fromTo("#f07-l2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "steps(44)" }, 2.8);
+
+        // underlines, one at a time
+        function light(tok, ul, on, off) {
+          tl.fromTo(ul, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: E }, on);
+          tl.fromTo(tok, { color: CREAM }, { color: ORANGE, duration: 0.3, ease: E }, on);
+          tl.fromTo(ul, { opacity: 1 }, { opacity: 0, duration: 0.3, ease: E, immediateRender: false }, off);
+          tl.fromTo(tok, { color: ORANGE }, { color: CREAM, duration: 0.3, ease: E, immediateRender: false }, off);
+        }
+        light("#f07-t-mod", "#f07-u-mod", 3.2, 3.8);
+        light("#f07-t-port", "#f07-u-port", 3.8, 4.5);
+        light("#f07-t-plugs", "#f07-u-plugs", 4.5, 5.4);
+
+        // Scene 3: tag sets under the console
+        tl.fromTo("#f07-tag", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 5.4);
+
+        // pin the timeline length to the frame duration
+        tl.fromTo("#f07-bg", { opacity: 1 }, { opacity: 1, duration: 0.001, immediateRender: false }, 8.18);
+
+        window.__timelines["07-a-missing-plug"] = tl;
+      })();
+    </script>
+  </div>
+</template>

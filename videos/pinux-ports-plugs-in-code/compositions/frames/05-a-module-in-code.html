@@ -1,0 +1,128 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #F4F4F6; }
+    #root .clip { position: absolute; inset: 0; }
+    #f05-bg { background: #17171D; }
+
+    #f05-label { position: absolute; left: 120px; top: 96px; }
+    #f05-kicker { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: #FF833B; line-height: 1.2; }
+    #f05-def { margin-top: 14px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 48px; line-height: 1.15; letter-spacing: -0.02em; text-transform: lowercase; color: #F4F4F6; white-space: nowrap; }
+
+    #f05-panel { position: absolute; left: 120px; top: 270px; width: 1246px; height: 560px; background: #24252C; border: 1px solid #2F3038; box-sizing: border-box; }
+    #f05-file { position: absolute; left: 28px; top: 16px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 1.2; color: #A6A6B0; }
+    #f05-rule { position: absolute; left: 0; top: 64px; width: 1244px; height: 1px; background: #2F3038; }
+    #f05-code { position: absolute; left: 28px; top: 80px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 30px; line-height: 1.5; white-space: pre; color: #F4F4F6; }
+    .f05-line { display: block; height: 45px; }
+    .f05-t { display: inline-block; white-space: pre; }
+    .f05-hl { color: #F4F4F6; }
+
+    .f05-mono { position: absolute; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #F4F4F6; text-align: center; white-space: nowrap; }
+    #f05-box { position: absolute; left: 1420px; top: 400px; width: 280px; height: 240px; box-sizing: border-box; background: #24252C; border: 2px solid #A6A6B0; }
+    #f05-boxname { position: absolute; left: 0; top: 0; width: 276px; height: 236px; display: flex; align-items: center; justify-content: center; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 64px; letter-spacing: -0.02em; text-transform: lowercase; color: #F4F4F6; }
+
+    .f05-stub { position: absolute; width: 2px; background: #A6A6B0; transform-origin: 50% 0; }
+    .f05-arrow { position: absolute; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid #A6A6B0; }
+    #f05-vsock { position: absolute; left: 1532px; top: 372px; width: 56px; height: 56px; box-sizing: border-box; border: 2px solid #A6A6B0; border-radius: 50%; background: #17171D; display: flex; align-items: center; justify-content: center; }
+    #f05-q { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 34px; line-height: 1; color: #FF833B; }
+    #f05-gsock { position: absolute; left: 1540px; top: 620px; width: 40px; height: 40px; border-radius: 50%; background: #F4F4F6; }
+
+    #f05-note { position: absolute; left: 1612px; top: 336px; font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 1.3; color: #A6A6B0; white-space: pre; }
+  </style>
+
+  <div id="root" data-composition-id="05-a-module-in-code" data-start="0" data-duration="12.052" data-width="1920" data-height="1080">
+    <div id="f05-bg" class="clip" data-start="0" data-duration="12.052" data-track-index="0"></div>
+
+    <div id="f05-label">
+      <div id="f05-kicker">Módulo</div>
+      <div id="f05-def">una pieza con trabajo propio</div>
+    </div>
+
+    <div id="f05-panel">
+      <div id="f05-file">hello.ts</div>
+      <div id="f05-rule"></div>
+      <div id="f05-code"><span class="f05-line"><span id="f05-l1" class="f05-t">const HelloModule = defineModule({</span></span><span class="f05-line"><span id="f05-l2" class="f05-t">  name: "hello",</span></span><span class="f05-line"><span id="f05-l3" class="f05-t">  <span id="f05-req" class="f05-hl">requires</span>: [one(VoicePort)],</span></span><span class="f05-line"><span id="f05-l4" class="f05-t">  <span id="f05-prov" class="f05-hl">provides</span>: [GreeterPort],</span></span><span class="f05-line"><span id="f05-l5" class="f05-t">  setup: (ctx) =&gt; ({</span></span><span class="f05-line"><span id="f05-l6" class="f05-t">    provides: [bind(GreeterPort, {</span></span><span class="f05-line"><span id="f05-l7" class="f05-t">      greet: (name) =&gt; <span id="f05-plug" class="f05-hl">ctx.plug(VoicePort)</span>.say(`Hello, ${name}!`),</span></span><span class="f05-line"><span id="f05-l8" class="f05-t">    })],</span></span><span class="f05-line"><span id="f05-l9" class="f05-t">  }),</span></span><span class="f05-line"><span id="f05-l10" class="f05-t">});</span></span></div>
+    </div>
+
+    <div id="f05-box"><div id="f05-boxname">hello</div></div>
+
+    <div id="f05-vlabel" class="f05-mono" style="left:1410px;top:270px;width:300px;">Voice</div>
+    <div id="f05-vstub" class="f05-stub" style="left:1559px;top:316px;height:44px;"></div>
+    <div id="f05-varrow" class="f05-arrow" style="left:1551px;top:360px;"></div>
+    <div id="f05-vsock"><div id="f05-q">?</div></div>
+
+    <div id="f05-gsock"></div>
+    <div id="f05-gstub" class="f05-stub" style="left:1559px;top:660px;height:70px;"></div>
+    <div id="f05-garrow" class="f05-arrow" style="left:1551px;top:730px;"></div>
+    <div id="f05-glabel" class="f05-mono" style="left:1410px;top:756px;width:300px;">Greeter</div>
+
+    <div id="f05-note">no sabe
+qué Plug es</div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        var E = "power3.out";
+        var ORANGE = "#FF833B", CREAM = "#F4F4F6";
+
+        // Scene 1: label, panel, first two lines type
+        tl.fromTo("#f05-label", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 0);
+        tl.fromTo("#f05-panel", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 0);
+
+        function type(id, start, dur, n) {
+          tl.fromTo(id, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "steps(" + n + ")" }, start);
+        }
+        function light(id, on, off) {
+          tl.fromTo(id, { color: CREAM }, { color: ORANGE, duration: 0.25, ease: E }, on);
+          tl.fromTo(id, { color: ORANGE }, { color: CREAM, duration: 0.3, ease: E, immediateRender: false }, off);
+        }
+
+        type("#f05-l1", 0.35, 0.7, 34);
+        type("#f05-l2", 1.2, 0.45, 16);
+
+        // the module as a box on the right
+        tl.fromTo("#f05-box", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 1.9);
+
+        // Scene 2: requires (3.3s) -> the socket in
+        type("#f05-l3", 3.1, 0.5, 29);
+        light("#f05-req", 3.3, 4.9);
+        tl.fromTo("#f05-vlabel", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 3.3);
+        tl.fromTo("#f05-vstub", { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: E }, 3.45);
+        tl.fromTo("#f05-varrow", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: E }, 3.8);
+        tl.fromTo("#f05-vsock", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 3.75);
+
+        // provides (4.9s) -> the socket out
+        type("#f05-l4", 4.75, 0.5, 26);
+        light("#f05-prov", 4.9, 6.2);
+        tl.fromTo("#f05-gsock", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: E }, 4.9);
+        tl.fromTo("#f05-gstub", { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: E }, 5.2);
+        tl.fromTo("#f05-garrow", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: E }, 5.55);
+        tl.fromTo("#f05-glabel", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 5.5);
+
+        // Scene 3: setup block types, ctx.plug(VoicePort) lit
+        type("#f05-l5", 6.2, 0.45, 20);
+        type("#f05-l6", 6.6, 0.5, 34);
+        type("#f05-l7", 7.0, 0.9, 66);
+        light("#f05-plug", 7.3, 9.2);
+        type("#f05-l8", 7.95, 0.35, 8);
+        type("#f05-l9", 8.3, 0.3, 5);
+        type("#f05-l10", 8.6, 0.25, 3);
+
+        // 9.2s: the socket shows "?" and the note lands; hold
+        tl.fromTo("#f05-q", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: E }, 9.2);
+        tl.fromTo("#f05-note", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, ease: E }, 9.3);
+
+        // pin the timeline length to the frame duration
+        tl.fromTo("#f05-bg", { opacity: 1 }, { opacity: 1, duration: 0.001, immediateRender: false }, 11.55);
+
+        window.__timelines["05-a-module-in-code"] = tl;
+      })();
+    </script>
+  </div>
+</template>

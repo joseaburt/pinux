@@ -1,0 +1,120 @@
+<template>
+  <style>
+    @font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:block;src:url("assets/fonts/Inter-Variable.ttf") format("truetype");}
+    @font-face{font-family:"Space Grotesk";font-weight:300 700;font-style:normal;font-display:block;src:url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype");}
+    @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:block;src:url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype");}
+
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+    #root .f01-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #17171D; }
+
+    #root .f01-hero {
+      position: absolute; left: 320px; top: 380px; width: 1290px; height: 170px;
+      white-space: nowrap; text-align: left;
+      transform-origin: 0 0;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      font-size: 170px; line-height: 1; letter-spacing: -0.03em;
+      text-transform: lowercase; color: #F4F4F6;
+    }
+    #root .f01-word { display: inline-block; }
+
+    #root .f01-panel { position: absolute; left: 360px; top: 300px; width: 1200px; height: 470px; }
+    #root .f01-fill { position: absolute; left: 0; top: 0; width: 1200px; height: 470px; background: #24252C; }
+    #root .f01-edge { position: absolute; background: #6E6E78; }
+    #root .f01-edge-t { left: 0; top: 0; width: 1200px; height: 1px; transform-origin: 0 0; }
+    #root .f01-edge-r { right: 0; top: 0; width: 1px; height: 470px; transform-origin: 0 0; }
+    #root .f01-edge-b { left: 0; bottom: 0; width: 1200px; height: 1px; transform-origin: 100% 0; }
+    #root .f01-edge-l { left: 0; top: 0; width: 1px; height: 470px; transform-origin: 0 100%; }
+
+    #root .f01-file {
+      position: absolute; left: 36px; top: 28px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 28px; line-height: 1;
+      color: #A6A6B0; white-space: pre;
+    }
+    #root .f01-line {
+      position: absolute; left: 72px;
+      font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 76px; line-height: 114px;
+      color: #F4F4F6; white-space: pre; height: 114px;
+    }
+    #root .f01-l1 { top: 100px; }
+    #root .f01-l2 { top: 214px; }
+    #root .f01-l3 { top: 328px; }
+    #root .f01-ch { display: inline-block; }
+  </style>
+
+  <div id="root" data-composition-id="01-the-question" data-start="0" data-duration="7.999" data-width="1920" data-height="1080">
+    <div class="clip f01-bg" data-start="0" data-duration="7.999" data-track-index="0"></div>
+
+    <div id="f01-hero" class="f01-hero">
+      <span id="f01-w1" class="f01-word">todo</span> <span id="f01-w2" class="f01-word">se</span> <span id="f01-w3" class="f01-word">enchufa</span>
+    </div>
+
+    <div id="f01-panel" class="f01-panel">
+      <div id="f01-fill" class="f01-fill"></div>
+      <div id="f01-et" class="f01-edge f01-edge-t"></div>
+      <div id="f01-er" class="f01-edge f01-edge-r"></div>
+      <div id="f01-eb" class="f01-edge f01-edge-b"></div>
+      <div id="f01-el" class="f01-edge f01-edge-l"></div>
+      <div id="f01-file" class="f01-file">app.ts</div>
+      <div id="f01-l1" class="f01-line f01-l1" data-text="Port"></div>
+      <div id="f01-l2" class="f01-line f01-l2" data-text="Plug"></div>
+      <div id="f01-l3" class="f01-line f01-l3" data-text="→ ¿cómo se usan?"></div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+        var CREAM = "#F4F4F6", MUTED = "#A6A6B0", ORANGE = "#FF833B", HAIR = "#2F3038", HINT = "#6E6E78";
+
+        // Build per-character spans for the typed tokens (deterministic, synchronous).
+        ["f01-l1", "f01-l2", "f01-l3"].forEach(function (id) {
+          var el = document.getElementById(id);
+          var text = el.getAttribute("data-text");
+          for (var i = 0; i < text.length; i++) {
+            var s = document.createElement("span");
+            s.className = "f01-ch f01-" + id.slice(4) + "-ch";
+            s.textContent = text.charAt(i);
+            el.appendChild(s);
+          }
+        });
+
+        // Scene 1 (0.0-2.5): "todo" is on screen at t=0 (thumbnail), the rest sets word by word.
+        tl.fromTo("#f01-w2", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.85);
+        tl.fromTo("#f01-w3", { opacity: 0, y: 50, color: ORANGE }, { opacity: 1, y: 0, color: ORANGE, duration: 0.7, ease: "power3.out" }, 1.25);
+
+        // Scene 2 (2.5-4.6): the phrase slides up and shrinks to a kicker; orange yields to muted.
+        tl.fromTo("#f01-hero", { x: 0, y: 0, scale: 1 }, { x: -200, y: -284, scale: 0.3, duration: 0.9, ease: "power3.inOut" }, 2.5);
+        tl.fromTo("#f01-w1", { color: CREAM }, { color: MUTED, duration: 0.6, ease: "power3.out", immediateRender: false }, 2.5);
+        tl.fromTo("#f01-w2", { color: CREAM }, { color: MUTED, duration: 0.6, ease: "power3.out", immediateRender: false }, 2.5);
+        tl.fromTo("#f01-w3", { color: ORANGE }, { color: MUTED, duration: 0.6, ease: "power3.out", immediateRender: false }, 2.5);
+
+        // On "con codigo" (~3.7): an empty code panel draws in around the center.
+        tl.fromTo("#f01-et", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 3.7);
+        tl.fromTo("#f01-er", { scaleY: 0 }, { scaleY: 1, duration: 0.7, ease: "power3.out" }, 3.8);
+        tl.fromTo("#f01-eb", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 3.9);
+        tl.fromTo("#f01-el", { scaleY: 0 }, { scaleY: 1, duration: 0.7, ease: "power3.out" }, 4.0);
+        tl.fromTo("#f01-fill", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power3.out" }, 4.2);
+        tl.to(".f01-edge", { backgroundColor: HAIR, duration: 0.4, ease: "power3.out" }, 4.55);
+        tl.fromTo("#f01-file", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power3.out" }, 4.4);
+
+        // Scene 3 (4.6-7.5): three tokens type in on their words; one orange at a time.
+        function type(sel, start, step) {
+          tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", stagger: step }, start);
+        }
+        type(".f01-l1-ch", 4.8, 0.1);
+        type(".f01-l2-ch", 5.5, 0.08);
+        type(".f01-l3-ch", 5.8, 0.045);
+
+        tl.fromTo("#f01-l1", { color: ORANGE }, { color: ORANGE, duration: 0.01 }, 4.8);
+        tl.fromTo("#f01-l1", { color: ORANGE }, { color: CREAM, duration: 0.2, ease: "power3.out", immediateRender: false }, 5.5);
+        tl.fromTo("#f01-l2", { color: ORANGE }, { color: ORANGE, duration: 0.01 }, 5.5);
+        tl.fromTo("#f01-l2", { color: ORANGE }, { color: CREAM, duration: 0.2, ease: "power3.out", immediateRender: false }, 5.8);
+        tl.fromTo("#f01-l3", { color: ORANGE }, { color: ORANGE, duration: 0.01 }, 5.8);
+
+        window.__timelines["01-the-question"] = tl;
+      })();
+    </script>
+  </div>
+</template>
