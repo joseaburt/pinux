@@ -65,9 +65,9 @@ pnpm changeset
 
 Keep docs short and task-oriented. Diagrams are written in [Mermaid](https://mermaid.js.org/) (fenced `mermaid` blocks), one idea per diagram. If one grows too big, split it into several with a one-line caption each.
 
-The documentation site has its pages in [`docs/`](./docs) and its app in [`website/`](./website) (Next.js with [Fumadocs](https://fumadocs.dev)). It is published on GitHub Pages from `main`.
+The documentation site has its pages in [`docs/`](./docs) and its app in [`website/`](./website) (Next.js with [Fumadocs](https://fumadocs.dev)). It runs locally; it is not published.
 
-- `pnpm docs:dev` previews it at `http://localhost:3000`; `pnpm docs:check` builds it and checks every link and anchor, as CI does.
+- `pnpm docs:dev` serves it at `http://localhost:4310` (in Agent Kanban, the **Run** button does it); `pnpm docs:check` builds it and checks every link and anchor, as CI does.
 - A new page is an `.mdx` file with a `title` and a `description`, listed in the `meta.json` of its folder (`docs/meta.json` sets the tabs and sections). Links are root-relative and without extension (`/agents/relay`).
 - Components: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`, and `mermaid` code blocks for diagrams.
 - To show a whole example, use a code block titled with its path (` ```ts title="examples/01-list-accounts.ts" `): a test fails if it differs from the file.

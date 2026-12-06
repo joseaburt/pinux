@@ -97,7 +97,7 @@ Errors: `AccountsError` with `ACCOUNT_NOT_FOUND`, `ACCOUNT_DUPLICATE`, `ACCOUNT_
 
 ## More
 
-[Concepts](https://joseaburt.github.io/pinux/concepts) · [Architecture](https://joseaburt.github.io/pinux/architecture) · [Writing a Plug](https://joseaburt.github.io/pinux/providers/writing-a-plug)
+[Concepts](../../docs/concepts.mdx) · [Architecture](../../docs/architecture.mdx) · [Writing a Plug](../../docs/providers/writing-a-plug.mdx)
 
 ## License
 

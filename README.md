@@ -51,7 +51,7 @@ blocked: network example.com:443 — allow it with --allow-domain example.com
 ```
 
 Open one more folder with `--zone ../shared:read`, or a host with `--allow-domain registry.npmjs.org`. Read the
-[security model](https://joseaburt.github.io/pinux/universe/security-model) first: it says what this does **not** stop.
+[security model](./docs/universe/security-model.mdx) first: it says what this does **not** stop.
 
 Prefer code? About 15 lines of TypeScript ([`examples/`](./examples), run in CI):
 
@@ -92,11 +92,11 @@ Coming next: Memory (`0.3.0`), and more. See the
 
 ## Docs
 
-**[joseaburt.github.io/pinux](https://joseaburt.github.io/pinux)**: guides, reference of every package, architecture, decisions and evals.
-The pages are in [`docs/`](./docs) and the site in [`website/`](./website) (Next.js + Fumadocs); preview it with `pnpm docs:dev`.
+The documentation runs locally: `pnpm docs:dev` opens it at `http://localhost:4310` (guides, reference of every package,
+architecture, decisions and evals). The pages are in [`docs/`](./docs) and the site in [`website/`](./website) (Next.js + Fumadocs).
 
-[Concepts](https://joseaburt.github.io/pinux/concepts) · [Security model](https://joseaburt.github.io/pinux/universe/security-model) · [Architecture](https://joseaburt.github.io/pinux/architecture) · [Writing a Plug](https://joseaburt.github.io/pinux/providers/writing-a-plug) ·
-**[Responsible use](https://joseaburt.github.io/pinux/responsible-use)** (subscriptions are for your own accounts; products serving other people use API keys) ·
+[Concepts](./docs/concepts.mdx) · [Security model](./docs/universe/security-model.mdx) · [Architecture](./docs/architecture.mdx) · [Writing a Plug](./docs/providers/writing-a-plug.mdx) ·
+**[Responsible use](./docs/responsible-use.mdx)** (subscriptions are for your own accounts; products serving other people use API keys) ·
 [CHANGELOG](./CHANGELOG.md)
 
 ## Principles

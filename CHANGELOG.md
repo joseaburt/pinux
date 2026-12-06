@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- A documentation site (`website/`, Next.js and Fumadocs, pages in `docs/`), published on GitHub Pages: quickstart, guides for accounts, sessions, the relay and the universe,
+- A local documentation site (`website/`, Next.js and Fumadocs, pages in `docs/`; `pnpm docs:dev`): quickstart, guides for accounts, sessions, the relay and the universe,
   a reference page per package and for the `pinux` command, and the architecture, ADRs and evals.
 
 ### Fixed
@@ -51,7 +51,7 @@ command. Each package has its own changelog; this one tells the story of the rel
 
 - macOS and Linux. Windows is not guaranteed.
 - Subscriptions are for your own accounts, on your own machine; a product that serves other people uses API keys (see
-  [Responsible use](https://joseaburt.github.io/pinux/responsible-use)).
+  [Responsible use](./docs/responsible-use.mdx)).
 - Codex was verified with fake CLIs and measured formats only: the installed `codex` did not answer on the machine used for the
   real checks. The Codex terms of use are not verified.
 - A relay costs more tokens on the first turn on the new account (measured: about 2.5x the cache written by a normal turn).
