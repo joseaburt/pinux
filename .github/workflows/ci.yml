@@ -71,18 +71,21 @@ jobs:
         env:
           PINUX_ALLOW_NO_CONFINEMENT: ${{ runner.os == 'Linux' && '1' || '' }}
 
-  # The documentation site (docs/, Mintlify): a strict build and no broken links or anchors. The examples it shows are
-  # checked against examples/ by examples/test/docs.test.ts in the Checks job.
+  # The documentation site (website/, Next.js + Fumadocs, content in docs/): a static build and no broken links or
+  # anchors. The examples it shows are checked against examples/ by examples/test/docs.test.ts in the Checks job.
   docs:
     name: Docs site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Build the site and check its links
-        run: npm run docs:check
+        run: pnpm docs:check
 
   # The boundary of @pinux/universe-srt must work on a real Linux: this job runs its contract with nothing skipped.
   confinement:
