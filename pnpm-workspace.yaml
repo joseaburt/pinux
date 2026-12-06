@@ -2,6 +2,7 @@ packages:
   - "packages/*"
   - "examples"
   - "tests"
+  - "website"
 
 # The only advisory we accept, and why: Sandbox Runtime (a beta dependency pinned to one version) depends on zod 3.25, and
 # GHSA-mrhx-c7xc-m3w5 (memory use on oversized collections) has no 3.x fix. What it validates is the sandbox config built by
@@ -10,3 +11,15 @@ packages:
 auditConfig:
   ignoreGhsas:
     - GHSA-mrhx-c7xc-m3w5
+
+# esbuild (used by fumadocs-mdx in website/) checks its platform binary after install.
+allowBuilds:
+  esbuild: true
+
+# The docs site compiles the pages in docs/, outside website/: what those pages import must be found from the repo root.
+publicHoistPattern:
+  - fumadocs-core
+  - fumadocs-ui
+  - "@fumadocs/base-ui"
+  - react
+  - react-dom

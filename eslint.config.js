@@ -12,6 +12,11 @@ export default tseslint.config(
       "specs/**",
       "ui-library/**",
       ".changeset/**",
+      // The docs site: Next.js build output and generated files
+      "website/.next/**",
+      "website/out/**",
+      "website/.source/**",
+      "website/next-env.d.ts",
     ],
   },
   js.configs.recommended,

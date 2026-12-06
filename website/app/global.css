@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* pinux brand (startup/marca/tokens.json): orange primary, near-black background in dark mode. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --color-fd-primary: #e8641a;
+}
+
+.dark {
+  --color-fd-primary: #ff833b;
+  --color-fd-background: #17171d;
+  --color-fd-card: #1d1e24;
+  --color-fd-popover: #1d1e24;
+  --color-fd-secondary: #24252c;
+  --color-fd-muted: #24252c;
+  --color-fd-accent: #2b2c34;
+  --color-fd-border: #2f3038;
+  --color-fd-foreground: #f4f4f6;
+  --color-fd-muted-foreground: #a6a6b0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), var(--font-inter), sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
