@@ -1,7 +1,7 @@
 ---
 title: "Writing a Plug"
 description: "Add a provider or a sandbox: implement its Ports and pass the same contract suite as Claude Code and Codex."
-icon: "plug"
+icon: "Plug"
 ---
 
 A Plug connects an implementation to a Port. Adding a provider means implementing a few Ports and passing the **contract suite**
@@ -31,7 +31,7 @@ export const myProvider = () =>
 
 A complete one: a "demo" provider whose accounts are folders with a `usage.json` file. It runs in CI.
 
-```ts examples/03-custom-plug.ts expandable
+```ts title="examples/03-custom-plug.ts"
 // A Plug of your own: a "demo" provider whose accounts are folders with a usage.json file.
 // Run: node examples/03-custom-plug.ts
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";

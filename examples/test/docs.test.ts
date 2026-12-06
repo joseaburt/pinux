@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // so the site never shows code that CI does not run.
 const root = join(import.meta.dirname, "..", "..");
 const docs = join(root, "docs");
-const fence = /^```ts (examples\/[\w.-]+\.ts)\b[^\n]*\n([\s\S]*?)\n```$/gm;
+const fence = /^```ts title="(examples\/[\w.-]+\.ts)"[^\n]*\n([\s\S]*?)\n```$/gm;
 
 async function pages(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });

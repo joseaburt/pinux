@@ -1,7 +1,7 @@
 ---
 title: "Quickstart"
 description: "Register an account and talk to an agent that keeps going when the account runs out. Under 5 minutes."
-icon: "rocket"
+icon: "Rocket"
 ---
 
 ## Before you start
@@ -13,33 +13,43 @@ icon: "rocket"
 ## From the terminal
 
 <Steps>
-  <Step title="Install the command">
+  <Step>
+    ### Install the command
+
     ```bash
     npm install -g @pinux/cli
     ```
   </Step>
-  <Step title="Find the accounts on this machine">
+  <Step>
+    ### Find the accounts on this machine
+
     ```bash
     pinux accounts discover
     ```
 
     It lists the account folders that are not registered yet, with the command to add each.
   </Step>
-  <Step title="Register one">
+  <Step>
+    ### Register one
+
     ```bash
     pinux accounts add claude-code work --dir ~/.claude
     ```
 
     Without `--dir`, pinux creates a new folder and opens the CLI's own sign-in.
   </Step>
-  <Step title="Check the state and the usage">
+  <Step>
+    ### Check the state and the usage
+
     ```bash
     pinux accounts
     ```
 
     State, usage of the 5 h and 7 d windows (and when each resets), age of the data and sessions.
   </Step>
-  <Step title="Talk to it">
+  <Step>
+    ### Talk to it
+
     ```bash
     pinux chat --model haiku
     ```
@@ -101,11 +111,11 @@ More runnable programs, run in CI, are in [`examples/`](https://github.com/josea
 
 ## Next
 
-<Columns cols={2}>
-  <Card title="Accounts" icon="users" href="/accounts/overview">
+<Cards>
+  <Card title="Accounts" href="/accounts/overview">
     Order, pause and inspect your accounts.
   </Card>
-  <Card title="The relay" icon="repeat" href="/agents/relay">
+  <Card title="The relay" href="/agents/relay">
     What happens, step by step, when an account runs out mid-task.
   </Card>
-</Columns>
+</Cards>

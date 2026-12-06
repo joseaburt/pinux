@@ -1,15 +1,15 @@
 ---
 title: "Universe"
 description: "The folders an agent may see and touch, and the hosts it may call. The operating system enforces it."
-icon: "shield"
+icon: "Shield"
 ---
 
 `pinux` runs a CLI agent with **your** permissions. Without a limit, an agent that goes wrong, or one that obeys a text hidden in a
 file it reads, can read your keys, write anywhere you can and send data out. The **universe** is that limit.
 
-<Warning>
+<Callout type="warn">
   This is a seat belt, not a vault. Read [what it does not stop](/universe/security-model#what-it-does-not-stop) before relying on it.
-</Warning>
+</Callout>
 
 ## The default
 
@@ -37,14 +37,14 @@ flowchart LR
 
 *What it shows: the rules are checked in two places. Only the second one is a guarantee.*
 
-<Columns cols={2}>
-  <Card title="@pinux/universe" icon="list-checks" href="/reference/universe">
+<Cards>
+  <Card title="@pinux/universe" href="/reference/universe">
     Decides and explains: "is this path allowed, and why?", with clear errors before anything runs. **It stops nothing.**
   </Card>
-  <Card title="@pinux/universe-srt" icon="lock" href="/reference/universe-srt">
+  <Card title="@pinux/universe-srt" href="/reference/universe-srt">
     The operating system encloses the whole CLI process (Seatbelt on macOS, bubblewrap on Linux). This is the guarantee.
   </Card>
-</Columns>
+</Cards>
 
 ## Vocabulary
 
@@ -57,14 +57,14 @@ flowchart LR
 
 ## Open more, on purpose
 
-<Tabs>
-  <Tab title="CLI">
+<Tabs items={['CLI', 'TypeScript', 'Project file']}>
+  <Tab value="CLI">
     ```bash
     pinux chat --zone ../shared:read                  # one more folder (repeat it)
     pinux chat --allow-domain registry.npmjs.org      # one more host, or *.domain for its subdomains
     ```
   </Tab>
-  <Tab title="TypeScript">
+  <Tab value="TypeScript">
     ```ts
     const session = await harness.get(AgentsPort).open({
       provider: "claude-code",
@@ -73,7 +73,7 @@ flowchart LR
     });
     ```
   </Tab>
-  <Tab title="Project file">
+  <Tab value="Project file">
     A `.pinux/universe.json` in the folder does the same for a project, but it can only **narrow** it. See
     [The project file](/universe/project-file).
   </Tab>
@@ -106,7 +106,7 @@ race between the check and the use: that is why the operating system, not this c
 
 An agent inside its universe: the folder it works in, one more folder it may only read, and one host it may call. Run it with `node examples/04-universe.ts --account ~/.claude-one --zone ../shared:read`; it runs in CI.
 
-```ts examples/04-universe.ts expandable
+```ts title="examples/04-universe.ts"
 // An agent inside its universe: the folder it works in, one more folder it may only read, and one host it may call.
 // Run: node examples/04-universe.ts --account ~/.claude-one [--zone ../shared:read] [--zone <path>:<level>…]
 import { parseArgs } from "node:util";

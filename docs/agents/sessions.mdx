@@ -1,7 +1,7 @@
 ---
 title: "Sessions"
 description: "Open a session with Claude Code or Codex, send it turns and read the answer as typed events."
-icon: "message-square"
+icon: "MessageSquare"
 ---
 
 A **session** is a conversation with a CLI agent; a **turn** is one message and its answer. Every session runs on an account
@@ -43,14 +43,16 @@ console.log((await turn.result).text); // it remembers: same session
 
 ## Events of a turn
 
-<ResponseField name="turn.started" type="event">The CLI started, on `accountId`.</ResponseField>
-<ResponseField name="text.delta" type="event">A fragment of the answer as it is written.</ResponseField>
-<ResponseField name="text.completed" type="event">A whole block of text.</ResponseField>
-<ResponseField name="tool.started / tool.completed" type="event">A tool call and its output (`isError` when it failed).</ResponseField>
-<ResponseField name="usage" type="event">The tokens this turn spent with one model (never the session total).</ResponseField>
-<ResponseField name="account.relayed" type="event">The session continued on another account. See [the relay](/agents/relay).</ResponseField>
-<ResponseField name="universe.ready / universe.violation" type="event">The universe of the session, and what the boundary stopped.</ResponseField>
-<ResponseField name="turn.completed / turn.failed" type="event">The end of the turn.</ResponseField>
+| Event | When |
+| --- | --- |
+| `turn.started` | The CLI started, on `accountId`. |
+| `text.delta` | A fragment of the answer as it is written. |
+| `text.completed` | A whole block of text. |
+| `tool.started` · `tool.completed` | A tool call and its output (`isError` when it failed). |
+| `usage` | The tokens this turn spent with one model (never the session total). |
+| `account.relayed` | The session continued on another account. See [the relay](/agents/relay). |
+| `universe.ready` · `universe.violation` | The universe of the session, and what the boundary stopped. |
+| `turn.completed` · `turn.failed` | The end of the turn. |
 
 ## Failures are values
 
@@ -66,10 +68,10 @@ console.log((await turn.result).text); // it remembers: same session
 | `no-account-available` | No account of the provider can take it now: `earliestResetAt` says when, `pendingPrompt` gives your text back |
 | `unknown` | Anything else |
 
-<Note>
+<Callout>
   **Only recognized quota messages count as quota.** A process that dies for no reason is `unknown` and does not set the account
   aside.
-</Note>
+</Callout>
 
 ## How it behaves
 

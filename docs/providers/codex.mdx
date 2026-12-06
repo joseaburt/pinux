@@ -1,7 +1,7 @@
 ---
 title: "Codex"
 description: "The @pinux/codex Plug: lets pinux manage your codex subscriptions and run sessions on them."
-icon: "terminal"
+icon: "Terminal"
 ---
 
 ```bash
@@ -18,11 +18,11 @@ const harness = await Harness.create({ modules: [accountsModule()], plugs: [code
 
 Requires the `codex` CLI. Set `PINUX_CODEX_BIN` or pass `codex({ bin })` to choose the program.
 
-<Note>
+<Callout>
   The `0.1.0` checks of this Plug used fake CLIs and measured formats: the installed `codex` did not answer on the test machine.
   Later, the [hostile run](/evals/universe-hostile-2026-11-29) ran a real Codex inside its universe for two attacks. OpenAI's terms
   for using Codex programmatically with a ChatGPT plan are **not verified**. See [Responsible use](/responsible-use).
-</Note>
+</Callout>
 
 ## What it reads, and what it never reads
 

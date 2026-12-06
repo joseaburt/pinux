@@ -2,40 +2,40 @@
 title: "pinux"
 sidebarTitle: "Overview"
 description: "A local harness for Claude Code, Codex or any agent: your accounts, their sessions and what they may touch."
-icon: "house"
+icon: "House"
 ---
 
 pinux runs **around** a CLI agent while it works on your machine. It does not replace Claude Code or Codex: it decides which of
 your accounts it runs on, keeps its session going when that account hits a limit, and sets the folders and hosts it may reach.
 
-<Note>
+<Callout>
   **Status: pre-1.0 (`0.x`).** Expect breaking changes until `1.0`. Node.js 22+, macOS and Linux. Windows is not supported.
-</Note>
+</Callout>
 
 ## What you get
 
-<Columns cols={3}>
-  <Card title="Accounts" icon="users" href="/accounts/overview">
+<Cards>
+  <Card title="Accounts" href="/accounts/overview">
     Register, order and pause your Claude Code and Codex subscriptions. See the 5 h and 7 d windows as each CLI recorded them.
   </Card>
-  <Card title="Sessions with relay" icon="repeat" href="/agents/relay">
+  <Card title="Sessions with relay" href="/agents/relay">
     When an account runs out, the same conversation continues on another one. A tool that may have run is never repeated.
   </Card>
-  <Card title="Universe" icon="shield" href="/universe/overview">
+  <Card title="Universe" href="/universe/overview">
     The agent sees the folder you start it in and calls only its provider. The operating system enforces it.
   </Card>
-</Columns>
+</Cards>
 
 ## Try it
 
-<Columns cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
+<Cards>
+  <Card title="Quickstart" href="/quickstart">
     Install the `pinux` command, register an account and chat, in under 5 minutes.
   </Card>
-  <Card title="Concepts" icon="lightbulb" href="/concepts">
+  <Card title="Concepts" href="/concepts">
     Harness, modules, Ports and Plugs: the vocabulary behind every package.
   </Card>
-</Columns>
+</Cards>
 
 ## How it fits
 
@@ -67,7 +67,7 @@ flowchart LR
 - **Safe by default.** No credentials are read, stored or copied; a test plants fake ones and checks they never leak.
 - **Incremental value.** [SemVer](https://semver.org/) releases; each one ships something usable.
 
-<Warning>
+<Callout type="warn">
   Subscriptions are for **your own accounts, on your own machine**. A product that serves other people uses API keys. Read
   [Responsible use](/responsible-use).
-</Warning>
+</Callout>

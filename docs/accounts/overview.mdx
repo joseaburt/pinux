@@ -1,22 +1,22 @@
 ---
 title: "Accounts"
 description: "Register, enable, order and inspect the Claude Code and Codex subscriptions you own."
-icon: "users"
+icon: "Users"
 ---
 
 An **account** is one subscription, kept in its own CLI config folder (`~/.claude-work`, `~/.codex`…). The Accounts module
 registers those folders and reads what each CLI already recorded about them. The provider Plugs
 ([Claude Code](/providers/claude-code), [Codex](/providers/codex)) know how to read each one.
 
-<Warning>
+<Callout type="warn">
   Personal use: subscriptions are for your own accounts, on your own machine. A product that serves other people should use API
   keys. See [Responsible use](/responsible-use).
-</Warning>
+</Callout>
 
 ## Register an account
 
-<Tabs>
-  <Tab title="CLI">
+<Tabs items={['CLI', 'TypeScript']}>
+  <Tab value="CLI">
     ```bash
     pinux accounts discover                           # account folders on this machine that are not registered
     pinux accounts add claude-code work --dir ~/.claude-work   # a folder where the CLI is already signed in
@@ -24,7 +24,7 @@ registers those folders and reads what each CLI already recorded about them. The
     pinux accounts                                    # state, 5 h and 7 d usage, sessions
     ```
   </Tab>
-  <Tab title="TypeScript">
+  <Tab value="TypeScript">
     ```bash
     npm install @pinux/harness @pinux/accounts @pinux/claude-code @pinux/codex
     ```
@@ -94,7 +94,7 @@ an estimate.
 
 Lists your accounts and what is on this machine. Run it with `node examples/01-list-accounts.ts`; it runs in CI.
 
-```ts examples/01-list-accounts.ts expandable
+```ts title="examples/01-list-accounts.ts"
 // List your accounts and what is on this machine. Run: node examples/01-list-accounts.ts
 import { AccountsPort, accountsModule } from "@pinux/accounts";
 import { claudeCode } from "@pinux/claude-code";
@@ -127,11 +127,11 @@ await harness.stop();
 
 ## Next
 
-<Columns cols={2}>
-  <Card title="The pool" icon="shuffle" href="/accounts/pool">
+<Cards>
+  <Card title="The pool" href="/accounts/pool">
     How pinux picks the account for each session, and when it sets one aside.
   </Card>
-  <Card title="Reference" icon="book" href="/reference/accounts">
+  <Card title="Reference" href="/reference/accounts">
     Every method, event and error of `@pinux/accounts`.
   </Card>
-</Columns>
+</Cards>

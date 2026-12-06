@@ -2,7 +2,7 @@
 title: "@pinux/agents"
 sidebarTitle: "agents"
 description: "Every method, Port, event and error of the Agents module."
-icon: "message-square"
+icon: "MessageSquare"
 ---
 
 ```bash
@@ -21,14 +21,16 @@ Guides: [Sessions](/agents/sessions) · [The relay](/agents/relay).
 
 ### `open` options
 
-<ResponseField name="provider" type="string" required>`claude-code`, `codex`, or the id of your own Plug.</ResponseField>
-<ResponseField name="cwd" type="string" required>The working folder. By default, also the universe.</ResponseField>
-<ResponseField name="model" type="string">Model name as the CLI takes it (`haiku`, `gpt-5`…). Default: the CLI's own.</ResponseField>
-<ResponseField name="effort" type="string">Reasoning effort as the CLI takes it.</ResponseField>
-<ResponseField name="permissionMode" type={'"plan" | "acceptEdits" | "bypassPermissions"'}>Passed on to the CLI as it is.</ResponseField>
-<ResponseField name="systemPrompt" type="string">Added to the CLI's system prompt on the first turn (Claude Code only).</ResponseField>
-<ResponseField name="accountId" type="string">Use this account. Without it the pool picks one. A pinned account is never replaced.</ResponseField>
-<ResponseField name="universe" type="UniverseOptions">What the agent may see, touch and call. Remembered with the session and kept when it moves to another account. `{ unrestricted: { reason } }` runs with no boundary, on purpose.</ResponseField>
+| Option | Type | |
+| --- | --- | --- |
+| `provider` (required) | `string` | `claude-code`, `codex`, or the id of your own Plug. |
+| `cwd` (required) | `string` | The working folder. By default, also the universe. |
+| `model` | `string` | Model name as the CLI takes it (`haiku`, `gpt-5`…). Default: the CLI's own. |
+| `effort` | `string` | Reasoning effort as the CLI takes it. |
+| `permissionMode` | `"plan" \| "acceptEdits" \| "bypassPermissions"` | Passed on to the CLI as it is. |
+| `systemPrompt` | `string` | Added to the CLI's system prompt on the first turn (Claude Code only). |
+| `accountId` | `string` | Use this account. Without it the pool picks one. A pinned account is never replaced. |
+| `universe` | `UniverseOptions` | What the agent may see, touch and call. Remembered with the session and kept when it moves to another account. `{ unrestricted: { reason } }` runs with no boundary, on purpose. |
 
 ## `Session` and `Turn`
 

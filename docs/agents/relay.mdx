@@ -1,7 +1,7 @@
 ---
 title: "The relay"
 description: "When an account runs out mid-task, the same conversation continues on another account of the same provider."
-icon: "repeat"
+icon: "Repeat"
 ---
 
 When the account of a session reaches its limit, is paused, is cooling down or is signed out **before** the turn, the next turn
@@ -39,19 +39,27 @@ sequenceDiagram
 ```
 
 <Steps>
-  <Step title="Set the account aside and pick another">
+  <Step>
+    ### Set the account aside and pick another
+
     The pool sets the account aside (`reportLimit`) and picks another one (`acquire`, excluding the ones already tried).
   </Step>
-  <Step title="Move the session, never overwrite it">
+  <Step>
+    ### Move the session, never overwrite it
+
     The session is copied to that account, **verified and without ever overwriting history**: copy, advance, nothing to do, or
     **fork** with a new id when both copies had advanced (`continuity: "forked"`). Only transcripts move, never credentials.
   </Step>
-  <Step title="Continue without repeating">
+  <Step>
+    ### Continue without repeating
+
     If the turn failed before saying anything, the **same text** is sent again. If it was cut halfway, a continuation message
     carries what was already said. **A tool that was started without a result is treated as possibly executed**, and the message
     asks the agent to check the state before repeating it; one that finished is never repeated.
   </Step>
-  <Step title="Or give your text back">
+  <Step>
+    ### Or give your text back
+
     Without another account (or when the account is pinned with `accountId`) the turn ends with
     `failure: { kind: "no-account-available", earliestResetAt, pendingPrompt }`: it says when the first account comes back and
     gives your text back.
@@ -81,7 +89,7 @@ flowchart TB
 
 Account A is paused after the first turn and the second turn goes on in B. Run it with `node examples/02-chat-with-relay.ts --a ~/.claude-one --b ~/.claude-two`; it runs in CI.
 
-```ts examples/02-chat-with-relay.ts expandable
+```ts title="examples/02-chat-with-relay.ts"
 // Two accounts, one conversation. Account A is paused after the first turn and the second turn goes on in B.
 // Run: node examples/02-chat-with-relay.ts --a ~/.claude-one --b ~/.claude-two
 // The agent runs inside its universe: this folder. `--zone <path>:<read|read-write>` lets it see one more (repeat it).

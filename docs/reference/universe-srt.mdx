@@ -2,7 +2,7 @@
 title: "@pinux/universe-srt"
 sidebarTitle: "universe-srt"
 description: "The Confinement Plug that makes the operating system enforce a universe on a process and everything it starts."
-icon: "lock"
+icon: "Lock"
 ---
 
 The second layer of [`@pinux/universe`](/reference/universe), built on
@@ -12,11 +12,11 @@ The second layer of [`@pinux/universe`](/reference/universe), built on
 npm install @pinux/universe-srt
 ```
 
-<Warning>
+<Callout type="warn">
   **Beta dependency.** Sandbox Runtime is a research preview and its configuration may change. This package pins it to an exact
   version and keeps it behind the `Confinement` Port, so it can be replaced without touching the rest. It is not a defence against
   an administrator of the machine or a bug in the operating system kernel.
-</Warning>
+</Callout>
 
 With the harness, add `universeSrt()` to the Plugs; `agents.open` then refuses to start a session it cannot enclose. On its own:
 

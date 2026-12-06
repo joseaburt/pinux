@@ -2,7 +2,7 @@
 title: "@pinux/harness"
 sidebarTitle: "harness"
 description: "The core: a container that wires modules to Plugs through typed Ports, with typed events, stable errors and a safe state store."
-icon: "box"
+icon: "Box"
 ---
 
 The core does nothing on its own; other packages (`@pinux/accounts`, `@pinux/agents`…) are modules built on it.
@@ -13,7 +13,7 @@ npm install @pinux/harness
 
 ## A module, a Plug and a harness
 
-```ts examples/00-hello-module.ts
+```ts title="examples/00-hello-module.ts"
 // A module, a Plug and a Harness in about 25 lines.
 // Run it with: node examples/00-hello-module.ts (after `pnpm build`).
 import { Harness, bind, defineModule, definePlug, inPort, one, outPort } from "@pinux/harness";
