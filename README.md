@@ -1,5 +1,11 @@
 # Pinux
 
+> [!IMPORTANT]
+> **This repository is archived (8 December 2026).** Development of the pinux harness moved to a private repository, together
+> with the pinux platform. Nothing has been published on npm yet, so the install commands below do not work today. The plan is to
+> bring this repository back as the read-only public mirror of the harness when `0.1.0` is released. The open pull requests were
+> closed: their changes continue in the new repository.
+
 > AI agents for your repository, built in the open. Start with **accounts that never stop you**: when one subscription runs out,
 > the same conversation goes on in another one.
 
